@@ -1,0 +1,100 @@
+.lang-switch {
+  margin: 0 0 1rem;
+  font-size: 0.92rem;
+}
+
+.map-figure {
+  margin: 1.25rem 0 1rem;
+}
+
+.hub-map {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+}
+
+.map-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin: 0.75rem 0 2rem;
+}
+
+.map-table th,
+.map-table td {
+  text-align: left;
+  padding: 0.4rem 0.55rem;
+  border-bottom: 1px solid #e2ddd3;
+  vertical-align: top;
+}
+
+.map-table th {
+  font-weight: 600;
+  color: #475569;
+  border-bottom: 2px solid #d4cdc0;
+}
+
+.map-table td.num,
+.map-table th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.map-table td.status,
+.map-table th.status {
+  white-space: nowrap;
+}
+
+.map-table tr.is-proposed td {
+  color: #7c2d12;
+}
+
+.preface-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.4rem 0 0.75rem;
+}
+
+.poem-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.1rem, 1fr));
+  gap: 0.15rem 0.3rem;
+  margin: 0.5rem 0 1.5rem;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.poem-grid a {
+  display: block;
+  padding: 0.12rem 0.2rem;
+  text-align: right;
+  text-decoration: none;
+  border-radius: 3px;
+}
+
+.poem-grid a:hover,
+.poem-grid a:focus-visible {
+  background: #f2eee6;
+  text-decoration: underline;
+}
+
+.sources-list {
+  padding-left: 1.25rem;
+}
+
+.sources-list li {
+  margin-bottom: 0.35rem;
+}
+
+.contact {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e2ddd3;
+  font-size: 0.92rem;
+  color: #475569;
+}

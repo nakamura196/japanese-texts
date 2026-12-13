@@ -31,7 +31,13 @@ RewriteCond %{HTTP_ACCEPT} text/turtle
 RewriteRule ^vocab/?$ https://nakamura196.github.io/japanese-texts/vocab.ttl [R=303,L]
 RewriteRule ^vocab/?$ https://nakamura196.github.io/japanese-texts/vocab.ttl [R=303,L]
 
-# Work URIs (e.g. kokin, ogura-hyakunin) and passage URIs
+# Work URIs: there is no page or Turtle file per work yet. HTML goes to the
+# work's section of the top page; Turtle goes to the dump, which describes it.
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^(kokin|ogura-hyakunin)/?$ https://nakamura196.github.io/japanese-texts/japanese-texts.ttl [R=303,L]
+RewriteRule ^(kokin|ogura-hyakunin)/?$ https://nakamura196.github.io/japanese-texts/#$1 [R=303,NE,L]
+
+# Passage URIs
 # (e.g. kokin/poem/406, kokin/preface/kana, ogura-hyakunin/poem/7).
 # 303 (See Other) is used because these URIs name abstract works and passages
 # (non-information resources), not the HTML or Turtle documents describing them.

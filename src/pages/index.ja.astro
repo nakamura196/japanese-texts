@@ -75,7 +75,7 @@ const PREFACE_JA: Record<string, string> = {
   </table>
 
   <h2>箇所の一覧</h2>
-  <h3>古今和歌集（序 {formatCount(kokinPrefaces.length)}・歌 {formatCount(kokinPoems.length)}）</h3>
+  <h3 id="kokin">古今和歌集（序 {formatCount(kokinPrefaces.length)}・歌 {formatCount(kokinPoems.length)}）</h3>
   <ul class="preface-list">
     {kokinPrefaces.map((p) => (
       <li><a href={`${base}/${p.path}`}>{PREFACE_JA[p.number] ?? p.label.ja ?? p.number}</a></li>
@@ -87,7 +87,7 @@ const PREFACE_JA: Record<string, string> = {
     ))}
   </div>
 
-  <h3>小倉百人一首（歌 {formatCount(oguraPoems.length)}）</h3>
+  <h3 id="ogura-hyakunin">小倉百人一首（歌 {formatCount(oguraPoems.length)}）</h3>
   <div class="poem-grid" aria-label="小倉百人一首の歌">
     {oguraPoems.map((p) => (
       <a href={`${base}/${p.path}`}>{p.number}</a>

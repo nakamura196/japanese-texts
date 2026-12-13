@@ -79,7 +79,7 @@ const PREFACE_EN: Record<string, string> = {
   </table>
 
   <h2>Browse</h2>
-  <h3>Kokin wakashū ({formatCount(kokinPrefaces.length)} prefaces, {formatCount(kokinPoems.length)} poems)</h3>
+  <h3 id="kokin">Kokin wakashū ({formatCount(kokinPrefaces.length)} prefaces, {formatCount(kokinPoems.length)} poems)</h3>
   <ul class="preface-list">
     {kokinPrefaces.map((p) => (
       <li><a href={`${base}/${p.path}`}>{PREFACE_EN[p.number] ?? p.number}</a></li>
@@ -91,7 +91,7 @@ const PREFACE_EN: Record<string, string> = {
     ))}
   </div>
 
-  <h3>Ogura hyakunin isshu ({formatCount(oguraPoems.length)} poems)</h3>
+  <h3 id="ogura-hyakunin">Ogura hyakunin isshu ({formatCount(oguraPoems.length)} poems)</h3>
   <div class="poem-grid" aria-label="Ogura hyakunin isshu poems">
     {oguraPoems.map((p) => (
       <a href={`${base}/${p.path}`}>{p.number}</a>

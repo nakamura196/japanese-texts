@@ -42,6 +42,25 @@ not the site that first published them.
 - LinkData 小倉百人一首かるたデータ (https://linkdata.org/work/rdf1s6834i) — linked by URI only
 - The same-poem and commentary relations: くらべて読む古典籍 (https://ab.ldas.jp/na-kamura-1263/shohon)
 
+## Building the site
+
+The static site is built with Astro from the RDF dump in `public/japanese-texts.ttl`:
+
+```sh
+npm ci
+npm run build
+npm run check
+```
+
+`npm run build` first runs `scripts/build-data.mjs` to parse `public/japanese-texts.ttl` and generate `data/build/` (not committed):
+
+- `data/build/passages/<work>/<kind>/<id>.json` — one JSON file per passage with its metadata, neighbours, and links (including proposed relations and derived place links)
+- `data/build/sources.json` — metadata for all external and internal sources
+- `data/build/graph.json` — source-level node and edge counts (excluding derived two-step place links)
+- `data/build/index.json` — sorted summary index of all passages
+
+Astro then builds the static site into `dist/`, copying `public/japanese-texts.ttl`, `public/vocab.ttl`, and `public/.nojekyll` verbatim. `npm run check` verifies the generated files and relation counts in `data/build/`.
+
 ## Licence
 
 The data in this repository: CC BY 4.0.

@@ -1,0 +1,29 @@
+# Vocabulary of https://w3id.org/japanese-texts/ (trial). Meanings follow linking/README.md "Relations".
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix jtv: <https://w3id.org/japanese-texts/vocab#> .
+
+<https://w3id.org/japanese-texts/vocab> a owl:Ontology ;
+  rdfs:label "Vocabulary for passages of Japanese works"@en ;
+  rdfs:comment "No property here is transitive: A samePoem B and B samePoem C do not give A samePoem C."@en .
+
+jtv:Passage a rdfs:Class ; rdfs:label "Passage"@en, "箇所"@ja ;
+  rdfs:comment "A citable unit of a work (a poem, a preface, a 段), defined by the work's numbering scheme, in whatever copy it is read. Not a stretch of one book's text."@en .
+jtv:Assertion a rdfs:Class ; rdfs:label "Assertion"@en, "関係の記録"@ja ;
+  rdfs:comment "One relation with how it was found (method), how strong (score) and whether a person checked it (status). A proposed relation is published only as an Assertion, never as a plain triple."@en .
+
+jtv:samePoem a owl:ObjectProperty, owl:SymmetricProperty ; rdfs:label "same poem"@en, "同じ歌"@ja ;
+  rdfs:domain jtv:Passage ; rdfs:range jtv:Passage ;
+  rdfs:comment "The same waka in two works; headnote, author and wording may differ."@en .
+jtv:textOf a owl:ObjectProperty ; rdfs:label "text of"@en, "翻刻の本文"@ja ; rdfs:range jtv:Passage ;
+  rdfs:comment "The subject is one witness's (or one edition's) text of the passage."@en .
+jtv:identifies a owl:ObjectProperty ; rdfs:label "identifies"@en, "同じ箇所を指す"@ja ; rdfs:range jtv:Passage ;
+  rdfs:comment "A record in another database that is about this passage."@en .
+jtv:commentaryOn a owl:ObjectProperty ; rdfs:label "commentary on"@en, "注釈"@ja ; rdfs:range jtv:Passage .
+jtv:mentionsPlace a owl:ObjectProperty ; rdfs:label "linked place"@en, "結ばれた場所"@ja ;
+  rdfs:comment "The source ties the poem to the place; it does not say whether the poem names it."@en .
+jtv:numbering a owl:DatatypeProperty ; rdfs:label "numbering scheme"@en, "番号の体系"@ja .
+jtv:method a owl:DatatypeProperty ; rdfs:label "method"@en .
+jtv:score a owl:DatatypeProperty ; rdfs:label "score"@en .
+jtv:status a owl:DatatypeProperty ; rdfs:label "status"@en ; rdfs:comment "verified or proposed"@en .

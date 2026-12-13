@@ -7,7 +7,8 @@
     "build": "npm run data && astro build",
     "dev": "npm run data && astro dev",
     "preview": "astro preview",
-    "check": "node scripts/check-data.mjs"
+    "check": "node scripts/check-data.mjs",
+    "check:pages": "node scripts/check-pages.mjs"
   },
   "dependencies": {
     "astro": "7.5.1",

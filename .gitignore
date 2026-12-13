@@ -3,3 +3,7 @@
 .env.*
 *.pem
 *.key
+node_modules/
+dist/
+.astro/
+data/build/

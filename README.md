@@ -29,6 +29,10 @@ not the site that first published them.
   equal 新編国歌大観 for all 1,111 poems. Ogura hyakunin isshu poems point to LinkData 小倉百人一首かるたデータ.
 - Each relation is one `jtv:Assertion` with its method, score and status. Only relations a person has verified
   are also stated as plain triples, so a proposed relation is never published as a fact. No property is transitive.
+- The Digital Literary Map of Japan has one page per poem, and the page URL is also the poem's URI in its own
+  RDF (https://digital-literary-map-of-japan.github.io/downloads/dlm-dataset.ttl). So the 169 `identifies` relations
+  point at those URIs, e.g. `<…/poems/5bfc17e5a7372ae5b2244287/> jtv:identifies <…/kokin/poem/3>`, and the two
+  datasets join without a mapping table: kokin/poem/406 → the map's poem → `schema:contentLocation` → its place.
 
 ## Sources and credit
 

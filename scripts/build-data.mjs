@@ -417,7 +417,7 @@ function main() {
         }
         const placeLabelsList = places.map((pl) => spotLabel(pl.objectId));
         return {
-          ja: `${placeLabelsList.map((l) => l.ja).join('・')} の歌`,
+          ja: `${placeLabelsList.map((l) => l.ja).join('・')}の歌`,
           en: `Poem on ${placeLabelsList.map((l) => l.en).join(', ')}`,
         };
       }

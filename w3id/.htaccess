@@ -1,0 +1,41 @@
+# /japanese-texts/
+# Persistent URIs for citable passages of Japanese works.
+# https://w3id.org/japanese-texts/ -> https://nakamura196.github.io/japanese-texts/
+#
+# Contact:
+# Satoru Nakamura (The University of Tokyo)
+# GitHub: @nakamura196
+# Email: nakamura.satoru@mail.u-tokyo.ac.jp
+
+RewriteEngine on
+
+# Top page: /japanese-texts/ (requests to /japanese-texts without a trailing
+# slash are first canonicalized to /japanese-texts/ by Apache mod_dir).
+# 302 (Found) is used so the hosting location can move without clients caching
+# a permanent redirect.
+RewriteRule ^$ https://nakamura196.github.io/japanese-texts/ [R=302,L]
+
+# Full RDF dump shortcut and direct .ttl file requests (japanese-texts.ttl,
+# vocab.ttl, or explicit <path>.ttl).
+# 302 is used because these paths directly identify Turtle document files
+# (information resources), not abstract passages.
+RewriteRule ^dump/?$ https://nakamura196.github.io/japanese-texts/japanese-texts.ttl [R=302,L]
+RewriteRule ^(.+\.ttl)$ https://nakamura196.github.io/japanese-texts/$1 [R=302,L]
+
+# Vocabulary URI: /japanese-texts/vocab (and hash terms such as vocab#samePoem).
+# 303 (See Other) is used because the URI identifies the vocabulary itself
+# rather than a specific serialization document.
+# Currently only Turtle is published; there is no HTML vocabulary page yet, so
+# both Turtle and default requests resolve to vocab.ttl.
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^vocab/?$ https://nakamura196.github.io/japanese-texts/vocab.ttl [R=303,L]
+RewriteRule ^vocab/?$ https://nakamura196.github.io/japanese-texts/vocab.ttl [R=303,L]
+
+# Work URIs (e.g. kokin, ogura-hyakunin) and passage URIs
+# (e.g. kokin/poem/406, kokin/preface/kana, ogura-hyakunin/poem/7).
+# 303 (See Other) is used because these URIs name abstract works and passages
+# (non-information resources), not the HTML or Turtle documents describing them.
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^((?:[^/]+/)*[^/]+)/?$ https://nakamura196.github.io/japanese-texts/$1.ttl [R=303,L]
+
+RewriteRule ^((?:[^/]+/)*[^/]+)/?$ https://nakamura196.github.io/japanese-texts/$1 [R=303,L]

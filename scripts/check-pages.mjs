@@ -37,7 +37,17 @@ function main() {
     'dist/kokin/poem/406.html must contain ogura-hyakunin/poem/7'
   );
   assert.ok(k406Html.includes('候補'), 'dist/kokin/poem/406.html must contain 候補');
-  assert.ok(!/<script[\s>]/i.test(k406Html), 'dist/kokin/poem/406.html must not contain a <script> tag');
+  const scriptTags = k406Html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? [];
+  const bareScripts = k406Html.match(/<script[\s>]/gi) ?? [];
+  assert.equal(
+    bareScripts.length,
+    scriptTags.length,
+    'dist/kokin/poem/406.html must not contain unclosed <script> tags'
+  );
+  assert.ok(
+    scriptTags.length === 1 && /^<script\s+src="[^"]*\/theme\.js"><\/script>$/i.test(scriptTags[0]),
+    `dist/kokin/poem/406.html may only contain the theme.js script tag, found: ${scriptTags.join(', ')}`
+  );
 
   console.log(
     `All page checks passed: ${index.length} HTML pages and ${index.length} Turtle files verified (${totalQuads} total quads).`

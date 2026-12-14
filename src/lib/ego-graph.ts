@@ -446,22 +446,22 @@ export function egoGraph(
   const ring1Count = [...ring1Map.values()].length;
   const hasRing2 = ring2Map.size > 0;
 
-  // Compute responsive radii and canvas dimensions to avoid overlap for 1..20+ neighbours
+  // Compute responsive radii and canvas dimensions to keep labels >= 13px at rendered size
   const rCenter = 16;
   const rRing1 = 10;
   const rRing2 = 8;
 
   const R1 =
     ring1Count <= 8
-      ? 136
-      : 136 + Math.min(92, (ring1Count - 8) * 7);
-  const R2 = R1 + 84;
+      ? 114
+      : 114 + Math.min(72, (ring1Count - 8) * 6);
+  const R2 = R1 + 66;
   const outerRadius = hasRing2 ? R2 : R1;
 
-  const horizMargin = 165;
-  const vertMargin = 62;
-  const width = Math.max(680, Math.ceil((outerRadius + horizMargin) * 2));
-  const height = Math.max(380, Math.ceil((outerRadius + vertMargin) * 2));
+  const horizMargin = 138;
+  const vertMargin = 54;
+  const width = Math.max(540, Math.ceil((outerRadius + horizMargin) * 2));
+  const height = Math.max(420, Math.ceil((outerRadius + vertMargin) * 2));
   const cx = width / 2;
   const cy = height / 2;
 
@@ -481,14 +481,14 @@ export function egoGraph(
     target: passage.uri,
     href: null,
     isInternal: true,
-    label: truncateLabel(centerFull, 18),
+    label: truncateLabel(centerFull, 16),
     fullLabel: centerFull,
     x: cx,
     y: cy,
     r: rCenter,
     angle: 0,
     labelX: cx,
-    labelY: cy + rCenter + 16,
+    labelY: cy + rCenter + 20,
     labelAnchor: 'middle',
     style: styleForSource('center'),
     unpublished: false,
@@ -528,7 +528,7 @@ export function egoGraph(
       const x = cx + R1 * Math.cos(angle);
       const y = cy + R1 * Math.sin(angle);
       const fullLabel = pickLabel(item.label, lang);
-      const shortLabel = truncateLabel(fullLabel, 18);
+      const shortLabel = truncateLabel(fullLabel, 14);
 
       const hasOuterChild = ring1TargetsWithChildren.has(item.target);
       const cosA = Math.cos(angle);
@@ -658,7 +658,7 @@ export function egoGraph(
     const x = cx + R2 * Math.cos(angle);
     const y = cy + R2 * Math.sin(angle);
     const fullLabel = pickLabel(spot.label, lang);
-    const shortLabel = truncateLabel(fullLabel, 16);
+    const shortLabel = truncateLabel(fullLabel, 13);
 
     const cosA = Math.cos(angle);
     const sinA = Math.sin(angle);
@@ -735,7 +735,7 @@ export function egoGraph(
   }
 
   // Deterministic vertical collision avoidance for left and right side labels
-  const minLabelGap = 17;
+  const minLabelGap = 21;
   for (const side of ['start', 'end'] as const) {
     const sideNodes = nodes
       .filter((n) => n.ring > 0 && n.labelAnchor === side)

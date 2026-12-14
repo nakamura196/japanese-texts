@@ -9,15 +9,37 @@ const isJa = lang === 'ja';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 const topHref = isJa ? `${base}/index.ja` : `${base}/`;
+const worksHref = isJa ? `${base}/works.ja` : `${base}/works`;
 const graphHref = isJa ? `${base}/graph.ja` : `${base}/graph`;
 const placesHref = isJa ? `${base}/places.ja` : `${base}/places`;
 const dataHref = `${base}/japanese-texts.ttl`;
+
+const TOP_LEVEL_NON_WORK = new Set([
+  'index',
+  'index.ja',
+  'graph',
+  'graph.ja',
+  'places',
+  'places.ja',
+]);
+
+const isWorksActive = Boolean(
+  path &&
+    (path === 'works' ||
+      path === 'works.ja' ||
+      (!path.includes('/') && !TOP_LEVEL_NON_WORK.has(path)))
+);
 
 const navItems = [
   {
     href: topHref,
     label: isJa ? 'トップ' : 'Top',
     active: path === (isJa ? 'index.ja' : 'index'),
+  },
+  {
+    href: worksHref,
+    label: isJa ? '作品' : 'Works',
+    active: isWorksActive,
   },
   {
     href: graphHref,
@@ -40,6 +62,8 @@ const navItems = [
 const SWITCH_MAP: Record<string, { href: string; label: string; hreflang: 'ja' | 'en' }> = {
   index: { href: `${base}/index.ja`, label: '日本語', hreflang: 'ja' },
   'index.ja': { href: `${base}/`, label: 'English', hreflang: 'en' },
+  works: { href: `${base}/works.ja`, label: '日本語', hreflang: 'ja' },
+  'works.ja': { href: `${base}/works`, label: 'English', hreflang: 'en' },
   graph: { href: `${base}/graph.ja`, label: '日本語', hreflang: 'ja' },
   'graph.ja': { href: `${base}/graph`, label: 'English', hreflang: 'en' },
   places: { href: `${base}/places.ja`, label: '日本語', hreflang: 'ja' },
@@ -48,12 +72,13 @@ const SWITCH_MAP: Record<string, { href: string; label: string; hreflang: 'ja' |
 
 const langSwitch = path ? SWITCH_MAP[path] : undefined;
 ---
-<header class="ds-header">
+<script is:inline src={`${base}/theme.js`}></script>
+<header class="ds-header jt-header--portal">
   <div class="ds-header__inner jt-header__inner">
-    <a class="ds-header__brand" href={topHref}>japanese-texts</a>
-    <div class="ds-header__actions">
+    <a class="ds-header__brand jt-header__brand" href={topHref}>japanese-texts</a>
+    <div class="ds-header__actions jt-header__actions">
       <nav
-        class="ds-header__nav jt-header__nav"
+        class="ds-header__nav jt-header__nav jt-nav-desktop"
         aria-label={isJa ? '主要ナビゲーション' : 'Main navigation'}
       >
         {navItems.map((item) => (
@@ -66,15 +91,45 @@ const langSwitch = path ? SWITCH_MAP[path] : undefined;
           </a>
         ))}
       </nav>
-      {langSwitch && (
-        <a
-          class="ds-btn ds-btn--secondary ds-btn--sm"
-          href={langSwitch.href}
-          hreflang={langSwitch.hreflang}
+      <div class="jt-header__controls">
+        <button
+          type="button"
+          class="jt-header__btn jt-theme-toggle"
+          data-theme-toggle
+          hidden
+          aria-label={isJa ? '配色を切り替え' : 'Switch colour theme'}
         >
-          {langSwitch.label}
-        </a>
-      )}
+          {isJa ? '自動' : 'Auto'}
+        </button>
+        {langSwitch && (
+          <a
+            class="jt-header__btn jt-lang-switch"
+            href={langSwitch.href}
+            hreflang={langSwitch.hreflang}
+          >
+            {langSwitch.label}
+          </a>
+        )}
+        <details class="jt-menu">
+          <summary class="jt-header__btn jt-menu__summary">
+            {isJa ? '☰ メニュー' : '☰ Menu'}
+          </summary>
+          <nav
+            class="jt-menu__nav"
+            aria-label={isJa ? '主要ナビゲーション' : 'Main navigation'}
+          >
+            {navItems.map((item) => (
+              <a
+                class="jt-menu__link"
+                href={item.href}
+                aria-current={item.active ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        </details>
+      </div>
     </div>
   </div>
 </header>

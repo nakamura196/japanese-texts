@@ -633,6 +633,7 @@ function main() {
       kind: p.kind,
       number: p.number,
       ...(p.parent ? { parent: p.parent } : {}),
+      ...(p.text?.lines?.[0] ? { firstLine: p.text.lines[0] } : {}),
       linkCount: p.links.length,
     }));
 

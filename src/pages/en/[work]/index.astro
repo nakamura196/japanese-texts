@@ -107,7 +107,13 @@ const workUriSegments = splitUriSegments(work.uri);
             aria-labelledby={`${section.id}-heading`}
           >
             <div class="ds-block-head">
-              <h2 id={`${section.id}-heading`} class="ds-block-title">{section.label}</h2>
+              <h2 id={`${section.id}-heading`} class="ds-block-title">
+                {section.parentPath ? (
+                  <a href={`${base}/${section.parentPath}`}>{section.label}</a>
+                ) : (
+                  section.label
+                )}
+              </h2>
               <span class="ds-count">{formatCount(section.items.length)}</span>
             </div>
             {section.style === 'list' ? (
@@ -128,6 +134,27 @@ const workUriSegments = splitUriSegments(work.uri);
                   );
                 })}
               </ul>
+            ) : section.style === 'lines' ? (
+              <ol class="jt-children-list" aria-label={section.ariaLabel}>
+                {section.items.map((p) => {
+                  const label = formatPassageLabel(p, work.name, 'en');
+                  const desc =
+                    p.linkCount > 0
+                      ? `${label} (${formatCount(p.linkCount)} ${p.linkCount === 1 ? 'link' : 'links'})`
+                      : label;
+                  return (
+                    <li>
+                      <a class="jt-child-link" href={`${base}/${p.path}`} title={desc}>
+                        <span class="jt-child-num">{p.number}</span>
+                        <span class="jt-child-text" lang={p.firstLine ? 'ja' : undefined}>
+                          {p.firstLine ?? formatItemLabel(p, 'en')}
+                        </span>
+                        {p.linkCount > 0 && <span class="jt-link-dot" aria-hidden="true"></span>}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ol>
             ) : (
               <div class="jt-passage-grid" aria-label={section.ariaLabel}>
                 {section.items.map((p) => {

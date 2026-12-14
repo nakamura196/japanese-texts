@@ -1,38 +1,39 @@
 /*
- * Styles for the top pages (index.astro, index.ja.astro).
- * Layered on top of the vendored LDAS design system (var(--ds-*) tokens).
+ * Styles for the top pages, works index, and per-work passage pages.
+ * Layered on top of the vendored LDAS design system (var(--ds-*) tokens only).
+ * No hard-coded colours.
  */
 
 :root {
-  /* Semantic accent for unverified/proposed relations (no token in tokens.css) */
-  --jt-proposed: #9a3412;
+  /* Semantic accent for unverified/proposed relations (WCAG AA on --ds-bg) */
+  --jt-proposed: var(--ds-primary);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
-    --jt-proposed: #fdba74;
+    --jt-proposed: var(--ds-accent);
   }
 }
 
 :root.dark {
-  --jt-proposed: #fdba74;
+  --jt-proposed: var(--ds-accent);
 }
 
 /* Remove main vertical padding and prevent horizontal scrollbar on full-bleed bands */
-body:has(.jt-hero) {
+body:has(.jt-bleed) {
   overflow-x: clip;
 }
 
-body:has(.jt-hero) > main.ds-section {
+body:has(.jt-bleed) > main.ds-section {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-body:has(.jt-hero) > .ds-footer {
+body:has(.jt-bleed) > .ds-footer {
   margin-top: 0;
 }
 
-/* Full-bleed band wrapper inside Base's .ds-container */
+/* Full-bleed band wrapper inside .ds-container */
 .jt-bleed {
   width: 100vw;
   margin-left: calc(50% - 50vw);
@@ -48,10 +49,31 @@ body:has(.jt-hero) > .ds-footer {
   background: var(--ds-bg);
 }
 
-/* --- Hero (.ds-title-band) ---------------------------------------------- */
+/* --- Hero & page title bands (.ds-title-band) --------------------------- */
 
 .jt-hero {
   padding: 2.75rem 0 3rem;
+}
+
+.jt-page-band {
+  padding: 2rem 0 2.25rem;
+}
+
+.jt-breadcrumb {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--ds-blue-100);
+}
+
+.jt-breadcrumb a {
+  color: var(--ds-blue-100);
+  text-decoration: none;
+}
+
+.jt-breadcrumb a:hover,
+.jt-breadcrumb a:focus-visible {
+  color: var(--ds-blue-50);
+  text-decoration: underline;
 }
 
 .jt-hero__grid {
@@ -85,9 +107,9 @@ body:has(.jt-hero) > .ds-footer {
 }
 
 .jt-hero__status code {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.25);
-  color: #ffffff;
+  background: var(--ds-blue-800);
+  border-color: var(--ds-blue-700);
+  color: inherit;
 }
 
 .jt-hero-stats {
@@ -96,7 +118,7 @@ body:has(.jt-hero) > .ds-footer {
   gap: 1.25rem 2.25rem;
   margin: 1.75rem 0 0;
   padding-top: 1.25rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-top: 1px solid var(--ds-blue-700);
 }
 
 .jt-hero-stats__item {
@@ -117,10 +139,10 @@ body:has(.jt-hero) > .ds-footer {
   font-weight: 700;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
-  color: #ffffff;
+  color: inherit;
 }
 
-/* Featured poem card inside Hero */
+/* Featured poem inside Hero */
 .jt-hero-poem {
   background: var(--ds-bg);
   color: var(--ds-fg);
@@ -128,7 +150,6 @@ body:has(.jt-hero) > .ds-footer {
   border-top: 3px solid var(--ds-accent);
   border-radius: calc(var(--ds-radius) * 1.5);
   padding: 1.5rem 1.75rem;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
 }
 
 .jt-hero-poem__eyebrow {
@@ -166,7 +187,7 @@ body:has(.jt-hero) > .ds-footer {
   white-space: nowrap;
 }
 
-/* --- News (.jt-news, matching DS NewsList.tsx) -------------------------- */
+/* --- News (.jt-news) ---------------------------------------------------- */
 
 .jt-news {
   list-style: none;
@@ -218,6 +239,92 @@ body:has(.jt-hero) > .ds-footer {
   color: var(--ds-fg-muted);
 }
 
+/* --- Entry cards row (Works / Network / Places / Data) ------------------ */
+
+.jt-entry-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 560px) {
+  .jt-entry-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .jt-entry-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.jt-entry-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease;
+}
+
+.jt-entry-card:hover {
+  border-color: var(--ds-primary);
+  text-decoration: none;
+}
+
+.jt-entry-card__title {
+  margin: 0;
+  font-family: var(--ds-font-sans);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--ds-primary);
+}
+
+.jt-entry-card__count {
+  margin: 0;
+  font-family: var(--ds-font-serif);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-fg);
+}
+
+.jt-entry-card__desc {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ds-fg-muted);
+}
+
+/* Unboxed direct links to works (keeps #kokin and #ogura-hyakunin reachable) */
+.jt-work-anchors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.25rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+}
+
+.jt-work-anchors__label {
+  color: var(--ds-fg-muted);
+  font-weight: 600;
+}
+
+.jt-work-anchors a {
+  scroll-margin-top: 5rem;
+  font-weight: 600;
+}
+
+.jt-work-anchors__meta {
+  color: var(--ds-fg-muted);
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+
 /* --- Overview diagram & table ------------------------------------------- */
 
 .jt-map-frame {
@@ -253,7 +360,7 @@ body:has(.jt-hero) > .ds-footer {
   background: var(--ds-bg);
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius);
-  margin: 0 0 2rem;
+  margin: 0;
 }
 
 .map-table {
@@ -298,168 +405,20 @@ body:has(.jt-hero) > .ds-footer {
   color: var(--jt-proposed);
 }
 
-/* --- Explore cards (Network / Places) ----------------------------------- */
-
-.jt-explore-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-  gap: 1.25rem;
-}
-
-.jt-explore-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.75rem;
-  text-decoration: none;
-  color: inherit;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.jt-explore-card:hover {
-  border-color: var(--ds-primary);
-  text-decoration: none;
-}
-
-.jt-explore-card__title {
-  margin: 0 0 0.35rem;
-  font-family: var(--ds-font-serif);
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--ds-primary);
-}
-
-.jt-explore-card__desc {
-  margin: 0;
-  font-size: 0.9375rem;
-  color: var(--ds-fg-muted);
-}
-
-.jt-explore-card__meta {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--ds-primary);
-}
-
-/* --- Work cards & passage lists ----------------------------------------- */
-
-.jt-work-cards {
-  margin-bottom: 2.25rem;
-}
-
-.jt-work-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.jt-work-card__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 0.75rem;
-}
-
-.jt-work-card__title {
-  margin: 0;
-  font-family: var(--ds-font-serif);
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--ds-fg);
-}
-
-.jt-work-card__count {
-  font-size: 0.875rem;
-  color: var(--ds-fg-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.jt-work-card__sample {
-  margin: 0;
-  font-family: var(--ds-font-serif);
-  font-size: 1rem;
-  color: var(--ds-fg);
-}
-
-.jt-work-card__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 0.75rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  font-size: 0.875rem;
-}
-
-.jt-work-card__foot {
-  margin-top: auto;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--ds-border);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.jt-browse-group {
-  margin-top: 2rem;
-}
-
-.jt-browse-group h3 {
-  scroll-margin-top: 4.5rem;
-}
-
-.preface-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  list-style: none;
-  padding: 0;
-  margin: 0.5rem 0 0.75rem;
-}
-
-.preface-list a {
-  display: inline-block;
-  padding: 0.25rem 0.625rem;
-  background: var(--ds-surface);
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius);
-  font-size: 0.875rem;
-}
-
-.preface-list a:hover {
-  border-color: var(--ds-primary);
-  text-decoration: none;
-}
-
-.poem-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(3.1rem, 1fr));
-  gap: 0.15rem 0.3rem;
-  margin: 0.5rem 0 1.5rem;
-  font-size: 0.88rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.poem-grid a {
-  display: block;
-  padding: 0.15rem 0.25rem;
-  text-align: right;
-  text-decoration: none;
-  border-radius: 3px;
-}
-
-.poem-grid a:hover,
-.poem-grid a:focus-visible {
-  background: var(--ds-surface-2);
-  text-decoration: underline;
-}
-
 /* --- Sources cards & Data / URI details --------------------------------- */
 
 .jt-source-card {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease;
+}
+
+a.jt-source-card:hover {
+  border-color: var(--ds-primary);
+  text-decoration: none;
 }
 
 .jt-source-card__title {
@@ -468,6 +427,10 @@ body:has(.jt-hero) > .ds-footer {
   font-weight: 600;
   line-height: 1.45;
   color: var(--ds-fg);
+}
+
+a.jt-source-card .jt-source-card__title {
+  color: var(--ds-primary);
 }
 
 .jt-source-card__meta {
@@ -490,10 +453,8 @@ body:has(.jt-hero) > .ds-footer {
 
 .jt-details {
   margin-top: 1.5rem;
-  background: var(--ds-bg);
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius);
-  padding: 0.875rem 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ds-border);
   scroll-margin-top: 4.5rem;
 }
 
@@ -513,8 +474,6 @@ body:has(.jt-hero) > .ds-footer {
 
 .jt-details__body {
   margin-top: 0.875rem;
-  padding-top: 0.875rem;
-  border-top: 1px solid var(--ds-border);
   font-size: 0.9375rem;
   color: var(--ds-fg);
 }
@@ -538,4 +497,170 @@ body:has(.jt-hero) > .ds-footer {
 
 .jt-subsection {
   margin-top: 2rem;
+}
+
+/* --- Works index (/works, /works.ja) ------------------------------------ */
+
+.jt-work-index-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease;
+}
+
+.jt-work-index-card:hover {
+  border-color: var(--ds-primary);
+  text-decoration: none;
+}
+
+.jt-work-index-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.jt-work-index-card__title {
+  margin: 0;
+  font-family: var(--ds-font-serif);
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--ds-primary);
+}
+
+.jt-work-index-card__alt {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ds-fg-muted);
+}
+
+.jt-work-index-card__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ds-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.jt-work-index-card__sample {
+  margin: 0;
+  font-family: var(--ds-font-serif);
+  font-size: 1rem;
+  color: var(--ds-fg);
+}
+
+.jt-work-index-card__examples {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ds-fg-muted);
+}
+
+.jt-work-index-card__foot {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ds-border);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ds-primary);
+}
+
+/* --- Per-work passage index (/kokin, /ogura-hyakunin) ------------------- */
+
+.jt-work-body {
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+}
+
+.jt-work-summary {
+  margin-top: 0;
+}
+
+.jt-work-summary dd code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  word-break: break-all;
+}
+
+.jt-jump-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 1rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.jt-jump-nav__label {
+  color: var(--ds-fg-muted);
+  font-weight: 600;
+}
+
+.jt-passage-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 1rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--ds-fg-muted);
+}
+
+.jt-work-block {
+  scroll-margin-top: 4.5rem;
+}
+
+/* Unboxed list of preface links */
+.jt-preface-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  font-size: 0.9375rem;
+}
+
+/* Dense grid of plain number links (no boxes) */
+.jt-passage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr));
+  gap: 0.15rem 0.25rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.jt-passage-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  padding: 0.2rem 0.3rem;
+  text-decoration: none;
+  border-radius: 3px;
+  color: var(--ds-primary);
+}
+
+.jt-passage-link:hover,
+.jt-passage-link:focus-visible {
+  background: var(--ds-surface-2);
+  text-decoration: underline;
+}
+
+.jt-link-dot {
+  flex-shrink: 0;
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 999px;
+  background: var(--ds-primary);
 }

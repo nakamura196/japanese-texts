@@ -8,7 +8,7 @@ const { lang = 'ja', path } = Astro.props;
 const isJa = lang === 'ja';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-const topHref = isJa ? `${base}/` : `${base}/en`;
+const topHref = isJa ? `${base}/` : `${base}/en/`;
 const worksHref = isJa ? `${base}/works` : `${base}/en/works`;
 const graphHref = isJa ? `${base}/graph` : `${base}/en/graph`;
 const placesHref = isJa ? `${base}/places` : `${base}/en/places`;
@@ -56,16 +56,28 @@ const navItems = [
   },
 ];
 
+const FLAT_TOP_LEVEL = new Set(['works', 'graph', 'places']);
+
 // Language switch is shown only on bilingual top-level pages (not on passage pages).
 const langSwitch: { href: string; label: string; hreflang: 'ja' | 'en' } | undefined = pageKey
   ? isEnTopLevel
     ? {
-        href: pageKey === 'index' ? `${base}/` : `${base}/${pageKey}`,
+        href:
+          pageKey === 'index'
+            ? `${base}/`
+            : FLAT_TOP_LEVEL.has(pageKey)
+              ? `${base}/${pageKey}`
+              : `${base}/${pageKey}/`,
         label: '日本語',
         hreflang: 'ja',
       }
     : {
-        href: pageKey === 'index' ? `${base}/en` : `${base}/en/${pageKey}`,
+        href:
+          pageKey === 'index'
+            ? `${base}/en/`
+            : FLAT_TOP_LEVEL.has(pageKey)
+              ? `${base}/en/${pageKey}`
+              : `${base}/en/${pageKey}/`,
         label: 'English',
         hreflang: 'en',
       }

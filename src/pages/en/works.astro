@@ -45,7 +45,7 @@ const ttlHref = `${base}/japanese-texts.ttl`;
           <h2 id="works-list-heading" class="ds-section-title">All works</h2>
           <div class="jt-card-grid">
             {works.map((work) => (
-              <a class="ds-card jt-work-index-card" href={`${base}/en/${work.slug}`}>
+              <a class="ds-card jt-work-index-card" href={`${base}/en/${work.slug}/`}>
                 <div class="jt-work-index-card__head">
                   <h3 class="jt-work-index-card__title">{work.name.en}</h3>
                   {work.name.ja !== work.name.en && (

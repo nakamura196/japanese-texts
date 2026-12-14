@@ -13,4 +13,4 @@ export function getStaticPaths() {
 const { work } = Astro.props as { work: WorkSummary };
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
-<Redirect to={`${base}/${work.slug}`} lang="ja" />
+<Redirect to={`${base}/${work.slug}/`} lang="ja" />

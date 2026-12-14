@@ -48,7 +48,7 @@ const newsEntries = (await getCollection('news'))
   title="japanese-texts — URIs for passages of Japanese works"
   lang="en"
   alternate={`${base}/japanese-texts.ttl`}
-  alternates={{ ja: `${base}/`, en: `${base}/en` }}
+  alternates={{ ja: `${base}/`, en: `${base}/en/` }}
   path="en/index"
 >
   <section class="ds-title-band jt-bleed jt-hero" aria-labelledby="hero-title">
@@ -162,7 +162,7 @@ const newsEntries = (await getCollection('news'))
         <li class="jt-work-anchors__label">Works:</li>
         {works.map((work) => (
           <li>
-            <a id={work.slug} href={`${base}/en/${work.slug}`}>
+            <a id={work.slug} href={`${base}/en/${work.slug}/`}>
               {work.name.en}
             </a>{' '}
             <span class="jt-work-anchors__meta">({formatWorkCounts(work, 'en')})</span>

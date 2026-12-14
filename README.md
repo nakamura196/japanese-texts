@@ -37,10 +37,19 @@ not the site that first published them.
 ## Sources and credit
 
 - 古今和歌集 嘉禄二年本 TEI, 和歌文学テキストデータ構築計画 (wakatext.org), CC BY 4.0 — `textOf` anchors
-- Digital Literary Map of Japan (https://digital-literary-map-of-japan.github.io/dataset), CC BY 4.0 — `identifies`, `mentionsPlace`
+- Digital Literary Map of Japan (https://digital-literary-map-of-japan.github.io/dataset), CC BY 4.0 — `identifies`, `mentionsPlace`, and place coordinates (`data/places.json`)
 - Japan Search (https://jpsearch.go.jp/), 国文学研究資料館 二十一代集 — linked by URI only
 - LinkData 小倉百人一首かるたデータ (https://linkdata.org/work/rdf1s6834i) — linked by URI only
 - The same-poem and commentary relations: くらべて読む古典籍 (https://ab.ldas.jp/na-kamura-1263/shohon)
+
+## Text sources
+
+Poem texts bundled in `data/texts/` and merged into `data/build/passages/` at build time come from:
+
+- **Kokin wakashū** (`data/texts/kokin.json`, 1,111 poems): 古今和歌集 嘉禄二年本 TEI, National Institute of Japanese Literature (人間文化研究機構国文学研究資料館) / 和歌文学テキストデータ構築計画 (https://wakatext.org/, DOI https://doi.org/10.20730/200003050). Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Ogura hyakunin isshu** (`data/texts/ogura-hyakunin.json`, 100 poems): Japanese Wikisource「小倉百人一首」 (https://ja.wikisource.org/w/index.php?title=%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96&oldid=240235, oldid 240235). Licence: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) (the classical poems themselves are public domain).
+
+These JSON files and `data/places.json` are regenerated manually with `node scripts/extract-texts.mjs <kokin-tei.xml> <hyakunin-poems.tsv> <dlm-dataset.ttl>`.
 
 ## Building the site
 

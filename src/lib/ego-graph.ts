@@ -356,7 +356,7 @@ export function egoGraph(
   options: EgoGraphOptions = {}
 ): EgoGraphResult {
   const lang: Lang = options.lang ?? 'ja';
-  const base = (options.baseUrl ?? '/japanese-texts').replace(/\/$/, '');
+  const base = (options.baseUrl ?? '/').replace(/\/$/, '');
   const placesMap = normalizePlacesMap(places);
   const sourceById = new Map<string, SourceInput>(sources.map((s) => [s.id, s]));
 

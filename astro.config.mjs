@@ -1,8 +1,8 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://nakamura196.github.io',
-  base: '/japanese-texts',
+  site: 'https://jt.ldas.jp',
+  base: '/',
   output: 'static',
   build: {
     format: 'preserve',

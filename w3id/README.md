@@ -18,7 +18,7 @@ Examples:
 
 ## Target
 
-- Homepage: https://nakamura196.github.io/japanese-texts/
+- Homepage: https://jt.ldas.jp/
 - Repository: https://github.com/nakamura196/japanese-texts
 
 ## Contacts

@@ -1,10 +1,10 @@
 ---
-import '../styles/ds/static.css';
-import '../styles/site.css';
-import '../styles/top.css';
-import SiteHeader from '../components/SiteHeader.astro';
-import SiteFooter from '../components/SiteFooter.astro';
-import { formatCount } from '../lib/map';
+import '../../../styles/ds/static.css';
+import '../../../styles/site.css';
+import '../../../styles/top.css';
+import SiteHeader from '../../../components/SiteHeader.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
+import { formatCount } from '../../../lib/map';
 import {
   defaultGroupSize,
   formatPassageLabel,
@@ -13,7 +13,7 @@ import {
   groupPassages,
   loadWorksFromDisk,
   type WorkSummary,
-} from '../lib/works';
+} from '../../../lib/works';
 
 export function getStaticPaths() {
   const { works } = loadWorksFromDisk();
@@ -34,16 +34,18 @@ const poemGroups = groupPassages(work.poems, defaultGroupSize(work));
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>{work.name.en} — japanese-texts</title>
-    <link rel="alternate" hreflang="ja" href={`${base}/${work.slug}.ja`} />
+    <link rel="alternate" hreflang="ja" href={`${base}/${work.slug}/`} />
+    <link rel="alternate" hreflang="en" href={`${base}/en/${work.slug}/`} />
+    <link rel="alternate" hreflang="x-default" href={`${base}/${work.slug}/`} />
     <link rel="alternate" type="text/turtle" href={ttlHref} />
   </head>
   <body class="jt-shell">
-    <SiteHeader lang="en" path={work.slug} />
+    <SiteHeader lang="en" path={`en/${work.slug}`} />
     <main class="ds-container ds-section">
       <header class="ds-title-band jt-bleed jt-page-band">
         <div class="ds-container">
           <p class="jt-breadcrumb">
-            <a href={`${base}/works`}>← All works</a>
+            <a href={`${base}/en/works`}>← All works</a>
           </p>
           <h1 class="ds-page-title">{work.name.en}</h1>
           <p class="ds-page-meta">

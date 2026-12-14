@@ -4,37 +4,35 @@ export interface Props {
   path?: string;
 }
 
-const { lang = 'en', path } = Astro.props;
+const { lang = 'ja', path } = Astro.props;
 const isJa = lang === 'ja';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-const topHref = isJa ? `${base}/index.ja` : `${base}/`;
-const worksHref = isJa ? `${base}/works.ja` : `${base}/works`;
-const graphHref = isJa ? `${base}/graph.ja` : `${base}/graph`;
-const placesHref = isJa ? `${base}/places.ja` : `${base}/places`;
+const topHref = isJa ? `${base}/` : `${base}/en/`;
+const worksHref = isJa ? `${base}/works` : `${base}/en/works`;
+const graphHref = isJa ? `${base}/graph` : `${base}/en/graph`;
+const placesHref = isJa ? `${base}/places` : `${base}/en/places`;
 const dataHref = `${base}/japanese-texts.ttl`;
 
-const TOP_LEVEL_NON_WORK = new Set([
-  'index',
-  'index.ja',
-  'graph',
-  'graph.ja',
-  'places',
-  'places.ja',
-]);
+// Bilingual top-level paths:
+// - Japanese: 'index', 'works', 'graph', 'places', '<work-slug>'
+// - English: 'en/index', 'en/works', 'en/graph', 'en/places', 'en/<work-slug>'
+// Passage paths (e.g. 'kokin/poem/406') are Japanese-only and have no language switch.
+const isEnTopLevel = Boolean(path && path.startsWith('en/') && !path.slice(3).includes('/'));
+const isJaTopLevel = Boolean(path && !path.includes('/'));
+const pageKey = isEnTopLevel ? path!.slice(3) : isJaTopLevel ? path : undefined;
+
+const TOP_LEVEL_NON_WORK = new Set(['index', 'graph', 'places']);
 
 const isWorksActive = Boolean(
-  path &&
-    (path === 'works' ||
-      path === 'works.ja' ||
-      (!path.includes('/') && !TOP_LEVEL_NON_WORK.has(path)))
+  pageKey && (pageKey === 'works' || !TOP_LEVEL_NON_WORK.has(pageKey))
 );
 
 const navItems = [
   {
     href: topHref,
     label: isJa ? 'トップ' : 'Top',
-    active: path === (isJa ? 'index.ja' : 'index'),
+    active: pageKey === 'index',
   },
   {
     href: worksHref,
@@ -44,12 +42,12 @@ const navItems = [
   {
     href: graphHref,
     label: isJa ? 'ネットワーク' : 'Network',
-    active: path === (isJa ? 'graph.ja' : 'graph'),
+    active: pageKey === 'graph',
   },
   {
     href: placesHref,
     label: isJa ? '場所' : 'Places',
-    active: path === (isJa ? 'places.ja' : 'places'),
+    active: pageKey === 'places',
   },
   {
     href: dataHref,
@@ -58,19 +56,32 @@ const navItems = [
   },
 ];
 
-// Language switch is shown only on bilingual top-level pages (not on passage pages).
-const SWITCH_MAP: Record<string, { href: string; label: string; hreflang: 'ja' | 'en' }> = {
-  index: { href: `${base}/index.ja`, label: '日本語', hreflang: 'ja' },
-  'index.ja': { href: `${base}/`, label: 'English', hreflang: 'en' },
-  works: { href: `${base}/works.ja`, label: '日本語', hreflang: 'ja' },
-  'works.ja': { href: `${base}/works`, label: 'English', hreflang: 'en' },
-  graph: { href: `${base}/graph.ja`, label: '日本語', hreflang: 'ja' },
-  'graph.ja': { href: `${base}/graph`, label: 'English', hreflang: 'en' },
-  places: { href: `${base}/places.ja`, label: '日本語', hreflang: 'ja' },
-  'places.ja': { href: `${base}/places`, label: 'English', hreflang: 'en' },
-};
+const FLAT_TOP_LEVEL = new Set(['works', 'graph', 'places']);
 
-const langSwitch = path ? SWITCH_MAP[path] : undefined;
+// Language switch is shown only on bilingual top-level pages (not on passage pages).
+const langSwitch: { href: string; label: string; hreflang: 'ja' | 'en' } | undefined = pageKey
+  ? isEnTopLevel
+    ? {
+        href:
+          pageKey === 'index'
+            ? `${base}/`
+            : FLAT_TOP_LEVEL.has(pageKey)
+              ? `${base}/${pageKey}`
+              : `${base}/${pageKey}/`,
+        label: '日本語',
+        hreflang: 'ja',
+      }
+    : {
+        href:
+          pageKey === 'index'
+            ? `${base}/en/`
+            : FLAT_TOP_LEVEL.has(pageKey)
+              ? `${base}/en/${pageKey}`
+              : `${base}/en/${pageKey}/`,
+        label: 'English',
+        hreflang: 'en',
+      }
+  : undefined;
 ---
 <script is:inline src={`${base}/theme.js`}></script>
 <header class="ds-header jt-header--portal">

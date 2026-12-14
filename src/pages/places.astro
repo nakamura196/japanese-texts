@@ -3,73 +3,70 @@ import Base from '../layouts/Base.astro';
 import { loadPlacesDataset, renderPlacesMapSvg } from '../lib/places-map';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const dataset = loadPlacesDataset('en');
-const mapSvg = renderPlacesMapSvg(dataset.places, 'en');
+const dataset = loadPlacesDataset('ja');
+const mapSvg = renderPlacesMapSvg(dataset.places, 'ja');
 
 function formatCoords(lat: number, lon: number): string {
-  return `${lat.toFixed(2)}°N, ${lon.toFixed(2)}°E`;
+  return `北緯 ${lat.toFixed(2)}°・東経 ${lon.toFixed(2)}°`;
 }
 ---
 <Base
-  title="Places — japanese-texts"
-  lang="en"
+  title="場所 — japanese-texts"
+  lang="ja"
   alternate={`${base}/japanese-texts.ttl`}
+  alternates={{ ja: `${base}/places`, en: `${base}/en/places` }}
   path="places"
 >
-  <h1 class="ds-page-title">Places</h1>
+  <h1 class="ds-page-title">場所</h1>
   <p class="ds-lead places-intro">
-    {dataset.places.length} literary places from the Digital Literary Map of Japan linked to{' '}
-    {dataset.uniquePassages} passages ({dataset.totalLinks} place links). Select any dot on the map
-    to jump to its passages below.
+    日本のデジタル文学地図の {dataset.places.length} か所を、関連する {dataset.uniquePassages}{' '}
+    箇所（場所へのリンク計 {dataset.totalLinks} 件）とともに地図と一覧で示しています。地図上の点を選ぶと、下の該当する場所カードへ移動します。
   </p>
 
   <section class="ds-block" id="places-map" aria-labelledby="map-heading">
     <div class="ds-block-head">
-      <h2 id="map-heading" class="ds-block-title">Map of Japan</h2>
-      <span class="ds-count">{dataset.places.length} places</span>
+      <h2 id="map-heading" class="ds-block-title">日本地図</h2>
+      <span class="ds-count">{dataset.places.length} 件</span>
     </div>
     <figure class="places-map__figure">
       <Fragment set:html={mapSvg} />
       <figcaption class="places-map__caption">
-        Dot size reflects the number of linked passages. Built statically from Natural Earth 1:50m
-        coastlines and Digital Literary Map of Japan coordinates.
+        点の大きさは結び付いた箇所の件数を表します。Natural Earth 1:50m の海岸線と日本のデジタル文学地図の座標からビルド時に静的に生成しています。
       </figcaption>
     </figure>
   </section>
 
   <section class="ds-block" id="places-list" aria-labelledby="list-heading">
     <div class="ds-block-head">
-      <h2 id="list-heading" class="ds-block-title">Places and linked passages</h2>
-      <span class="ds-count">{dataset.places.length} places</span>
+      <h2 id="list-heading" class="ds-block-title">場所ごとの箇所一覧</h2>
+      <span class="ds-count">{dataset.places.length} 件</span>
     </div>
     <div class="jt-card-grid places-grid">
       {dataset.places.map((place) => (
         <article class="ds-card place-card" id={place.anchorId}>
           <header class="place-card__head">
             <h3 class="ds-card__title place-card__title">
-              <span>{place.label.en}</span>
-              <span class="place-card__alt" lang="ja">{place.label.ja}</span>
+              <span>{place.label.ja}</span>
+              <span class="place-card__alt" lang="en">{place.label.en}</span>
             </h3>
-            <span class="place-card__count">
-              {place.passages.length} {place.passages.length === 1 ? 'passage' : 'passages'}
-            </span>
+            <span class="place-card__count">{place.passages.length} 件</span>
           </header>
           <p class="place-card__coords">{formatCoords(place.lat, place.lon)}</p>
-          <ul class="place-card__passages" aria-label={`Passages mentioning ${place.label.en}`}>
+          <ul class="place-card__passages" aria-label={`${place.label.ja}に関連する箇所`}>
             {place.passages.map((passage) => (
               <li>
                 <a class="place-card__passage-link" href={`${base}/${passage.path}`}>
-                  {passage.label.en}
+                  {passage.label.ja}
                 </a>
               </li>
             ))}
           </ul>
           <footer class="place-card__footer">
             <a class="place-card__external" href={place.iri}>
-              Digital Literary Map of Japan spot
+              日本のデジタル文学地図のページ
             </a>
             <a class="place-card__top" href="#places-map">
-              Back to map
+              地図へ戻る
             </a>
           </footer>
         </article>
@@ -79,18 +76,16 @@ function formatCoords(lat: number, lon: number): string {
 
   <section class="ds-block" aria-labelledby="attribution-heading">
     <div class="ds-block-head">
-      <h2 id="attribution-heading" class="ds-block-title">Sources and attribution</h2>
+      <h2 id="attribution-heading" class="ds-block-title">出典・クレジット</h2>
     </div>
     <ul class="places-attribution">
       <li>
-        Map coastline:{' '}
-        <a href={dataset.outlineSource.url}>{dataset.outlineSource.name}</a>{' '}
-        ({dataset.outlineSource.licence}).
+        地図の輪郭:{' '}
+        <a href={dataset.outlineSource.url}>{dataset.outlineSource.name}</a>（{dataset.outlineSource.licence}）
       </li>
       <li>
-        Places and coordinates:{' '}
-        <a href={dataset.placesSource.url}>{dataset.placesSource.name.en}</a>{' '}
-        (<a href={dataset.placesSource.licenceUrl}>{dataset.placesSource.licence}</a>).
+        場所と座標:{' '}
+        <a href={dataset.placesSource.url}>{dataset.placesSource.name.ja}</a>（<a href={dataset.placesSource.licenceUrl}>{dataset.placesSource.licence}</a>）
       </li>
     </ul>
   </section>

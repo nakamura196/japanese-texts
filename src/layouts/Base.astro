@@ -4,14 +4,21 @@ import '../styles/site.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 
+export interface Alternates {
+  ja: string;
+  en: string;
+  xDefault?: string;
+}
+
 export interface Props {
   title: string;
   lang?: 'en' | 'ja';
   alternate?: string;
+  alternates?: Alternates;
   path?: string;
 }
 
-const { title, lang = 'en', alternate, path } = Astro.props;
+const { title, lang = 'ja', alternate, alternates, path } = Astro.props;
 ---
 <!DOCTYPE html>
 <html lang={lang}>
@@ -19,6 +26,13 @@ const { title, lang = 'en', alternate, path } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>{title}</title>
+    {alternates && (
+      <>
+        <link rel="alternate" hreflang="ja" href={alternates.ja} />
+        <link rel="alternate" hreflang="en" href={alternates.en} />
+        <link rel="alternate" hreflang="x-default" href={alternates.xDefault ?? alternates.ja} />
+      </>
+    )}
     {alternate && <link rel="alternate" type="text/turtle" href={alternate} />}
   </head>
   <body class="jt-shell">

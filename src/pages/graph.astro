@@ -63,14 +63,14 @@ function escapeXml(text: string): string {
 }
 
 const GROUP_META = [
-  { id: 'kokin', label: 'Kokin wakashū (passages)', kind: 'passage' },
-  { id: 'ogura-hyakunin', label: 'Ogura hyakunin isshu (passages)', kind: 'passage' },
-  { id: 'wakatext', label: 'wakatext (TEI)', kind: 'external' },
-  { id: 'jpsearch', label: 'Japan Search (NIJL)', kind: 'external' },
-  { id: 'dlm-poem', label: 'Digital Literary Map (poems)', kind: 'external' },
-  { id: 'dlm-spot', label: 'Digital Literary Map (places)', kind: 'external' },
-  { id: 'linkdata', label: 'LinkData (karuta)', kind: 'external' },
-  { id: 'kochu', label: 'Premodern commentaries (unpublished)', kind: 'external' },
+  { id: 'kokin', label: '古今和歌集（箇所）', kind: 'passage' },
+  { id: 'ogura-hyakunin', label: '小倉百人一首（箇所）', kind: 'passage' },
+  { id: 'wakatext', label: 'wakatext（嘉禄二年本 TEI）', kind: 'external' },
+  { id: 'jpsearch', label: 'ジャパンサーチ（二十一代集）', kind: 'external' },
+  { id: 'dlm-poem', label: 'デジタル文学地図（歌）', kind: 'external' },
+  { id: 'dlm-spot', label: 'デジタル文学地図（場所）', kind: 'external' },
+  { id: 'linkdata', label: 'LinkData（小倉百人一首）', kind: 'external' },
+  { id: 'kochu', label: '百人一首 古注釈 TEI（未公開）', kind: 'external' },
 ] as const;
 
 const GROUP_LABEL_MAP = new Map<string, string>(GROUP_META.map((g) => [g.id, g.label]));
@@ -97,79 +97,76 @@ const nodeMarkup = orderedNodes
     const isExternal = n.kind === 'external' && Boolean(n.href);
     const titleText =
       n.kind === 'passage'
-        ? `${n.en} (${n.ja})`
+        ? `${n.ja} (${n.en})`
         : n.g === 'kochu'
-          ? `${n.en} — unpublished; links to passage`
-          : n.en;
+          ? `${n.ja}（未公開・注釈対象の箇所へリンク）`
+          : n.ja;
     const numAttr = n.num !== undefined ? ` data-p="${escapeXml(n.num)}"` : '';
     const relAttr = isExternal ? ' rel="noopener"' : '';
     return `<a href="${escapeXml(href)}"${relAttr} class="n g-${n.g}" data-i="${n.i}"${numAttr}><circle cx="${n.x}" cy="${n.y}" r="${n.r}"/><title>${escapeXml(titleText)}</title></a>`;
   })
   .join('');
 
-const svgAriaLabel = `Force-directed network graph of ${formatCount(layout.stats.passages)} passages and ${formatCount(layout.stats.external)} linked external resources connected by ${formatCount(layout.stats.edges)} edges`;
+const svgAriaLabel = `箇所 ${formatCount(layout.stats.passages)} 件と外部資料 ${formatCount(layout.stats.external)} 件を ${formatCount(layout.stats.edges)} 本の辺で結んだネットワーク図`;
 ---
 <Base
-  title="Network — japanese-texts"
-  lang="en"
+  title="ネットワーク — japanese-texts"
+  lang="ja"
   alternate={`${base}/japanese-texts.ttl`}
+  alternates={{ ja: `${base}/graph`, en: `${base}/en/graph` }}
   path="graph"
 >
   <div class="ds-stack">
-    <h1 class="ds-h1">Network of passages and linked resources</h1>
+    <h1 class="ds-h1">箇所と外部資料のネットワーク</h1>
     <p class="jt-graph-intro">
-      This diagram plots all {formatCount(layout.stats.passages)} passages in japanese-texts
-      ({formatCount(layout.stats.groups['kokin'] ?? 0)} from <em>Kokin wakashū</em> and{' '}
-      {formatCount(layout.stats.groups['ogura-hyakunin'] ?? 0)} from <em>Ogura hyakunin isshu</em>)
-      together with {formatCount(layout.stats.external)} linked external resources across 6 sources,
-      connected by {formatCount(layout.stats.edges)} edges. Node positions are computed at build time
-      with a deterministic force-directed layout. Every node is a link to its passage page or external
-      resource (unpublished commentary nodes link to the passage they comment on); dashed edges mark{' '}
-      {formatCount(proposedCount)} proposed same-poem links between the two anthologies.
+      japanese-texts に収める全 {formatCount(layout.stats.passages)} 箇所（古今和歌集{' '}
+      {formatCount(layout.stats.groups['kokin'] ?? 0)} 件、小倉百人一首{' '}
+      {formatCount(layout.stats.groups['ogura-hyakunin'] ?? 0)} 件）と、6 つの外部資料にまたがる{' '}
+      {formatCount(layout.stats.external)} 件の関連リソースを、{formatCount(layout.stats.edges)}{' '}
+      本の辺で結んだネットワーク図です。節点の配置はビルド時に固定シードの力学モデルで計算しています。各節点は箇所ページまたは外部資料へのリンクになっています（未公開の古注釈ノードは注釈対象の箇所ページへリンクします）。破線は 2 作品間の「同じ歌」候補（{formatCount(proposedCount)} 件）を示します。
     </p>
 
     <noscript>
       <p class="jt-graph-noscript">
-        JavaScript is disabled. The full static network diagram is shown below and every node can be
-        clicked directly; pan, zoom, search, and neighbour highlighting require JavaScript.
+        JavaScript が無効です。静的なネットワーク図の全体を表示しており、各節点から直接リンク先を開けます。拡大・縮小、ドラッグ移動、検索、隣接ノードの強調表示には JavaScript が必要です。
       </p>
     </noscript>
 
-    <section class="jt-graph-controls ds-card" id="graph-controls" hidden aria-label="Graph controls">
+    <section class="jt-graph-controls ds-card" id="graph-controls" hidden aria-label="グラフ操作">
       <div class="jt-graph-toolbar">
         <div class="jt-graph-search">
           <label class="ds-label jt-graph-search-label" for="graph-search-input">
-            Find passage (number or label)
+            箇所を検索（番号または名称）
           </label>
           <div class="jt-graph-search-row">
             <input
               id="graph-search-input"
               class="ds-input jt-graph-input"
               type="search"
-              placeholder="e.g. 406, 7, Kokin, kana, 古今"
+              placeholder="例: 406, 7, 古今, 仮名序, Kokin"
               autocomplete="off"
             />
             <button type="button" id="graph-search-clear" class="ds-btn ds-btn--secondary ds-btn--sm" hidden>
-              Clear
+              クリア
             </button>
           </div>
         </div>
-        <div class="jt-graph-zoom" role="group" aria-label="Zoom and pan controls">
-          <button type="button" id="graph-zoom-in" class="ds-btn ds-btn--secondary ds-btn--sm" aria-label="Zoom in">
+        <div class="jt-graph-zoom" role="group" aria-label="拡大・縮小・リセット">
+          <button type="button" id="graph-zoom-in" class="ds-btn ds-btn--secondary ds-btn--sm" aria-label="拡大">
             +
           </button>
-          <button type="button" id="graph-zoom-out" class="ds-btn ds-btn--secondary ds-btn--sm" aria-label="Zoom out">
+          <button type="button" id="graph-zoom-out" class="ds-btn ds-btn--secondary ds-btn--sm" aria-label="縮小">
             −
           </button>
           <button type="button" id="graph-zoom-reset" class="ds-btn ds-btn--secondary ds-btn--sm">
-            Reset
+            リセット
           </button>
         </div>
       </div>
       <div class="jt-graph-status-row">
         <p id="graph-search-status" class="jt-graph-status" aria-live="polite"></p>
         <p id="graph-hover-info" class="jt-graph-hover" aria-live="polite">
-          Hover or focus a node to highlight its neighbours; drag to pan, scroll to zoom.
+          節点にカーソルを合わせるかフォーカスすると隣接する節点を強調表示します。ドラッグで移動、ホイールで拡大縮小できます。
         </p>
       </div>
     </section>
@@ -185,7 +182,7 @@ const svgAriaLabel = `Force-directed network graph of ${formatCount(layout.stats
         height={layout.height}
         data-width={layout.width}
         data-height={layout.height}
-        data-lang="en"
+        data-lang="ja"
         data-group-labels={JSON.stringify(Object.fromEntries(GROUP_LABEL_MAP))}
       >
         <title>{svgAriaLabel}</title>
@@ -195,7 +192,7 @@ const svgAriaLabel = `Force-directed network graph of ${formatCount(layout.stats
     </figure>
 
     <section class="ds-card jt-graph-legend" aria-labelledby="legend-heading">
-      <h2 id="legend-heading" class="ds-h2">Legend</h2>
+      <h2 id="legend-heading" class="ds-h2">凡例</h2>
       <ul class="jt-legend-list">
         {GROUP_META.map((item) => (
           <li class="jt-legend-item">
@@ -206,7 +203,7 @@ const svgAriaLabel = `Force-directed network graph of ${formatCount(layout.stats
         ))}
         <li class="jt-legend-item">
           <span class="jt-legend-line jt-legend-line--proposed" aria-hidden="true"></span>
-          <span class="jt-legend-label">Proposed same-poem link</span>
+          <span class="jt-legend-label">「同じ歌」候補のリンク</span>
           <span class="jt-legend-count">{formatCount(proposedCount)}</span>
         </li>
       </ul>
@@ -309,37 +306,6 @@ const svgAriaLabel = `Force-directed network graph of ${formatCount(layout.stats
 
   .jt-graph-svg.is-panning {
     cursor: grabbing;
-  }
-
-  /* Categorical group colours (passages + external sources) */
-  .jt-graph-svg,
-  .jt-graph-legend {
-    --g-kokin: var(--ds-blue-700);
-    --g-ogura: #b45309;
-    --g-wakatext: var(--ds-blue-400);
-    --g-jpsearch: #0d9488;
-    --g-dlm-poem: #15803d;
-    --g-dlm-spot: #dc2626;
-    --g-linkdata: #7c3aed;
-    --g-kochu: var(--ds-gray-500);
-    --g-edge: var(--ds-gray-300);
-    --g-edge-proposed: #b45309;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root:not(.light) .jt-graph-svg,
-    :root:not(.light) .jt-graph-legend {
-      --g-kokin: var(--ds-blue-400);
-      --g-ogura: #f59e0b;
-      --g-wakatext: var(--ds-blue-200);
-      --g-jpsearch: #2dd4bf;
-      --g-dlm-poem: #4ade80;
-      --g-dlm-spot: #f87171;
-      --g-linkdata: #a78bfa;
-      --g-kochu: var(--ds-gray-400);
-      --g-edge: var(--ds-blue-800);
-      --g-edge-proposed: var(--ds-accent);
-    }
   }
 
   :global(.jt-graph-edges line) {

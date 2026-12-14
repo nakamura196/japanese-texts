@@ -1,8 +1,10 @@
 ---
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Base from '../layouts/Base.astro';
 import PassageGraph from '../components/PassageGraph.astro';
+import { egoGraph, type PlacesInput } from '../lib/ego-graph';
+import { buildJapanMiniMap, type GeoJsonMultiPolygon } from '../lib/geo';
 
 interface BilingualText {
   ja: string;
@@ -232,34 +234,71 @@ function buildSections(p: PassageData): SourceSection[] {
 }
 
 const sections = buildSections(passage);
+const totalLinkedCount = sections.reduce((sum, s) => sum + s.items.length, 0);
+
+// Module-level caches for build-time geographic data
+const placesPath = join(process.cwd(), 'data', 'places.json');
+const outlinePath = join(process.cwd(), 'data', 'japan-outline.json');
+const placesData: PlacesInput | null = existsSync(placesPath)
+  ? (JSON.parse(readFileSync(placesPath, 'utf8')) as PlacesInput)
+  : null;
+const graphData = egoGraph(passage, sources, placesData, { lang: 'ja', baseUrl: base });
+const hasGraph = graphData.nodes.some((n) => n.ring > 0);
+const japanOutline: GeoJsonMultiPolygon | null =
+  graphData.places.length > 0 && existsSync(outlinePath)
+    ? (JSON.parse(readFileSync(outlinePath, 'utf8')) as GeoJsonMultiPolygon)
+    : null;
+const miniMap =
+  graphData.places.length > 0 && japanOutline
+    ? buildJapanMiniMap(graphData.places, japanOutline)
+    : null;
+
+const safeId = String(passage.path ?? 'passage').replace(/[^a-zA-Z0-9_-]/g, '-');
+const mapTitleId = `jt-map-title-${safeId}`;
+const mapDescId = `jt-map-desc-${safeId}`;
+const placeNamesText = graphData.places.map((p) => p.label).join('・');
+const mapTitle = `${labelJa} に結ばれた場所の地図`;
+const mapDesc = `関連する文学地図の場所（${placeNamesText}）の位置を示した地図。拡大範囲を示す日本全図のインセット付き。`;
 ---
 
 <Base title={`${labelJa} — japanese-texts`} lang="ja" alternate={ttlHref} path={passage.path}>
   <header class="ds-title-band jt-title-band">
-    <h1 class="ds-page-title">{labelJa}</h1>
-    <p class="ds-page-meta">
-      {passage.work.name.ja} / {passage.work.name.en} · {kindDisplay} · {passage.number}
-    </p>
+    <div class="ds-container">
+      <h1 class="ds-page-title">{labelJa}</h1>
+      <p class="ds-page-meta">
+        {passage.work.name.ja} / {passage.work.name.en} · {kindDisplay} · {passage.number}
+      </p>
+      <p class="ds-page-meta jt-title-band__uri">
+        <code>{passage.uri}</code>
+      </p>
+    </div>
   </header>
 
-  {passage.text && (
-    <section class="jt-poem-section" aria-label="本文 / Poem text">
-      <blockquote class="jt-poem">{passage.text.lines.map((line) => <span class="jt-poem__ku">{line}</span>)}</blockquote>
-      {passage.text.author && (
-        <p class="jt-poem-author">{passage.text.author}</p>
+  {(passage.text || hasGraph) && (
+    <div class:list={['jt-passage-hero', { 'jt-passage-hero--split': Boolean(passage.text) && hasGraph }]}>
+      {passage.text && (
+        <section class="jt-poem-section" aria-label="本文 / Poem text">
+          <blockquote class="jt-poem">{passage.text.lines.map((line) => <span class="jt-poem__ku">{line}</span>)}</blockquote>
+          {passage.text.author && (
+            <p class="jt-poem-author">{passage.text.author}</p>
+          )}
+          <p class="jt-poem-attribution">
+            出典 / Source:{' '}
+            <a href={passage.text.source.url}>
+              {passage.text.source.name.ja} / {passage.text.source.name.en}
+            </a>
+            {' · '}
+            <a href={passage.text.source.licenceUrl}>{passage.text.source.licence}</a>
+          </p>
+        </section>
       )}
-      <p class="jt-poem-attribution">
-        出典 / Source:{' '}
-        <a href={passage.text.source.url}>
-          {passage.text.source.name.ja} / {passage.text.source.name.en}
-        </a>
-        {' · '}
-        <a href={passage.text.source.licenceUrl}>{passage.text.source.licence}</a>
-      </p>
-    </section>
+      {hasGraph && (
+        <div class="jt-hero-graph">
+          <PassageGraph passage={passage} sources={sources} lang="ja" />
+        </div>
+      )}
+    </div>
   )}
-
-  <PassageGraph passage={passage} sources={sources} lang="ja" />
 
   {sections.length > 0 && (
     <section class="ds-block jt-links-section" aria-labelledby="linked-resources-heading">
@@ -267,11 +306,12 @@ const sections = buildSections(passage);
         <h2 id="linked-resources-heading" class="ds-block-title">
           関連リソース / Linked resources
         </h2>
+        <span class="ds-count">{totalLinkedCount} 件 / {totalLinkedCount}</span>
       </div>
-      <div class="jt-card-grid">
+      <div class="jt-source-groups">
         {sections.map(({ source, items }) => (
-          <section class="ds-card">
-            <h3 class="ds-card__title">
+          <section class="jt-source-group">
+            <h3 class="ds-subhead">
               {source.name.ja}
               <span class="jt-en-sub"> / {source.name.en}</span>
             </h3>
@@ -327,9 +367,123 @@ const sections = buildSections(passage);
     </section>
   )}
 
-  <section class="jt-cite-box" aria-label="引用 URI / Cite URI">
-    <p class="jt-cite-box__label">この箇所を引用するときの URI / Cite this passage as:</p>
-    <p class="jt-cite-box__uri">
+  {miniMap && (
+    <section class="ds-block jt-places-section" aria-labelledby="places-heading">
+      <div class="ds-block-head">
+        <h2 id="places-heading" class="ds-block-title">
+          場所 / Places
+        </h2>
+        <span class="ds-count">{miniMap.places.length} 件 / {miniMap.places.length}</span>
+      </div>
+      <figure class="jt-map-figure">
+        <div class="jt-map-wrap">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox={`0 0 ${miniMap.width} ${miniMap.height}`}
+            role="img"
+            aria-labelledby={`${mapTitleId} ${mapDescId}`}
+            class="jt-map-svg"
+          >
+            <title id={mapTitleId}>{mapTitle}</title>
+            <desc id={mapDescId}>{mapDesc}</desc>
+
+            <rect
+              x="0"
+              y="0"
+              width={miniMap.width}
+              height={miniMap.height}
+              class="jt-map-sea"
+            />
+
+            <g class="jt-map-land" aria-hidden="true">
+              {miniMap.outlinePaths.map((d) => (
+                <path d={d} class="jt-map-land-path" />
+              ))}
+            </g>
+
+            <g
+              class="jt-map-inset"
+              aria-hidden="true"
+              transform={`translate(${miniMap.inset.x}, ${miniMap.inset.y})`}
+            >
+              <rect
+                x="0"
+                y="0"
+                width={miniMap.inset.width}
+                height={miniMap.inset.height}
+                rx="4"
+                class="jt-map-inset-bg"
+              />
+              <g class="jt-map-inset-land">
+                {miniMap.inset.outlinePaths.map((d) => (
+                  <path d={d} class="jt-map-inset-path" />
+                ))}
+              </g>
+              <rect
+                x={miniMap.inset.extentRect.x.toFixed(1)}
+                y={miniMap.inset.extentRect.y.toFixed(1)}
+                width={miniMap.inset.extentRect.width.toFixed(1)}
+                height={miniMap.inset.extentRect.height.toFixed(1)}
+                class="jt-map-inset-extent"
+              />
+            </g>
+
+            <g class="jt-map-places">
+              {miniMap.places.map((place) => {
+                const content = (
+                  <>
+                    <title>{place.fullLabel}</title>
+                    {place.hasLeader && (
+                      <line
+                        x1={place.x.toFixed(1)}
+                        y1={place.y.toFixed(1)}
+                        x2={(place.labelAnchor === 'start' ? place.labelX - 3 : place.labelX + 3).toFixed(1)}
+                        y2={(place.labelY - 4).toFixed(1)}
+                        class="jt-map-leader"
+                      />
+                    )}
+                    <circle
+                      cx={place.x.toFixed(1)}
+                      cy={place.y.toFixed(1)}
+                      r="5.5"
+                      class="jt-map-place-dot"
+                    />
+                    <text
+                      x={place.labelX.toFixed(1)}
+                      y={place.labelY.toFixed(1)}
+                      text-anchor={place.labelAnchor}
+                      class="jt-map-place-label"
+                    >
+                      {place.label}
+                    </text>
+                  </>
+                );
+
+                return place.href ? (
+                  <a href={place.href} class="jt-map-place">
+                    {content}
+                  </a>
+                ) : (
+                  <g class="jt-map-place">{content}</g>
+                );
+              })}
+            </g>
+          </svg>
+        </div>
+        <figcaption class="jt-map-caption">
+          <span>結ばれた場所（{miniMap.places.length}件）— 日本のデジタル文学地図 / Digital Literary Map of Japan</span>
+          <span class="jt-map-credit">地図輪郭 / Map outline: Natural Earth (Public domain)</span>
+        </figcaption>
+      </figure>
+    </section>
+  )}
+
+  <section class="ds-block jt-cite-section" aria-labelledby="cite-heading">
+    <div class="ds-block-head">
+      <h2 id="cite-heading" class="ds-block-title">引用 / Cite</h2>
+    </div>
+    <p class="jt-cite__label">この箇所を引用するときの URI / Cite this passage as:</p>
+    <p class="jt-cite__uri">
       <code>{passage.uri}</code>
     </p>
   </section>

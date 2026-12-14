@@ -41,12 +41,27 @@ export interface ProjectedPlace {
   hasLeader: boolean;
 }
 
+export interface JapanInset {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  outlinePaths: string[];
+  extentRect: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
+}
+
 export interface JapanMiniMap {
   width: number;
   height: number;
   bounds: GeoBounds;
   outlinePaths: string[];
   places: ProjectedPlace[];
+  inset: JapanInset;
 }
 
 export interface MiniMapOptions {
@@ -60,11 +75,21 @@ export interface MiniMapOptions {
   padRatio?: number;
 }
 
-const DEFAULT_WIDTH = 340;
-const DEFAULT_HEIGHT = 280;
+const DEFAULT_WIDTH = 460;
+const DEFAULT_HEIGHT = 300;
 const DEFAULT_MIN_LAT_SPAN = 2.4;
 const DEFAULT_MIN_LON_SPAN = 2.8;
 const DEFAULT_PAD_RATIO = 0.25;
+
+// Japan-wide bounds for the overview inset (main archipelago: Kyushu through Hokkaido)
+const JAPAN_INSET_BOUNDS: GeoBounds = {
+  minLon: 128.0,
+  maxLon: 146.5,
+  minLat: 29.8,
+  maxLat: 45.8,
+  midLat: 37.8,
+  cosMidLat: Math.cos((37.8 * Math.PI) / 180),
+};
 
 /**
  * Compute a sensible geographic bounding box around a list of places,
@@ -277,11 +302,47 @@ export function buildJapanMiniMap(
     p.hasLeader = shift > 14;
   }
 
+  // Build Japan-wide overview inset with a rectangle marking the zoomed bounds
+  const insetW = 108;
+  const insetH = 108;
+  const insetPad = 10;
+
+  // Prefer top-left (Sea of Japan); fall back to bottom-right if a place sits near top-left
+  const topLeftClear = projected.every(
+    (p) => p.x > insetPad + insetW + 18 || p.y > insetPad + insetH + 18
+  );
+  const insetX = topLeftClear ? insetPad : width - insetW - insetPad;
+  const insetY = topLeftClear ? insetPad : height - insetH - insetPad;
+
+  const insetOutlinePaths = projectOutline(outline, JAPAN_INSET_BOUNDS, insetW, insetH);
+  const nw = projectPoint(bounds.minLon, bounds.maxLat, JAPAN_INSET_BOUNDS, insetW, insetH);
+  const se = projectPoint(bounds.maxLon, bounds.minLat, JAPAN_INSET_BOUNDS, insetW, insetH);
+
+  const rawW = Math.max(8, se.x - nw.x);
+  const rawH = Math.max(6, se.y - nw.y);
+  const rectX = Math.max(2, Math.min(insetW - rawW - 2, nw.x));
+  const rectY = Math.max(2, Math.min(insetH - rawH - 2, nw.y));
+  const rectW = Math.min(rawW, insetW - rectX - 2);
+  const rectH = Math.min(rawH, insetH - rectY - 2);
+
   return {
     width,
     height,
     bounds,
     outlinePaths,
     places: projected,
+    inset: {
+      x: insetX,
+      y: insetY,
+      width: insetW,
+      height: insetH,
+      outlinePaths: insetOutlinePaths,
+      extentRect: {
+        x: rectX,
+        y: rectY,
+        width: rectW,
+        height: rectH,
+      },
+    },
   };
 }

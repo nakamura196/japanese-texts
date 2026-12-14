@@ -149,6 +149,7 @@ const ttlHref = `${base}/${passage.path}.ttl`;
 const labelJa = passage.label.ja ?? `${passage.work.name.ja} ${passage.number}`;
 const kindInfo = KIND_LABELS[passage.kind];
 const kindDisplay = kindInfo ? `${kindInfo.ja} / ${kindInfo.en}` : passage.kind;
+const uriSegments = passage.uri.match(/[^/]+\/*|\/+/g) ?? [passage.uri];
 
 function formatRelation(rel: string): string {
   const info = RELATION_LABELS[rel];
@@ -269,7 +270,7 @@ const mapDesc = `関連する文学地図の場所（${placeNamesText}）の位�
         {passage.work.name.ja} / {passage.work.name.en} · {kindDisplay} · {passage.number}
       </p>
       <p class="ds-page-meta jt-title-band__uri">
-        <code>{passage.uri}</code>
+        <code>{uriSegments.map((seg, idx) => (idx < uriSegments.length - 1 ? <>{seg}<wbr /></> : seg))}</code>
       </p>
     </div>
   </header>
@@ -484,7 +485,7 @@ const mapDesc = `関連する文学地図の場所（${placeNamesText}）の位�
     </div>
     <p class="jt-cite__label">この箇所を引用するときの URI / Cite this passage as:</p>
     <p class="jt-cite__uri">
-      <code>{passage.uri}</code>
+      <code>{uriSegments.map((seg, idx) => (idx < uriSegments.length - 1 ? <>{seg}<wbr /></> : seg))}</code>
     </p>
   </section>
 

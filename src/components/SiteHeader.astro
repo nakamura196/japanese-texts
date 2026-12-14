@@ -59,7 +59,7 @@ const navItems = [
 const FLAT_TOP_LEVEL = new Set(['works', 'graph', 'places']);
 
 // Language switch is shown only on bilingual top-level pages (not on passage pages).
-const langSwitch: { href: string; label: string; hreflang: 'ja' | 'en' } | undefined = pageKey
+const langSwitch: { href: string; label: string; shortLabel: string; hreflang: 'ja' | 'en' } | undefined = pageKey
   ? isEnTopLevel
     ? {
         href:
@@ -69,6 +69,7 @@ const langSwitch: { href: string; label: string; hreflang: 'ja' | 'en' } | undef
               ? `${base}/${pageKey}`
               : `${base}/${pageKey}/`,
         label: '日本語',
+        shortLabel: '日本語',
         hreflang: 'ja',
       }
     : {
@@ -79,6 +80,7 @@ const langSwitch: { href: string; label: string; hreflang: 'ja' | 'en' } | undef
               ? `${base}/en/${pageKey}`
               : `${base}/en/${pageKey}/`,
         label: 'English',
+        shortLabel: 'EN',
         hreflang: 'en',
       }
   : undefined;
@@ -117,8 +119,10 @@ const langSwitch: { href: string; label: string; hreflang: 'ja' | 'en' } | undef
             class="jt-header__btn jt-lang-switch"
             href={langSwitch.href}
             hreflang={langSwitch.hreflang}
+            aria-label={langSwitch.label}
           >
-            {langSwitch.label}
+            <span class="jt-lang-switch__full">{langSwitch.label}</span>
+            <span class="jt-lang-switch__short" aria-hidden="true">{langSwitch.shortLabel}</span>
           </a>
         )}
         <details class="jt-menu">

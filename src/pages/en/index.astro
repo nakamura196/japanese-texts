@@ -62,7 +62,7 @@ const newsEntries = (await getCollection('news'))
           </p>
           <p class="jt-hero__status">
             <strong>Status: trial (December 2026).</strong> The w3id.org redirects are not registered yet,
-            so URIs such as <code>https://w3id.org/japanese-texts/kokin/poem/406</code> do not resolve.
+            so URIs such as <code>https://<wbr />w3id.org/<wbr />japanese-texts/<wbr />kokin/<wbr />poem/<wbr />406</code> do not resolve.
           </p>
           <dl class="jt-hero-stats">
             <div class="jt-hero-stats__item">
@@ -193,9 +193,9 @@ const newsEntries = (await getCollection('news'))
           <tbody>
             {tableRows.map((row) => (
               <tr class={row.isProposed ? 'is-proposed' : undefined}>
-                <td>{row.from}</td>
-                <td>{row.relation}</td>
-                <td>{row.to}</td>
+                <td class="col-from">{row.from}</td>
+                <td class="col-relation">{row.relation}</td>
+                <td class="col-to">{row.to}</td>
                 <td class="num">{row.count}</td>
                 <td class="status">{row.status}</td>
               </tr>
@@ -252,8 +252,8 @@ const newsEntries = (await getCollection('news'))
           <div class="jt-details__body">
             <p>
               Each citable passage is assigned a persistent URI of the form{' '}
-              <code>https://w3id.org/japanese-texts/&lt;work&gt;/&lt;kind&gt;/&lt;number&gt;</code>, for example{' '}
-              <code>https://w3id.org/japanese-texts/kokin/poem/406</code>.
+              <code>https://<wbr />w3id.org/<wbr />japanese-texts/<wbr />&lt;work&gt;/<wbr />&lt;kind&gt;/<wbr />&lt;number&gt;</code>, for example{' '}
+              <code>https://<wbr />w3id.org/<wbr />japanese-texts/<wbr />kokin/<wbr />poem/<wbr />406</code>.
             </p>
             <ul>
               <li>

@@ -136,7 +136,7 @@ const R2 = ring2Node ? Math.hypot(ring2Node.x - graph.cx, ring2Node.y - graph.cy
 
             if (node.kind === 'center') {
               return (
-                <g class="jt-ego-center">
+                <g class="jt-ego-center" aria-label={node.fullLabel}>
                   <title>{node.fullLabel}</title>
                   <circle
                     cx={node.x.toFixed(1)}
@@ -144,14 +144,6 @@ const R2 = ring2Node ? Math.hypot(ring2Node.x - graph.cx, ring2Node.y - graph.cy
                     r={node.r}
                     class:list={['jt-ego-dot', 'jt-ego-dot--center', srcCls]}
                   />
-                  <text
-                    x={node.labelX.toFixed(1)}
-                    y={node.labelY.toFixed(1)}
-                    text-anchor={node.labelAnchor}
-                    class="jt-ego-center-label"
-                  >
-                    {node.label}
-                  </text>
                 </g>
               );
             }
@@ -264,12 +256,6 @@ const R2 = ring2Node ? Math.hypot(ring2Node.x - graph.cx, ring2Node.y - graph.cy
     width: 100%;
     height: auto;
     font-family: var(--ds-font-sans);
-  }
-
-  @media (min-width: 960px) {
-    .jt-ego-svg {
-      min-height: 420px;
-    }
   }
 
   .jt-ego-guide {
@@ -560,22 +546,12 @@ const R2 = ring2Node ? Math.hypot(ring2Node.x - graph.cx, ring2Node.y - graph.cy
     }
   }
 
-  .jt-ego-center-label {
-    font-size: 16px;
-    font-weight: 700;
-    fill: var(--ds-fg);
-    paint-order: stroke;
-    stroke: var(--ds-bg);
-    stroke-width: 4px;
-    stroke-linejoin: round;
-  }
-
   .jt-ego-edge-label {
     font-size: 12px;
     fill: var(--ds-fg-muted);
     paint-order: stroke;
     stroke: var(--ds-bg);
-    stroke-width: 3.5px;
+    stroke-width: 4px;
     stroke-linejoin: round;
   }
 

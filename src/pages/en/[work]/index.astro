@@ -10,8 +10,10 @@ import {
   formatPassageLabel,
   formatPrefaceLabel,
   formatWorkCounts,
+  formatWorkNumbering,
   groupPassages,
   loadWorksFromDisk,
+  splitUriSegments,
   type WorkSummary,
 } from '../../../lib/works';
 
@@ -27,6 +29,8 @@ const { work } = Astro.props as { work: WorkSummary };
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const ttlHref = `${base}/japanese-texts.ttl`;
 const poemGroups = groupPassages(work.poems, defaultGroupSize(work));
+const numberingLabel = formatWorkNumbering(work, 'en');
+const workUriSegments = splitUriSegments(work.uri);
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -67,15 +71,17 @@ const poemGroups = groupPassages(work.poems, defaultGroupSize(work));
               {formatCount(work.linkCount)} across {formatCount(work.linkedPassageCount)} passages
             </dd>
           </div>
-          {work.numbering && (
+          {numberingLabel && (
             <div>
               <dt>Numbering scheme</dt>
-              <dd>{work.numbering}</dd>
+              <dd>{numberingLabel}</dd>
             </div>
           )}
           <div>
             <dt>Base URI</dt>
-            <dd><code>{work.uri}</code></dd>
+            <dd>
+              <code>{workUriSegments.map((seg, idx) => (idx < workUriSegments.length - 1 ? <>{seg}<wbr /></> : seg))}</code>
+            </dd>
           </div>
         </dl>
 

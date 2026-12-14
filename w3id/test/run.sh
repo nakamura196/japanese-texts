@@ -62,21 +62,21 @@ check() {
   fi
 }
 
-check "/japanese-texts/"                     "text/html"   "302" "https://nakamura196.github.io/japanese-texts/"
+check "/japanese-texts/"                     "text/html"   "302" "https://jt.ldas.jp/"
 check "/japanese-texts"                      "text/html"   "301" "${BASE_URL}/japanese-texts/"
-check "/japanese-texts/vocab"                "text/html"   "303" "https://nakamura196.github.io/japanese-texts/vocab.ttl"
-check "/japanese-texts/vocab"                "text/turtle" "303" "https://nakamura196.github.io/japanese-texts/vocab.ttl"
-check "/japanese-texts/dump"                 "text/turtle" "302" "https://nakamura196.github.io/japanese-texts/japanese-texts.ttl"
-check "/japanese-texts/japanese-texts.ttl"   "text/turtle" "302" "https://nakamura196.github.io/japanese-texts/japanese-texts.ttl"
-check "/japanese-texts/kokin/poem/406"       "text/html"   "303" "https://nakamura196.github.io/japanese-texts/kokin/poem/406"
-check "/japanese-texts/kokin/poem/406"       "text/turtle" "303" "https://nakamura196.github.io/japanese-texts/kokin/poem/406.ttl"
-check "/japanese-texts/kokin/preface/kana"   "text/turtle" "303" "https://nakamura196.github.io/japanese-texts/kokin/preface/kana.ttl"
-check "/japanese-texts/ogura-hyakunin/poem/7" "text/html"  "303" "https://nakamura196.github.io/japanese-texts/ogura-hyakunin/poem/7"
-check "/japanese-texts/kokin"                "text/html"   "303" "https://nakamura196.github.io/japanese-texts/#kokin"
-check "/japanese-texts/kokin"                "text/turtle" "303" "https://nakamura196.github.io/japanese-texts/japanese-texts.ttl"
-check "/japanese-texts/kokin/poem/406/"      "text/turtle" "303" "https://nakamura196.github.io/japanese-texts/kokin/poem/406.ttl"
-check "/japanese-texts/kokin/poem/406.ttl"   "text/turtle" "302" "https://nakamura196.github.io/japanese-texts/kokin/poem/406.ttl"
-check "/japanese-texts/kokin/poem/406"       "text/html,application/xhtml+xml,*/*;q=0.8" "303" "https://nakamura196.github.io/japanese-texts/kokin/poem/406"
+check "/japanese-texts/vocab"                "text/html"   "303" "https://jt.ldas.jp/vocab.ttl"
+check "/japanese-texts/vocab"                "text/turtle" "303" "https://jt.ldas.jp/vocab.ttl"
+check "/japanese-texts/dump"                 "text/turtle" "302" "https://jt.ldas.jp/japanese-texts.ttl"
+check "/japanese-texts/japanese-texts.ttl"   "text/turtle" "302" "https://jt.ldas.jp/japanese-texts.ttl"
+check "/japanese-texts/kokin/poem/406"       "text/html"   "303" "https://jt.ldas.jp/kokin/poem/406"
+check "/japanese-texts/kokin/poem/406"       "text/turtle" "303" "https://jt.ldas.jp/kokin/poem/406.ttl"
+check "/japanese-texts/kokin/preface/kana"   "text/turtle" "303" "https://jt.ldas.jp/kokin/preface/kana.ttl"
+check "/japanese-texts/ogura-hyakunin/poem/7" "text/html"  "303" "https://jt.ldas.jp/ogura-hyakunin/poem/7"
+check "/japanese-texts/kokin"                "text/html"   "303" "https://jt.ldas.jp/kokin/"
+check "/japanese-texts/kokin"                "text/turtle" "303" "https://jt.ldas.jp/japanese-texts.ttl"
+check "/japanese-texts/kokin/poem/406/"      "text/turtle" "303" "https://jt.ldas.jp/kokin/poem/406.ttl"
+check "/japanese-texts/kokin/poem/406.ttl"   "text/turtle" "302" "https://jt.ldas.jp/kokin/poem/406.ttl"
+check "/japanese-texts/kokin/poem/406"       "text/html,application/xhtml+xml,*/*;q=0.8" "303" "https://jt.ldas.jp/kokin/poem/406"
 
 if [ "$FAILURES" -ne 0 ]; then
   exit 1

@@ -81,12 +81,12 @@ function main() {
 
   // Legacy *.ja redirect pages
   const redirects = [
-    ['index.ja.html', '/japanese-texts/'],
-    ['works.ja.html', '/japanese-texts/works'],
-    ['graph.ja.html', '/japanese-texts/graph'],
-    ['places.ja.html', '/japanese-texts/places'],
-    ['kokin.ja.html', '/japanese-texts/kokin/'],
-    ['ogura-hyakunin.ja.html', '/japanese-texts/ogura-hyakunin/'],
+    ['index.ja.html', '/'],
+    ['works.ja.html', '/works'],
+    ['graph.ja.html', '/graph'],
+    ['places.ja.html', '/places'],
+    ['kokin.ja.html', '/kokin/'],
+    ['ogura-hyakunin.ja.html', '/ogura-hyakunin/'],
   ];
   for (const [file, target] of redirects) {
     const redirectPath = join(DIST_DIR, file);

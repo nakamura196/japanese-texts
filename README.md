@@ -21,7 +21,7 @@ not the site that first published them.
 
 | File | Content |
 |---|---|
-| `japanese-texts.ttl` | 2,062 passages (Kokin wakashū 1,111 poems and 2 prefaces, Ogura hyakunin isshu 100 poems, The Tale of Genji 54 chapters and 795 poems) and 2,609 relations |
+| `japanese-texts.ttl` | 2,062 passages (Kokin wakashū 1,111 poems and 2 prefaces, Ogura hyakunin isshu 100 poems, The Tale of Genji 54 chapters and 795 poems) and 2,638 relations |
 | `vocab.ttl` | The vocabulary (`jtv:`): `Passage`, `samePoem`, `textOf`, `identifies`, `commentaryOn`, `mentionsPlace`, `Assertion` |
 
 - A passage is not described again where others already describe it. Kokinshū poems point to Japan Search's

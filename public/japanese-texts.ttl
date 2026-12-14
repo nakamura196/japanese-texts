@@ -25125,6 +25125,14 @@ _:kochu_100186020_k100186020_p100 jtv:commentaryOn <https://w3id.org/japanese-te
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/31> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/63f2ff439192d80cc0677166> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
 <https://w3id.org/japanese-texts/genji/chapter/31> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/63f2ff439192d80cc0677166> .
+<https://w3id.org/japanese-texts/relation/r7c7a1e4129> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/359> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/63f2ff439192d80cc0677166> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/359> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/63f2ff439192d80cc0677166> .
+<https://w3id.org/japanese-texts/relation/rdabaf5a15a> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/423> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/63f2ff439192d80cc0677166> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/423> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/63f2ff439192d80cc0677166> .
 <https://w3id.org/japanese-texts/relation/rfca036d08a> a jtv:Assertion ;
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/47> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/643d3dff9192d80cc0677201> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
@@ -25137,6 +25145,10 @@ _:kochu_100186020_k100186020_p100 jtv:commentaryOn <https://w3id.org/japanese-te
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/50> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/643d351c9192d80cc06771f3> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
 <https://w3id.org/japanese-texts/genji/chapter/50> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/643d351c9192d80cc06771f3> .
+<https://w3id.org/japanese-texts/relation/ra41f314ba3> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/2> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/643d351c9192d80cc06771f3> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/2> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/643d351c9192d80cc06771f3> .
 <https://w3id.org/japanese-texts/relation/r246cd886ef> a jtv:Assertion ;
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/5> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef01> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
@@ -25177,6 +25189,10 @@ _:kochu_100186020_k100186020_p100 jtv:commentaryOn <https://w3id.org/japanese-te
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/52> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef01> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
 <https://w3id.org/japanese-texts/genji/chapter/52> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef01> .
+<https://w3id.org/japanese-texts/relation/r8344fd33bb> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/500> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef01> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/500> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef01> .
 <https://w3id.org/japanese-texts/relation/rddd6c536cf> a jtv:Assertion ;
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/10> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef02> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
@@ -25188,6 +25204,17 @@ _:kochu_100186020_k100186020_p100 jtv:commentaryOn <https://w3id.org/japanese-te
 <https://w3id.org/japanese-texts/relation/r3adea93519> a jtv:Assertion ;
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/34> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef02> ;
   jtv:method "dlm-excerpt" ; jtv:status "proposed" ; dcterms:source "dlm-dataset.xlsx" .
+<https://w3id.org/japanese-texts/relation/r2dd2a45fdc> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/273> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef02> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/273> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef02> .
+<https://w3id.org/japanese-texts/relation/r440317a383> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/469> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef02> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/469> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef02> .
+<https://w3id.org/japanese-texts/relation/r5d2c5c6614> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/470> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef02> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "proposed" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
 <https://w3id.org/japanese-texts/relation/r470f4be85b> a jtv:Assertion ;
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/10> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef04> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
@@ -25200,6 +25227,18 @@ _:kochu_100186020_k100186020_p100 jtv:commentaryOn <https://w3id.org/japanese-te
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/13> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef04> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
 <https://w3id.org/japanese-texts/genji/chapter/13> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef04> .
+<https://w3id.org/japanese-texts/relation/raf217c5e02> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/141> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef04> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/141> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef04> .
+<https://w3id.org/japanese-texts/relation/rfe59544416> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/195> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef04> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/195> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef04> .
+<https://w3id.org/japanese-texts/relation/ree51cb28a0> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/196> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef04> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/196> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef04> .
 <https://w3id.org/japanese-texts/relation/rc044f293b2> a jtv:Assertion ;
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/18> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef06> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
@@ -25244,6 +25283,30 @@ _:kochu_100186020_k100186020_p100 jtv:commentaryOn <https://w3id.org/japanese-te
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/41> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef10> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
 <https://w3id.org/japanese-texts/genji/chapter/41> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef10> .
+<https://w3id.org/japanese-texts/relation/r9c50817e73> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/194> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef10> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/194> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef10> .
+<https://w3id.org/japanese-texts/relation/rd5be82776b> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/197> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef10> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/197> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef10> .
+<https://w3id.org/japanese-texts/relation/rcf92cda2a5> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/207> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef10> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/207> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef10> .
+<https://w3id.org/japanese-texts/relation/r676c283f3a> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/246> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef10> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/246> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef10> .
+<https://w3id.org/japanese-texts/relation/rbca8a3ec27> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/383> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef10> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/383> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef10> .
+<https://w3id.org/japanese-texts/relation/r35be0c0dbb> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/499> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef10> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/499> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef10> .
 <https://w3id.org/japanese-texts/relation/r8f7fcf537e> a jtv:Assertion ;
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/12> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef11> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
@@ -25272,10 +25335,30 @@ _:kochu_100186020_k100186020_p100 jtv:commentaryOn <https://w3id.org/japanese-te
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/35> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef11> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
 <https://w3id.org/japanese-texts/genji/chapter/35> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef11> .
+<https://w3id.org/japanese-texts/relation/r072263e768> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/259> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef11> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/259> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef11> .
+<https://w3id.org/japanese-texts/relation/r16a30fb7bb> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/484> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef11> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/484> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef11> .
+<https://w3id.org/japanese-texts/relation/ra163323c97> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/485> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef11> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/485> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef11> .
+<https://w3id.org/japanese-texts/relation/rf3db7612bf> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/486> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef11> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/486> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef11> .
 <https://w3id.org/japanese-texts/relation/ra037eeaa81> a jtv:Assertion ;
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/51> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef12> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
 <https://w3id.org/japanese-texts/genji/chapter/51> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef12> .
+<https://w3id.org/japanese-texts/relation/r977c27b757> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/750> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef12> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/750> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef12> .
 <https://w3id.org/japanese-texts/relation/rb62a7e2396> a jtv:Assertion ;
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/22> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef15> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
@@ -25292,6 +25375,10 @@ _:kochu_100186020_k100186020_p100 jtv:commentaryOn <https://w3id.org/japanese-te
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/26> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef18> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
 <https://w3id.org/japanese-texts/genji/chapter/26> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef18> .
+<https://w3id.org/japanese-texts/relation/r541c39e399> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/68> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef18> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/68> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef18> .
 <https://w3id.org/japanese-texts/relation/rf9c448d391> a jtv:Assertion ;
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/19> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef20> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
@@ -25300,6 +25387,10 @@ _:kochu_100186020_k100186020_p100 jtv:commentaryOn <https://w3id.org/japanese-te
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/30> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef20> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
 <https://w3id.org/japanese-texts/genji/chapter/30> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef20> .
+<https://w3id.org/japanese-texts/relation/rd294f4abd7> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/300> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef20> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/300> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef20> .
 <https://w3id.org/japanese-texts/relation/r24e263c204> a jtv:Assertion ;
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/46> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef27> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
@@ -25328,6 +25419,10 @@ _:kochu_100186020_k100186020_p100 jtv:commentaryOn <https://w3id.org/japanese-te
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/29> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef30> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
 <https://w3id.org/japanese-texts/genji/chapter/29> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef30> .
+<https://w3id.org/japanese-texts/relation/rf1b08b3ab4> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/294> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef30> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/294> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef30> .
 <https://w3id.org/japanese-texts/relation/rb92cd7d394> a jtv:Assertion ;
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/10> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef31> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
@@ -25384,6 +25479,13 @@ _:kochu_100186020_k100186020_p100 jtv:commentaryOn <https://w3id.org/japanese-te
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/32> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef36> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
 <https://w3id.org/japanese-texts/genji/chapter/32> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef36> .
+<https://w3id.org/japanese-texts/relation/rbe5ce72828> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/260> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef36> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "proposed" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/relation/rba72f35d56> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/261> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef36> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/261> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef36> .
 <https://w3id.org/japanese-texts/relation/rc12fbc9915> a jtv:Assertion ;
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/5> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef37> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
@@ -25420,6 +25522,18 @@ _:kochu_100186020_k100186020_p100 jtv:commentaryOn <https://w3id.org/japanese-te
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/39> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef70> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
 <https://w3id.org/japanese-texts/genji/chapter/39> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef70> .
+<https://w3id.org/japanese-texts/relation/rbb8f0911cd> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/189> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef70> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/189> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef70> .
+<https://w3id.org/japanese-texts/relation/rf6f362bd76> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/191> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef70> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/191> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef70> .
+<https://w3id.org/japanese-texts/relation/r8e47908ce7> a jtv:Assertion ;
+  rdf:subject <https://w3id.org/japanese-texts/genji/poem/547> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef70> ;
+  jtv:method "dlm-excerpt-poem" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx; genji-dlm-poem-review.tsv" .
+<https://w3id.org/japanese-texts/genji/poem/547> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef70> .
 <https://w3id.org/japanese-texts/relation/r9d299c4bac> a jtv:Assertion ;
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/49> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef73> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .

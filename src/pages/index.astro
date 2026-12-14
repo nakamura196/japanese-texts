@@ -34,8 +34,8 @@ const placeCount = Object.keys(placesRaw.places).length;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-const mapSvg = renderMapSvg(graph, 'en');
-const tableRows = buildTableRows(graph, 'en');
+const mapSvg = renderMapSvg(graph, 'ja');
+const tableRows = buildTableRows(graph, 'ja');
 
 const newsEntries = (await getCollection('news'))
   .sort((a, b) => {
@@ -44,51 +44,55 @@ const newsEntries = (await getCollection('news'))
   })
   .slice(0, 3);
 ---
-<Base title="japanese-texts — URIs for passages of Japanese works" lang="en" alternate={`${base}/japanese-texts.ttl`} path="index">
+<Base
+  title="japanese-texts — 日本の作品の箇所の URI"
+  lang="ja"
+  alternate={`${base}/japanese-texts.ttl`}
+  alternates={{ ja: `${base}/`, en: `${base}/en` }}
+  path="index"
+>
   <section class="ds-title-band jt-bleed jt-hero" aria-labelledby="hero-title">
     <div class="ds-container">
       <div class="jt-hero__grid">
         <div>
           <h1 id="hero-title" class="ds-page-title">japanese-texts</h1>
           <p class="jt-hero__lead">
-            Persistent URIs for citable passages of Japanese works: one URI per poem, preface or section,
-            numbered by a published scheme, whatever copy it is read in.
+            日本の作品の、引用できる箇所（歌・序・段）ごとの永続的な URI です。公刊された番号の体系で数え、どの写本・版本で読んでも同じ URI を指します。
           </p>
           <p class="jt-hero__status">
-            <strong>Status: trial (December 2026).</strong> The w3id.org redirects are not registered yet,
-            so URIs such as <code>https://w3id.org/japanese-texts/kokin/poem/406</code> do not resolve.
+            <strong>試行中（2026 年 12 月）</strong>のため、w3id.org への登録はまだ済んでおらず、<code>https://w3id.org/japanese-texts/kokin/poem/406</code> などの URI はまだ開けません。
           </p>
           <dl class="jt-hero-stats">
             <div class="jt-hero-stats__item">
-              <dt class="jt-hero-stats__label">Passages</dt>
+              <dt class="jt-hero-stats__label">箇所</dt>
               <dd class="jt-hero-stats__value">{formatCount(passages.length)}</dd>
             </div>
             <div class="jt-hero-stats__item">
-              <dt class="jt-hero-stats__label">Links</dt>
+              <dt class="jt-hero-stats__label">関係</dt>
               <dd class="jt-hero-stats__value">{formatCount(graph.stats.assertions)}</dd>
             </div>
             <div class="jt-hero-stats__item">
-              <dt class="jt-hero-stats__label">Sources</dt>
+              <dt class="jt-hero-stats__label">出典</dt>
               <dd class="jt-hero-stats__value">{formatCount(sources.length)}</dd>
             </div>
           </dl>
         </div>
 
-        <aside class="jt-hero-poem" aria-label="Featured passage">
-          <p class="jt-hero-poem__eyebrow">Kokin wakashū · Poem 1</p>
-          <blockquote class="jt-poem" lang="ja">
+        <aside class="jt-hero-poem" aria-label="収録歌の例">
+          <p class="jt-hero-poem__eyebrow">古今和歌集・1</p>
+          <blockquote class="jt-poem">
             {kokinPoem1.text.lines.map((line) => (
               <span class="jt-poem__ku">{line}</span>
             ))}
           </blockquote>
           <div class="jt-hero-poem__footer">
             <span class="jt-hero-poem__meta">
-              {kokinPoem1.text.author && <span lang="ja">{kokinPoem1.text.author}</span>}
-              {' · '}
-              {kokinPoem1.text.source.name.en} ({kokinPoem1.text.source.licence})
+              {kokinPoem1.text.author && <span>{kokinPoem1.text.author}</span>}
+              {'・'}
+              {kokinPoem1.text.source.name.ja}（{kokinPoem1.text.source.licence}）
             </span>
             <a class="jt-hero-poem__link" href={`${base}/${kokinPoem1.path}`}>
-              View passage →
+              この歌のページを見る →
             </a>
           </div>
         </aside>
@@ -98,14 +102,14 @@ const newsEntries = (await getCollection('news'))
 
   <section class="jt-bleed jt-section jt-section--white" aria-labelledby="news-heading">
     <div class="ds-container">
-      <h2 id="news-heading" class="ds-section-title">News</h2>
+      <h2 id="news-heading" class="ds-section-title">お知らせ</h2>
       <ul class="jt-news">
         {newsEntries.map((entry) => (
           <li class="jt-news__item">
             <time class="jt-news__date" datetime={entry.data.date}>{entry.data.date}</time>
             <div class="jt-news__body">
-              <span class="jt-news__title">{entry.data.title.en}</span>
-              <p class="jt-news__summary">{entry.data.summary.en}</p>
+              <span class="jt-news__title">{entry.data.title.ja}</span>
+              <p class="jt-news__summary">{entry.data.summary.ja}</p>
             </div>
           </li>
         ))}
@@ -115,51 +119,49 @@ const newsEntries = (await getCollection('news'))
 
   <section class="ds-band jt-bleed jt-section" aria-labelledby="explore-heading">
     <div class="ds-container">
-      <h2 id="explore-heading" class="ds-section-title">Explore</h2>
+      <h2 id="explore-heading" class="ds-section-title">探す</h2>
       <div class="jt-entry-grid">
         <a class="ds-card jt-entry-card" href={`${base}/works`}>
-          <h3 class="jt-entry-card__title">Works</h3>
-          <p class="jt-entry-card__count">
-            {formatCount(works.length)} {works.length === 1 ? 'work' : 'works'}
-          </p>
+          <h3 class="jt-entry-card__title">作品</h3>
+          <p class="jt-entry-card__count">{formatCount(works.length)} 作品</p>
           <p class="jt-entry-card__desc">
-            Browse all {formatCount(passages.length)} citable passages by work.
+            収録する全 {formatCount(passages.length)} 箇所を作品ごとにたどれます。
           </p>
         </a>
 
         <a class="ds-card jt-entry-card" href={`${base}/graph`}>
-          <h3 class="jt-entry-card__title">Network</h3>
-          <p class="jt-entry-card__count">{formatCount(graph.stats.assertions)} links</p>
+          <h3 class="jt-entry-card__title">ネットワーク</h3>
+          <p class="jt-entry-card__count">{formatCount(graph.stats.assertions)} 件の関係</p>
           <p class="jt-entry-card__desc">
-            Explore connections across works, texts, commentaries and datasets.
+            作品・翻刻・注釈・外部データセットのつながりを表示します。
           </p>
         </a>
 
         <a class="ds-card jt-entry-card" href={`${base}/places`}>
-          <h3 class="jt-entry-card__title">Places</h3>
-          <p class="jt-entry-card__count">{formatCount(placeCount)} places</p>
+          <h3 class="jt-entry-card__title">場所</h3>
+          <p class="jt-entry-card__count">{formatCount(placeCount)} か所</p>
           <p class="jt-entry-card__desc">
-            Literary places linked through the Digital Literary Map of Japan.
+            日本のデジタル文学地図と結ばれた場所を地図と一覧で探せます。
           </p>
         </a>
 
         <a class="ds-card jt-entry-card" href={`${base}/japanese-texts.ttl`}>
-          <h3 class="jt-entry-card__title">Data</h3>
-          <p class="jt-entry-card__count">Turtle · CC BY 4.0</p>
+          <h3 class="jt-entry-card__title">データ</h3>
+          <p class="jt-entry-card__count">Turtle・CC BY 4.0</p>
           <p class="jt-entry-card__desc">
-            Download the full RDF dataset (japanese-texts.ttl).
+            全データの RDF ファイル（japanese-texts.ttl）を取得できます。
           </p>
         </a>
       </div>
 
-      <ul class="jt-work-anchors" aria-label="Direct links to works">
-        <li class="jt-work-anchors__label">Works:</li>
+      <ul class="jt-work-anchors" aria-label="各作品への直接リンク">
+        <li class="jt-work-anchors__label">収録作品:</li>
         {works.map((work) => (
           <li>
             <a id={work.slug} href={`${base}/${work.slug}`}>
-              {work.name.en}
+              {work.name.ja}
             </a>{' '}
-            <span class="jt-work-anchors__meta">({formatWorkCounts(work, 'en')})</span>
+            <span class="jt-work-anchors__meta">（{formatWorkCounts(work, 'ja')}）</span>
           </li>
         ))}
       </ul>
@@ -168,7 +170,7 @@ const newsEntries = (await getCollection('news'))
 
   <section class="jt-bleed jt-section jt-section--white" aria-labelledby="map-heading">
     <div class="ds-container">
-      <h2 id="map-heading" class="ds-section-title">Map of connected resources</h2>
+      <h2 id="map-heading" class="ds-section-title">つながる資料の地図</h2>
       <figure class="jt-map-frame">
         <Fragment set:html={mapSvg} />
       </figure>
@@ -177,11 +179,11 @@ const newsEntries = (await getCollection('news'))
         <table class="map-table">
           <thead>
             <tr>
-              <th scope="col">From</th>
-              <th scope="col">Relation</th>
-              <th scope="col">To</th>
-              <th scope="col" class="num">Count</th>
-              <th scope="col" class="status">Status</th>
+              <th scope="col">主語（出典）</th>
+              <th scope="col">関係</th>
+              <th scope="col">目的語（対象）</th>
+              <th scope="col" class="num">件数</th>
+              <th scope="col" class="status">状態</th>
             </tr>
           </thead>
           <tbody>
@@ -202,23 +204,23 @@ const newsEntries = (await getCollection('news'))
 
   <section class="ds-band jt-bleed jt-section" aria-labelledby="sources-heading">
     <div class="ds-container">
-      <h2 id="sources-heading" class="ds-section-title">Sources and Data</h2>
+      <h2 id="sources-heading" class="ds-section-title">出典・データ</h2>
 
-      <h3 class="ds-subhead">Sources and credit</h3>
+      <h3 class="ds-subhead">出典・クレジット</h3>
       <div class="jt-card-grid">
         {sources.map((s) =>
           s.home ? (
             <a class="ds-card jt-source-card" href={s.home}>
-              <p class="jt-source-card__title">{s.name.en}</p>
+              <p class="jt-source-card__title">{s.name.ja}</p>
               <p class="jt-source-card__meta">
-                {s.licence ? `Licence: ${s.licence}` : 'Linked by URI / unpublished source'}
+                {s.licence ? `ライセンス: ${s.licence}` : 'URI 参照または未公開資料'}
               </p>
             </a>
           ) : (
             <article class="ds-card jt-source-card">
-              <p class="jt-source-card__title">{s.name.en}</p>
+              <p class="jt-source-card__title">{s.name.ja}</p>
               <p class="jt-source-card__meta">
-                {s.licence ? `Licence: ${s.licence}` : 'Linked by URI / unpublished source'}
+                {s.licence ? `ライセンス: ${s.licence}` : 'URI 参照または未公開資料'}
               </p>
             </article>
           )
@@ -226,45 +228,35 @@ const newsEntries = (await getCollection('news'))
       </div>
 
       <div class="jt-subsection">
-        <h3 class="ds-subhead">Data</h3>
+        <h3 class="ds-subhead">データ</h3>
         <ul class="jt-data-list">
           <li>
             <a href={`${base}/japanese-texts.ttl`}>japanese-texts.ttl</a> —
-            {formatCount(passages.length)} passages and {formatCount(graph.stats.assertions)} relations (Turtle, CC BY 4.0)
+            箇所 {formatCount(passages.length)} 件と関係 {formatCount(graph.stats.assertions)} 件（Turtle、CC BY 4.0）
           </li>
           <li>
-            <a href={`${base}/vocab.ttl`}>vocab.ttl</a> — the vocabulary (CC BY 4.0)
+            <a href={`${base}/vocab.ttl`}>vocab.ttl</a> — 語彙（CC BY 4.0）
           </li>
         </ul>
         <p class="ds-muted">
-          Data licence: CC BY 4.0. Design notes and build scripts are in the{' '}
-          <a href="https://github.com/nakamura196/japanese-texts">repository</a>.
+          データのライセンスは CC BY 4.0 です。設計やビルド手順は<a href="https://github.com/nakamura196/japanese-texts">リポジトリ</a>にあります。
         </p>
 
         <details id="how-to-use-uris" class="jt-details">
-          <summary>How to use the URIs (content negotiation &amp; Turtle)</summary>
+          <summary>URI の使い方（コンテンツネゴシエーション・Turtle）</summary>
           <div class="jt-details__body">
             <p>
-              Each citable passage is assigned a persistent URI of the form{' '}
-              <code>https://w3id.org/japanese-texts/&lt;work&gt;/&lt;kind&gt;/&lt;number&gt;</code>, for example{' '}
-              <code>https://w3id.org/japanese-texts/kokin/poem/406</code>.
+              各箇所には <code>https://w3id.org/japanese-texts/&lt;作品&gt;/&lt;種別&gt;/&lt;番号&gt;</code> の形式で永続的な URI を割り当てています（例: <code>https://w3id.org/japanese-texts/kokin/poem/406</code>）。
             </p>
             <ul>
               <li>
-                <strong>Content negotiation (planned via w3id.org):</strong> requesting a passage URI with default
-                headers redirects (<code>303 See Other</code>) to the HTML page; requesting with{' '}
-                <code>Accept: text/turtle</code> redirects to the per-passage Turtle file (<code>&lt;path&gt;.ttl</code>).
+                <strong>コンテンツネゴシエーション（w3id.org で予定）:</strong> 通常のアクセスでは HTML ページへ（<code>303 See Other</code>）、<code>Accept: text/turtle</code> を付けたアクセスでは各箇所の Turtle ファイル（<code>&lt;path&gt;.ttl</code>）へ転送します。
               </li>
               <li>
-                <strong>Direct Turtle files:</strong> every passage page on this site has a matching{' '}
-                <code>.ttl</code> file (for example{' '}
-                <a href={`${base}/kokin/poem/406.ttl`}>kokin/poem/406.ttl</a>), in addition to the full dump{' '}
-                <a href={`${base}/japanese-texts.ttl`}>japanese-texts.ttl</a> and vocabulary{' '}
-                <a href={`${base}/vocab.ttl`}>vocab.ttl</a>.
+                <strong>Turtle ファイルの直接取得:</strong> このサイト上の各箇所ページには対応する <code>.ttl</code> ファイルがあり（例: <a href={`${base}/kokin/poem/406.ttl`}>kokin/poem/406.ttl</a>）、データ全体の <a href={`${base}/japanese-texts.ttl`}>japanese-texts.ttl</a> と語彙の <a href={`${base}/vocab.ttl`}>vocab.ttl</a> も取得できます。
               </li>
               <li>
-                <strong>Trial status:</strong> the w3id.org redirects are not registered yet, so{' '}
-                <code>w3id.org</code> URIs do not resolve yet.
+                <strong>試行中の状態:</strong> w3id.org への登録はまだ済んでいないため、<code>w3id.org</code> の URI はまだ開けません。
               </li>
             </ul>
           </div>

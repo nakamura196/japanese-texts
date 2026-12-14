@@ -3,12 +3,12 @@ export interface Props {
   lang?: 'en' | 'ja';
 }
 
-const { lang = 'en' } = Astro.props;
+const { lang = 'ja' } = Astro.props;
 const isJa = lang === 'ja';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const buildDate = new Date().toISOString().slice(0, 10);
 
-const urisHref = isJa ? `${base}/index.ja#how-to-use-uris` : `${base}/#how-to-use-uris`;
+const urisHref = isJa ? `${base}/#how-to-use-uris` : `${base}/en#how-to-use-uris`;
 
 const linkedProjects = [
   {
@@ -111,6 +111,14 @@ const linkedProjects = [
         {isJa ? 'ビルド日: ' : 'Built: '}
         <time datetime={buildDate}>{buildDate}</time>
       </span>
+      <a class="jt-endings-badge" href="https://endings.uvic.ca/compliance.html">
+        <img
+          src={`${base}/img/endings_logo_badge_white.svg`}
+          alt="Endings-compliant"
+          width="37"
+          height="51"
+        />
+      </a>
     </div>
   </div>
 </footer>

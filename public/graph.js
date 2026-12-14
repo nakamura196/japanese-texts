@@ -1,6 +1,6 @@
 /**
  * Interactive pan/zoom, passage search, and neighbour highlighting
- * for /graph and /graph.ja. Vanilla JS, no external dependencies.
+ * for /graph and /en/graph. Vanilla JS, no external dependencies.
  */
 (() => {
   const svg = document.getElementById('whole-graph-svg');

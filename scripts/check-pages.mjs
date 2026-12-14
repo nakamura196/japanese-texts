@@ -48,6 +48,43 @@ function main() {
     scriptTags.length === 1 && /^<script\s+src="[^"]*\/theme\.js"><\/script>$/i.test(scriptTags[0]),
     `dist/kokin/poem/406.html may only contain the theme.js script tag, found: ${scriptTags.join(', ')}`
   );
+  assert.ok(
+    k406Html.includes('endings_logo_badge_white.svg'),
+    'dist/kokin/poem/406.html footer must contain endings_logo_badge_white.svg'
+  );
+
+  // Japanese-first root and English /en/ pages
+  const jaIndexPath = join(DIST_DIR, 'index.html');
+  const enIndexPath = join(DIST_DIR, 'en.html');
+  assert.ok(existsSync(jaIndexPath), `Missing Japanese top page: ${jaIndexPath}`);
+  assert.ok(existsSync(enIndexPath), `Missing English top page: ${enIndexPath}`);
+  const jaIndexHtml = readFileSync(jaIndexPath, 'utf8');
+  const enIndexHtml = readFileSync(enIndexPath, 'utf8');
+  assert.ok(/<html\b[^>]*\blang="ja"/i.test(jaIndexHtml), 'dist/index.html must have lang="ja"');
+  assert.ok(/<html\b[^>]*\blang="en"/i.test(enIndexHtml), 'dist/en.html must have lang="en"');
+
+  // Legacy *.ja redirect pages
+  const redirects = [
+    ['index.ja.html', '/japanese-texts/'],
+    ['works.ja.html', '/japanese-texts/works'],
+    ['graph.ja.html', '/japanese-texts/graph'],
+    ['places.ja.html', '/japanese-texts/places'],
+    ['kokin.ja.html', '/japanese-texts/kokin'],
+    ['ogura-hyakunin.ja.html', '/japanese-texts/ogura-hyakunin'],
+  ];
+  for (const [file, target] of redirects) {
+    const redirectPath = join(DIST_DIR, file);
+    assert.ok(existsSync(redirectPath), `Missing redirect page: ${redirectPath}`);
+    const html = readFileSync(redirectPath, 'utf8');
+    assert.ok(
+      html.includes('http-equiv="refresh"'),
+      `${file} must contain http-equiv="refresh"`
+    );
+    assert.ok(
+      html.includes(`url=${target}`),
+      `${file} must redirect to ${target}`
+    );
+  }
 
   console.log(
     `All page checks passed: ${index.length} HTML pages and ${index.length} Turtle files verified (${totalQuads} total quads).`

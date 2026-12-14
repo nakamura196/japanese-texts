@@ -29,66 +29,67 @@ const ttlHref = `${base}/japanese-texts.ttl`;
 const poemGroups = groupPassages(work.poems, defaultGroupSize(work));
 ---
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>{work.name.en} — japanese-texts</title>
-    <link rel="alternate" hreflang="ja" href={`${base}/${work.slug}.ja`} />
+    <title>{work.name.ja} — japanese-texts</title>
+    <link rel="alternate" hreflang="ja" href={`${base}/${work.slug}`} />
+    <link rel="alternate" hreflang="en" href={`${base}/en/${work.slug}`} />
+    <link rel="alternate" hreflang="x-default" href={`${base}/${work.slug}`} />
     <link rel="alternate" type="text/turtle" href={ttlHref} />
   </head>
   <body class="jt-shell">
-    <SiteHeader lang="en" path={work.slug} />
+    <SiteHeader lang="ja" path={work.slug} />
     <main class="ds-container ds-section">
       <header class="ds-title-band jt-bleed jt-page-band">
         <div class="ds-container">
           <p class="jt-breadcrumb">
-            <a href={`${base}/works`}>← All works</a>
+            <a href={`${base}/works`}>← 作品一覧</a>
           </p>
-          <h1 class="ds-page-title">{work.name.en}</h1>
+          <h1 class="ds-page-title">{work.name.ja}</h1>
           <p class="ds-page-meta">
-            {formatCount(work.passageCount)} passages ({formatWorkCounts(work, 'en')}) ·{' '}
-            {formatCount(work.linkCount)} links
+            {formatCount(work.passageCount)} 箇所（{formatWorkCounts(work, 'ja')}）・関係 {formatCount(work.linkCount)} 件
           </p>
         </div>
       </header>
 
       <div class="jt-work-body">
-        <dl class="ds-summary jt-work-summary" aria-label="Work summary">
+        <dl class="ds-summary jt-work-summary" aria-label="作品の概要">
           <div>
-            <dt>Passages</dt>
-            <dd>{formatCount(work.passageCount)} ({formatWorkCounts(work, 'en')})</dd>
+            <dt>箇所数</dt>
+            <dd>{formatCount(work.passageCount)}（{formatWorkCounts(work, 'ja')}）</dd>
           </div>
           <div>
-            <dt>Links</dt>
+            <dt>関係</dt>
             <dd>
-              {formatCount(work.linkCount)} across {formatCount(work.linkedPassageCount)} passages
+              {formatCount(work.linkCount)} 件（{formatCount(work.linkedPassageCount)} 箇所）
             </dd>
           </div>
           {work.numbering && (
             <div>
-              <dt>Numbering scheme</dt>
+              <dt>番号の体系</dt>
               <dd>{work.numbering}</dd>
             </div>
           )}
           <div>
-            <dt>Base URI</dt>
+            <dt>基準 URI</dt>
             <dd><code>{work.uri}</code></dd>
           </div>
         </dl>
 
         {(work.prefaces.length > 0 || poemGroups.length > 1) && (
-          <nav aria-label="Jump to section">
+          <nav aria-label="区分へ移動">
             <ul class="jt-jump-nav">
-              <li class="jt-jump-nav__label">Jump to:</li>
+              <li class="jt-jump-nav__label">移動:</li>
               {work.prefaces.length > 0 && (
-                <li><a href="#prefaces">Prefaces</a></li>
+                <li><a href="#prefaces">序</a></li>
               )}
               {poemGroups.map((group) => (
                 <li><a href={`#${group.id}`}>{group.label}</a></li>
               ))}
               {work.others.length > 0 && (
-                <li><a href="#other-passages">Other</a></li>
+                <li><a href="#other-passages">その他</a></li>
               )}
             </ul>
           </nav>
@@ -96,26 +97,24 @@ const poemGroups = groupPassages(work.poems, defaultGroupSize(work));
 
         <p class="jt-passage-legend">
           <span class="jt-link-dot" aria-hidden="true"></span>
-          <span>Marks passages with linked resources.</span>
+          <span>番号の横の点は関連リソースがある箇所を示します。</span>
         </p>
 
         {work.prefaces.length > 0 && (
           <section class="ds-block jt-work-block" id="prefaces" aria-labelledby="prefaces-heading">
             <div class="ds-block-head">
-              <h2 id="prefaces-heading" class="ds-block-title">Prefaces</h2>
-              <span class="ds-count">{formatCount(work.prefaces.length)}</span>
+              <h2 id="prefaces-heading" class="ds-block-title">序</h2>
+              <span class="ds-count">{formatCount(work.prefaces.length)} 件</span>
             </div>
             <ul class="jt-preface-links">
               {work.prefaces.map((p) => {
-                const label = formatPassageLabel(p, work.name, 'en');
+                const label = formatPassageLabel(p, work.name, 'ja');
                 const desc =
-                  p.linkCount > 0
-                    ? `${label} (${formatCount(p.linkCount)} ${p.linkCount === 1 ? 'link' : 'links'})`
-                    : label;
+                  p.linkCount > 0 ? `${label}（関係 ${formatCount(p.linkCount)} 件）` : label;
                 return (
                   <li>
                     <a href={`${base}/${p.path}`} title={desc} aria-label={desc}>
-                      {formatPrefaceLabel(p.number, 'en', p.label.en)}
+                      {formatPrefaceLabel(p.number, 'ja', p.label.ja)}
                       {p.linkCount > 0 && <span class="jt-link-dot" aria-hidden="true"></span>}
                     </a>
                   </li>
@@ -133,18 +132,16 @@ const poemGroups = groupPassages(work.poems, defaultGroupSize(work));
           >
             <div class="ds-block-head">
               <h2 id={`${group.id}-heading`} class="ds-block-title">{group.label}</h2>
-              <span class="ds-count">{formatCount(group.items.length)}</span>
+              <span class="ds-count">{formatCount(group.items.length)} 件</span>
             </div>
             <div
               class="jt-passage-grid"
-              aria-label={`${work.name.en} passages ${group.label}`}
+              aria-label={`${work.name.ja} ${group.label}`}
             >
               {group.items.map((p) => {
-                const label = formatPassageLabel(p, work.name, 'en');
+                const label = formatPassageLabel(p, work.name, 'ja');
                 const desc =
-                  p.linkCount > 0
-                    ? `${label} (${formatCount(p.linkCount)} ${p.linkCount === 1 ? 'link' : 'links'})`
-                    : label;
+                  p.linkCount > 0 ? `${label}（関係 ${formatCount(p.linkCount)} 件）` : label;
                 return (
                   <a
                     href={`${base}/${p.path}`}
@@ -168,16 +165,14 @@ const poemGroups = groupPassages(work.poems, defaultGroupSize(work));
             aria-labelledby="other-passages-heading"
           >
             <div class="ds-block-head">
-              <h2 id="other-passages-heading" class="ds-block-title">Other passages</h2>
-              <span class="ds-count">{formatCount(work.others.length)}</span>
+              <h2 id="other-passages-heading" class="ds-block-title">その他の箇所</h2>
+              <span class="ds-count">{formatCount(work.others.length)} 件</span>
             </div>
             <ul class="jt-preface-links">
               {work.others.map((p) => {
-                const label = formatPassageLabel(p, work.name, 'en');
+                const label = formatPassageLabel(p, work.name, 'ja');
                 const desc =
-                  p.linkCount > 0
-                    ? `${label} (${formatCount(p.linkCount)} ${p.linkCount === 1 ? 'link' : 'links'})`
-                    : label;
+                  p.linkCount > 0 ? `${label}（関係 ${formatCount(p.linkCount)} 件）` : label;
                 return (
                   <li>
                     <a href={`${base}/${p.path}`} title={desc} aria-label={desc}>
@@ -192,6 +187,6 @@ const poemGroups = groupPassages(work.poems, defaultGroupSize(work));
         )}
       </div>
     </main>
-    <SiteFooter lang="en" />
+    <SiteFooter lang="ja" />
   </body>
 </html>

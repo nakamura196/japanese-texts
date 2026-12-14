@@ -6,6 +6,7 @@ import sourcesRaw from '../../data/build/sources.json';
 import kokinPoem1Raw from '../../data/build/passages/kokin/poem/1.json';
 import placesRaw from '../../data/places.json';
 import { buildTableRows, formatCount, renderMapSvg } from '../lib/map';
+import { musubiForPath } from '../lib/musubi';
 import { formatWorkCounts, loadWorksFromDisk } from '../lib/works';
 
 interface SourceItem {
@@ -33,6 +34,9 @@ const kokinPoem1 = kokinPoem1Raw as FeaturedPassage;
 const placeCount = Object.keys(placesRaw.places).length;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const musubiDumpUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, 'japanese-texts.ttl');
+const musubiVocabUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, 'vocab.ttl');
+const musubiExampleUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, 'kokin/poem/406.ttl');
 
 const mapSvg = renderMapSvg(graph, 'ja');
 const tableRows = buildTableRows(graph, 'ja');
@@ -231,11 +235,11 @@ const newsEntries = (await getCollection('news'))
         <h3 class="ds-subhead">データ</h3>
         <ul class="jt-data-list">
           <li>
-            <a href={`${base}/japanese-texts.ttl`}>japanese-texts.ttl</a> —
+            <a href={`${base}/japanese-texts.ttl`}>japanese-texts.ttl</a>（<a href={musubiDumpUrl}>Musubi で見る</a>） —
             箇所 {formatCount(passages.length)} 件と関係 {formatCount(graph.stats.assertions)} 件（Turtle、CC BY 4.0）
           </li>
           <li>
-            <a href={`${base}/vocab.ttl`}>vocab.ttl</a> — 語彙（CC BY 4.0）
+            <a href={`${base}/vocab.ttl`}>vocab.ttl</a>（<a href={musubiVocabUrl}>Musubi で見る</a>） — 語彙（CC BY 4.0）
           </li>
         </ul>
         <p class="ds-muted">
@@ -253,7 +257,7 @@ const newsEntries = (await getCollection('news'))
                 <strong>コンテンツネゴシエーション（w3id.org で予定）:</strong> 通常のアクセスでは HTML ページへ（<code>303 See Other</code>）、<code>Accept: text/turtle</code> を付けたアクセスでは各箇所の Turtle ファイル（<code>&lt;path&gt;.ttl</code>）へ転送します。
               </li>
               <li>
-                <strong>Turtle ファイルの直接取得:</strong> このサイト上の各箇所ページには対応する <code>.ttl</code> ファイルがあり（例: <a href={`${base}/kokin/poem/406.ttl`}>kokin/poem/406.ttl</a>）、データ全体の <a href={`${base}/japanese-texts.ttl`}>japanese-texts.ttl</a> と語彙の <a href={`${base}/vocab.ttl`}>vocab.ttl</a> も取得できます。
+                <strong>Turtle ファイルの直接取得:</strong> このサイト上の各箇所ページには対応する <code>.ttl</code> ファイルがあり（例: <a href={`${base}/kokin/poem/406.ttl`}>kokin/poem/406.ttl</a>・<a href={musubiExampleUrl}>Musubi で見る</a>）、データ全体の <a href={`${base}/japanese-texts.ttl`}>japanese-texts.ttl</a> と語彙の <a href={`${base}/vocab.ttl`}>vocab.ttl</a> も取得できます。
               </li>
               <li>
                 <strong>試行中の状態:</strong> w3id.org への登録はまだ済んでいないため、<code>w3id.org</code> の URI はまだ開けません。

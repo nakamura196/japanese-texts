@@ -6,6 +6,7 @@ import sourcesRaw from '../../../data/build/sources.json';
 import kokinPoem1Raw from '../../../data/build/passages/kokin/poem/1.json';
 import placesRaw from '../../../data/places.json';
 import { buildTableRows, formatCount, renderMapSvg } from '../../lib/map';
+import { musubiForPath } from '../../lib/musubi';
 import { formatWorkCounts, loadWorksFromDisk } from '../../lib/works';
 
 interface SourceItem {
@@ -33,6 +34,9 @@ const kokinPoem1 = kokinPoem1Raw as FeaturedPassage;
 const placeCount = Object.keys(placesRaw.places).length;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const musubiDumpUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, 'japanese-texts.ttl');
+const musubiVocabUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, 'vocab.ttl');
+const musubiExampleUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, 'kokin/poem/406.ttl');
 
 const mapSvg = renderMapSvg(graph, 'en');
 const tableRows = buildTableRows(graph, 'en');
@@ -235,11 +239,11 @@ const newsEntries = (await getCollection('news'))
         <h3 class="ds-subhead">Data</h3>
         <ul class="jt-data-list">
           <li>
-            <a href={`${base}/japanese-texts.ttl`}>japanese-texts.ttl</a> —
+            <a href={`${base}/japanese-texts.ttl`}>japanese-texts.ttl</a> (<a href={musubiDumpUrl}>view in Musubi</a>) —
             {formatCount(passages.length)} passages and {formatCount(graph.stats.assertions)} relations (Turtle, CC BY 4.0)
           </li>
           <li>
-            <a href={`${base}/vocab.ttl`}>vocab.ttl</a> — the vocabulary (CC BY 4.0)
+            <a href={`${base}/vocab.ttl`}>vocab.ttl</a> (<a href={musubiVocabUrl}>view in Musubi</a>) — the vocabulary (CC BY 4.0)
           </li>
         </ul>
         <p class="ds-muted">
@@ -264,7 +268,8 @@ const newsEntries = (await getCollection('news'))
               <li>
                 <strong>Direct Turtle files:</strong> every passage page on this site has a matching{' '}
                 <code>.ttl</code> file (for example{' '}
-                <a href={`${base}/kokin/poem/406.ttl`}>kokin/poem/406.ttl</a>), in addition to the full dump{' '}
+                <a href={`${base}/kokin/poem/406.ttl`}>kokin/poem/406.ttl</a>;{' '}
+                <a href={musubiExampleUrl}>view in Musubi</a>), in addition to the full dump{' '}
                 <a href={`${base}/japanese-texts.ttl`}>japanese-texts.ttl</a> and vocabulary{' '}
                 <a href={`${base}/vocab.ttl`}>vocab.ttl</a>.
               </li>

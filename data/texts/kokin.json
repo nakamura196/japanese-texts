@@ -1,10 +1,10 @@
 {
   "source": {
     "name": {
-      "ja": "古今和歌集 嘉禄二年本 TEI（国文学研究資料館・和歌文学テキストデータ構築計画 wakatext.org）",
+      "ja": "古今和歌集 嘉禄二年本 TEI（人間文化研究機構国文学研究資料館、wakatext.org）",
       "en": "Kokin wakashū (Karoku 2 TEI, NIJL / wakatext.org)"
     },
-    "url": "https://wakatext.org/",
+    "url": "https://wakatext.org/waka_viewer/Kokinwakashu_200003050_20250610.xml",
     "licence": "CC BY 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
   },

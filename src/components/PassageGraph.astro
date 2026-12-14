@@ -1,5 +1,589 @@
 ---
-// Stub. Replaced in phase B (brief B2). Props are fixed: do not change them.
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { egoGraph, type PlacesInput } from '../lib/ego-graph';
+import { buildJapanMiniMap, type GeoJsonMultiPolygon } from '../lib/geo';
+
+// Props are fixed: do not change them.
 export interface Props { passage: any; sources: any[]; lang?: 'ja' | 'en' }
+
+// Module-level caches for build-time static data
+let cachedPlaces: PlacesInput | null | undefined;
+let cachedOutline: GeoJsonMultiPolygon | null | undefined;
+
+function loadPlaces(): PlacesInput | null {
+  if (cachedPlaces !== undefined) return cachedPlaces;
+  const placesPath = join(process.cwd(), 'data', 'places.json');
+  cachedPlaces = existsSync(placesPath)
+    ? (JSON.parse(readFileSync(placesPath, 'utf8')) as PlacesInput)
+    : null;
+  return cachedPlaces;
+}
+
+function loadJapanOutline(): GeoJsonMultiPolygon | null {
+  if (cachedOutline !== undefined) return cachedOutline;
+  const outlinePath = join(process.cwd(), 'data', 'japan-outline.json');
+  cachedOutline = existsSync(outlinePath)
+    ? (JSON.parse(readFileSync(outlinePath, 'utf8')) as GeoJsonMultiPolygon)
+    : null;
+  return cachedOutline;
+}
+
+const { passage, sources, lang = 'ja' } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const placesData = loadPlaces();
+const graph = egoGraph(passage, sources, placesData, { lang, baseUrl });
+
+const japanOutline = graph.places.length > 0 ? loadJapanOutline() : null;
+const miniMap =
+  graph.places.length > 0 && japanOutline
+    ? buildJapanMiniMap(graph.places, japanOutline)
+    : null;
+
+const safeId = String(passage.path ?? 'passage').replace(/[^a-zA-Z0-9_-]/g, '-');
+const netTitleId = `jt-net-title-${safeId}`;
+const netDescId = `jt-net-desc-${safeId}`;
+const mapTitleId = `jt-map-title-${safeId}`;
+const mapDescId = `jt-map-desc-${safeId}`;
+
+const neighborCount = graph.nodes.filter((n) => n.ring > 0).length;
+const centerName = graph.nodes[0]?.fullLabel ?? '';
+
+const netTitle =
+  lang === 'en'
+    ? `Linked resources network for ${centerName}`
+    : `${centerName} の関連リソース図`;
+
+const netDesc =
+  lang === 'en'
+    ? `Radial diagram with ${centerName} at the centre and ${neighborCount} linked resources grouped by source. Dashed lines mark proposed relations.`
+    : `中央に ${centerName} を置き、${neighborCount} 件の関連リソースをデータソース別に放射状に結んだ図。破線は候補（未確認）の関係を示す。`;
+
+const placeNamesText = graph.places.map((p) => p.label).join(lang === 'en' ? ', ' : '・');
+const mapTitle =
+  lang === 'en'
+    ? `Map of places linked to ${centerName}`
+    : `${centerName} に結ばれた場所の地図`;
+const mapDesc =
+  lang === 'en'
+    ? `Cropped map of Japan showing linked Literary Map places: ${placeNamesText}.`
+    : `関連する文学地図の場所（${placeNamesText}）の位置を示した日本地図。`;
+
+const R1 = graph.nodes.find((n) => n.ring === 1)
+  ? Math.hypot(
+      graph.nodes.find((n) => n.ring === 1)!.x - graph.cx,
+      graph.nodes.find((n) => n.ring === 1)!.y - graph.cy
+    )
+  : 0;
+const R2 = graph.nodes.find((n) => n.ring === 2)
+  ? Math.hypot(
+      graph.nodes.find((n) => n.ring === 2)!.x - graph.cx,
+      graph.nodes.find((n) => n.ring === 2)!.y - graph.cy
+    )
+  : 0;
 ---
-<div class="jt-passage-graph" data-stub></div>
+
+{neighborCount > 0 && (
+  <div class:list={['jt-passage-graph', { 'jt-passage-graph--with-map': Boolean(miniMap) }]}>
+    <figure class="jt-graph-panel ds-card">
+      <div class="jt-svg-wrap">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox={`0 0 ${graph.width} ${graph.height}`}
+          role="img"
+          aria-labelledby={`${netTitleId} ${netDescId}`}
+          class="jt-ego-svg"
+        >
+          <title id={netTitleId}>{netTitle}</title>
+          <desc id={netDescId}>{netDesc}</desc>
+
+          <g class="jt-ego-guides" aria-hidden="true">
+            {R1 > 0 && (
+              <circle
+                cx={graph.cx}
+                cy={graph.cy}
+                r={R1.toFixed(1)}
+                fill="none"
+                stroke="var(--ds-border)"
+                stroke-width="1"
+                stroke-dasharray="2 4"
+              />
+            )}
+            {R2 > 0 && (
+              <circle
+                cx={graph.cx}
+                cy={graph.cy}
+                r={R2.toFixed(1)}
+                fill="none"
+                stroke="var(--ds-border)"
+                stroke-width="1"
+                stroke-dasharray="2 4"
+              />
+            )}
+          </g>
+
+          <g class="jt-ego-edges">
+            {graph.edges.map((edge) => {
+              const isProposed = edge.status === 'proposed';
+              return (
+                <g class:list={['jt-ego-edge', { 'jt-ego-edge--proposed': isProposed }]}>
+                  <title>
+                    {edge.relationLabel}
+                    {isProposed
+                      ? lang === 'en'
+                        ? ' (proposed)'
+                        : '（候補・未確認）'
+                      : ''}
+                  </title>
+                  <line
+                    x1={edge.x1.toFixed(1)}
+                    y1={edge.y1.toFixed(1)}
+                    x2={edge.x2.toFixed(1)}
+                    y2={edge.y2.toFixed(1)}
+                    stroke={isProposed ? 'var(--ds-blue-700)' : 'var(--ds-gray-500)'}
+                    stroke-width={isProposed ? '1.7' : '1.3'}
+                    stroke-dasharray={isProposed ? '6 4' : undefined}
+                  />
+                  {edge.showLabel && (
+                    <text
+                      x={edge.labelX.toFixed(1)}
+                      y={edge.labelY.toFixed(1)}
+                      text-anchor="middle"
+                      class="jt-ego-edge-label"
+                    >
+                      {edge.relationLabel}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+          </g>
+
+          <g class="jt-ego-nodes">
+            {graph.nodes.map((node) => {
+              if (node.kind === 'center') {
+                return (
+                  <g class="jt-ego-center">
+                    <title>{node.fullLabel}</title>
+                    <circle
+                      cx={node.x.toFixed(1)}
+                      cy={node.y.toFixed(1)}
+                      r={node.r}
+                      fill={node.style.fill}
+                      stroke={node.style.stroke}
+                      stroke-width="2.5"
+                    />
+                    <text
+                      x={node.labelX.toFixed(1)}
+                      y={node.labelY.toFixed(1)}
+                      text-anchor={node.labelAnchor}
+                      class="jt-ego-center-label"
+                    >
+                      {node.label}
+                    </text>
+                  </g>
+                );
+              }
+
+              const circleEl = (
+                <circle
+                  cx={node.x.toFixed(1)}
+                  cy={node.y.toFixed(1)}
+                  r={node.r}
+                  fill={node.style.fill}
+                  stroke={node.style.stroke}
+                  stroke-width="2"
+                  stroke-dasharray={node.style.dashed ? '3 2' : undefined}
+                />
+              );
+
+              const labelEl = (
+                <text
+                  x={node.labelX.toFixed(1)}
+                  y={node.labelY.toFixed(1)}
+                  text-anchor={node.labelAnchor}
+                  class:list={[
+                    'jt-ego-node-label',
+                    { 'jt-ego-node-label--place': node.kind === 'place' },
+                  ]}
+                >
+                  {node.label}
+                </text>
+              );
+
+              if (node.href) {
+                return (
+                  <a href={node.href} class="jt-ego-node">
+                    <title>{node.fullLabel}</title>
+                    {circleEl}
+                    {labelEl}
+                  </a>
+                );
+              }
+
+              return (
+                <g class="jt-ego-node jt-ego-node--unpublished">
+                  <title>
+                    {node.fullLabel}
+                    {lang === 'en' ? ' (unpublished)' : '（未公開）'}
+                  </title>
+                  {circleEl}
+                  {labelEl}
+                </g>
+              );
+            })}
+          </g>
+        </svg>
+      </div>
+
+      <figcaption class="jt-graph-legend">
+        <ul class="jt-legend-sources" aria-label={lang === 'en' ? 'Sources' : 'データソース凡例'}>
+          {graph.legendSources.map((src) => (
+            <li class="jt-legend-item">
+              <span
+                class:list={['jt-legend-swatch', { 'jt-legend-swatch--dashed': Boolean(src.style.dashed) }]}
+                style={`background:${src.style.fill};border-color:${src.style.stroke};`}
+                aria-hidden="true"
+              />
+              <span class="jt-legend-name">
+                {lang === 'en' ? src.name.en : src.name.ja}
+                <span class="jt-legend-count">({src.count})</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div class="jt-legend-lines">
+          <span class="jt-legend-line-item">
+            <span class="jt-legend-line jt-legend-line--verified" aria-hidden="true" />
+            <span>{lang === 'en' ? 'verified' : '確認済み / verified'}</span>
+          </span>
+          {graph.hasProposed && (
+            <span class="jt-legend-line-item">
+              <span class="jt-legend-line jt-legend-line--proposed" aria-hidden="true" />
+              <span>{lang === 'en' ? 'proposed (not checked)' : '候補（未確認） / proposed'}</span>
+            </span>
+          )}
+          {graph.hasUnpublished && (
+            <span class="jt-legend-line-item">
+              <span class="jt-legend-swatch jt-legend-swatch--dashed jt-legend-swatch--inline" aria-hidden="true" />
+              <span>{lang === 'en' ? 'unpublished' : '未公開 / unpublished'}</span>
+            </span>
+          )}
+        </div>
+      </figcaption>
+    </figure>
+
+    {miniMap && (
+      <figure class="jt-map-panel ds-card">
+        <div class="jt-svg-wrap">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox={`0 0 ${miniMap.width} ${miniMap.height}`}
+            role="img"
+            aria-labelledby={`${mapTitleId} ${mapDescId}`}
+            class="jt-map-svg"
+          >
+            <title id={mapTitleId}>{mapTitle}</title>
+            <desc id={mapDescId}>{mapDesc}</desc>
+
+            <rect
+              x="0"
+              y="0"
+              width={miniMap.width}
+              height={miniMap.height}
+              fill="var(--ds-surface)"
+            />
+
+            <g class="jt-map-land" aria-hidden="true">
+              {miniMap.outlinePaths.map((d) => (
+                <path
+                  d={d}
+                  fill="var(--ds-surface-2)"
+                  stroke="var(--ds-gray-400)"
+                  stroke-width="0.9"
+                  stroke-linejoin="round"
+                />
+              ))}
+            </g>
+
+            <g class="jt-map-places">
+              {miniMap.places.map((place) => {
+                const content = (
+                  <>
+                    <title>{place.fullLabel}</title>
+                    {place.hasLeader && (
+                      <line
+                        x1={place.x.toFixed(1)}
+                        y1={place.y.toFixed(1)}
+                        x2={(place.labelAnchor === 'start' ? place.labelX - 3 : place.labelX + 3).toFixed(1)}
+                        y2={(place.labelY - 4).toFixed(1)}
+                        stroke="var(--ds-gray-500)"
+                        stroke-width="0.9"
+                      />
+                    )}
+                    <circle
+                      cx={place.x.toFixed(1)}
+                      cy={place.y.toFixed(1)}
+                      r="5.5"
+                      fill="var(--ds-accent)"
+                      stroke="var(--ds-gray-900)"
+                      stroke-width="1.6"
+                    />
+                    <text
+                      x={place.labelX.toFixed(1)}
+                      y={place.labelY.toFixed(1)}
+                      text-anchor={place.labelAnchor}
+                      class="jt-map-place-label"
+                    >
+                      {place.label}
+                    </text>
+                  </>
+                );
+
+                return place.href ? (
+                  <a href={place.href} class="jt-map-place">
+                    {content}
+                  </a>
+                ) : (
+                  <g class="jt-map-place">{content}</g>
+                );
+              })}
+            </g>
+          </svg>
+        </div>
+        <figcaption class="jt-map-caption">
+          <span>
+            {lang === 'en'
+              ? `Linked places (${miniMap.places.length}) — Digital Literary Map of Japan`
+              : `結ばれた場所（${miniMap.places.length}件）— 日本のデジタル文学地図`}
+          </span>
+          <span class="jt-map-credit">
+            {lang === 'en'
+              ? 'Map outline: Natural Earth (Public domain)'
+              : '地図輪郭: Natural Earth (Public domain)'}
+          </span>
+        </figcaption>
+      </figure>
+    )}
+  </div>
+)}
+
+<style>
+  .jt-passage-graph {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+
+  @media (min-width: 900px) {
+    .jt-passage-graph--with-map {
+      grid-template-columns: minmax(0, 1.85fr) minmax(16rem, 1fr);
+      align-items: start;
+    }
+  }
+
+  .jt-graph-panel,
+  .jt-map-panel {
+    margin: 0;
+    padding: 1rem;
+    background: var(--ds-bg);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius);
+  }
+
+  .jt-svg-wrap {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .jt-ego-svg,
+  .jt-map-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--ds-font-sans);
+  }
+
+  .jt-map-svg {
+    border: 1px solid var(--ds-border);
+    border-radius: calc(var(--ds-radius) * 0.5);
+  }
+
+  .jt-ego-center-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    fill: var(--ds-fg);
+    paint-order: stroke;
+    stroke: var(--ds-bg);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+
+  .jt-ego-edge-label {
+    font-size: 10px;
+    fill: var(--ds-fg-muted);
+    paint-order: stroke;
+    stroke: var(--ds-bg);
+    stroke-width: 3.5px;
+    stroke-linejoin: round;
+  }
+
+  .jt-ego-node {
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .jt-ego-node--unpublished {
+    cursor: default;
+  }
+
+  .jt-ego-node-label {
+    font-size: 11.5px;
+    font-weight: 500;
+    fill: var(--ds-fg);
+    paint-order: stroke;
+    stroke: var(--ds-bg);
+    stroke-width: 3.5px;
+    stroke-linejoin: round;
+  }
+
+  .jt-ego-node-label--place {
+    font-weight: 600;
+  }
+
+  a.jt-ego-node:hover .jt-ego-node-label,
+  a.jt-ego-node:focus-visible .jt-ego-node-label {
+    fill: var(--ds-primary);
+    text-decoration: underline;
+  }
+
+  a.jt-ego-node:hover circle,
+  a.jt-ego-node:focus-visible circle {
+    stroke: var(--ds-primary);
+    stroke-width: 3px;
+  }
+
+  a.jt-ego-node:focus-visible,
+  a.jt-map-place:focus-visible {
+    outline: 2px solid var(--ds-ring);
+    outline-offset: 2px;
+  }
+
+  .jt-map-place {
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .jt-map-place-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    fill: var(--ds-fg);
+    paint-order: stroke;
+    stroke: var(--ds-bg);
+    stroke-width: 3.5px;
+    stroke-linejoin: round;
+  }
+
+  a.jt-map-place:hover .jt-map-place-label,
+  a.jt-map-place:focus-visible .jt-map-place-label {
+    fill: var(--ds-primary);
+    text-decoration: underline;
+  }
+
+  a.jt-map-place:hover circle,
+  a.jt-map-place:focus-visible circle {
+    stroke: var(--ds-primary);
+    stroke-width: 2.5px;
+  }
+
+  .jt-graph-legend {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--ds-border);
+    font-size: 0.85rem;
+    color: var(--ds-fg-muted);
+  }
+
+  .jt-legend-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .jt-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .jt-legend-swatch {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 9999px;
+    border: 2px solid var(--ds-gray-500);
+    flex-shrink: 0;
+  }
+
+  .jt-legend-swatch--dashed {
+    border-style: dashed;
+  }
+
+  .jt-legend-swatch--inline {
+    background: var(--ds-gray-50);
+    border-color: var(--ds-gray-500);
+  }
+
+  .jt-legend-name {
+    color: var(--ds-fg);
+  }
+
+  .jt-legend-count {
+    margin-left: 0.25rem;
+    color: var(--ds-fg-muted);
+  }
+
+  .jt-legend-lines {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    margin-top: 0.5rem;
+    font-size: 0.82rem;
+  }
+
+  .jt-legend-line-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .jt-legend-line {
+    display: inline-block;
+    width: 1.5rem;
+    height: 0;
+    border-top: 2px solid var(--ds-gray-500);
+  }
+
+  .jt-legend-line--proposed {
+    border-top-style: dashed;
+    border-top-color: var(--ds-blue-700);
+  }
+
+  .jt-map-caption {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin-top: 0.6rem;
+    font-size: 0.82rem;
+    color: var(--ds-fg-muted);
+  }
+
+  .jt-map-credit {
+    font-size: 0.78rem;
+  }
+</style>

@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import PassageGraph from '../components/PassageGraph.astro';
 import { egoGraph, type PlacesInput } from '../lib/ego-graph';
 import { buildJapanMiniMap, type GeoJsonMultiPolygon } from '../lib/geo';
+import { musubiForPath } from '../lib/musubi';
 
 interface BilingualText {
   ja: string;
@@ -145,6 +146,7 @@ const SOURCE_MAP = new Map<string, SourceInfo>(sources.map((s) => [s.id, s]));
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const ttlHref = `${base}/${passage.path}.ttl`;
+const musubiUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, `${passage.path}.ttl`);
 
 const labelJa = passage.label.ja ?? `${passage.work.name.ja} ${passage.number}`;
 const kindInfo = KIND_LABELS[passage.kind];
@@ -527,6 +529,8 @@ const mapDesc = `関連する文学地図の場所（${placeNamesText}）の位�
       </dl>
       <p class="jt-data-details__links">
         <a href={ttlHref}>この箇所の Turtle / Turtle for this passage</a>
+        {' · '}
+        <a href={musubiUrl}>Musubi で開く / Open in Musubi</a>
       </p>
     </div>
   </details>

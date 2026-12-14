@@ -1,9 +1,13 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import '../styles/top.css';
 import graphRaw from '../../data/build/graph.json';
 import sourcesRaw from '../../data/build/sources.json';
 import indexRaw from '../../data/build/index.json';
+import kokinPoem1Raw from '../../data/build/passages/kokin/poem/1.json';
+import oguraPoem1Raw from '../../data/build/passages/ogura-hyakunin/poem/1.json';
+import placesRaw from '../../data/places.json';
 import { buildTableRows, formatCount, renderMapSvg, type GraphData } from '../lib/map';
 
 interface SourceItem {
@@ -22,9 +26,24 @@ interface IndexEntry {
   linkCount: number;
 }
 
+interface FeaturedPassage {
+  path: string;
+  text: {
+    lines: string[];
+    author: string | null;
+    source: {
+      name: { ja: string; en: string };
+      licence: string;
+    };
+  };
+}
+
 const graph = graphRaw as GraphData;
 const sources = (sourcesRaw as SourceItem[]).filter((s) => s.id !== 'japanese-texts');
 const passages = indexRaw as IndexEntry[];
+const kokinPoem1 = kokinPoem1Raw as FeaturedPassage;
+const oguraPoem1 = oguraPoem1Raw as FeaturedPassage;
+const placeCount = Object.keys(placesRaw.places).length;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -39,86 +58,278 @@ const PREFACE_EN: Record<string, string> = {
   kana: 'Kana preface',
   mana: 'Mana preface',
 };
+
+const newsEntries = (await getCollection('news'))
+  .sort((a, b) => {
+    const dateCmp = b.data.date.localeCompare(a.data.date);
+    return dateCmp !== 0 ? dateCmp : b.data.order - a.data.order;
+  })
+  .slice(0, 3);
 ---
 <Base title="japanese-texts — URIs for passages of Japanese works" lang="en" alternate={`${base}/japanese-texts.ttl`} path="index">
-  <h1>japanese-texts</h1>
-  <p>
-    Persistent URIs for citable passages of Japanese works: one URI per poem, preface or section,
-    numbered by a published scheme, whatever copy it is read in (for example{' '}
-    <code>https://w3id.org/japanese-texts/kokin/poem/406</code>).{' '}
-    <strong>Status: trial (December 2026).</strong> The w3id.org redirects are not registered yet,
-    so those URIs do not resolve.
-  </p>
+  <section class="ds-title-band jt-bleed jt-hero" aria-labelledby="hero-title">
+    <div class="ds-container">
+      <div class="jt-hero__grid">
+        <div>
+          <h1 id="hero-title" class="ds-page-title">japanese-texts</h1>
+          <p class="jt-hero__lead">
+            Persistent URIs for citable passages of Japanese works: one URI per poem, preface or section,
+            numbered by a published scheme, whatever copy it is read in.
+          </p>
+          <p class="jt-hero__status">
+            <strong>Status: trial (December 2026).</strong> The w3id.org redirects are not registered yet,
+            so URIs such as <code>https://w3id.org/japanese-texts/kokin/poem/406</code> do not resolve.
+          </p>
+          <dl class="jt-hero-stats">
+            <div class="jt-hero-stats__item">
+              <dt class="jt-hero-stats__label">Passages</dt>
+              <dd class="jt-hero-stats__value">{formatCount(passages.length)}</dd>
+            </div>
+            <div class="jt-hero-stats__item">
+              <dt class="jt-hero-stats__label">Links</dt>
+              <dd class="jt-hero-stats__value">{formatCount(graph.stats.assertions)}</dd>
+            </div>
+            <div class="jt-hero-stats__item">
+              <dt class="jt-hero-stats__label">Sources</dt>
+              <dd class="jt-hero-stats__value">{formatCount(sources.length)}</dd>
+            </div>
+          </dl>
+        </div>
 
-  <h2>Map of connected resources</h2>
-  <figure class="map-figure">
-    <Fragment set:html={mapSvg} />
-  </figure>
-  <table class="map-table">
-    <thead>
-      <tr>
-        <th scope="col">From</th>
-        <th scope="col">Relation</th>
-        <th scope="col">To</th>
-        <th scope="col" class="num">Count</th>
-        <th scope="col" class="status">Status</th>
-      </tr>
-    </thead>
-    <tbody>
-      {tableRows.map((row) => (
-        <tr class={row.isProposed ? 'is-proposed' : undefined}>
-          <td>{row.from}</td>
-          <td>{row.relation}</td>
-          <td>{row.to}</td>
-          <td class="num">{row.count}</td>
-          <td class="status">{row.status}</td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
+        <aside class="jt-hero-poem" aria-label="Featured passage">
+          <p class="jt-hero-poem__eyebrow">Kokin wakashū · Poem 1</p>
+          <blockquote class="jt-poem" lang="ja">
+            {kokinPoem1.text.lines.map((line) => (
+              <span class="jt-poem__ku">{line}</span>
+            ))}
+          </blockquote>
+          <div class="jt-hero-poem__footer">
+            <span class="jt-hero-poem__meta">
+              {kokinPoem1.text.author && <span lang="ja">{kokinPoem1.text.author}</span>}
+              {' · '}
+              {kokinPoem1.text.source.name.en} ({kokinPoem1.text.source.licence})
+            </span>
+            <a class="jt-hero-poem__link" href={`${base}/${kokinPoem1.path}`}>
+              View passage →
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
 
-  <h2>Browse</h2>
-  <h3 id="kokin">Kokin wakashū ({formatCount(kokinPrefaces.length)} prefaces, {formatCount(kokinPoems.length)} poems)</h3>
-  <ul class="preface-list">
-    {kokinPrefaces.map((p) => (
-      <li><a href={`${base}/${p.path}`}>{PREFACE_EN[p.number] ?? p.number}</a></li>
-    ))}
-  </ul>
-  <div class="poem-grid" aria-label="Kokin wakashū poems">
-    {kokinPoems.map((p) => (
-      <a href={`${base}/${p.path}`}>{p.number}</a>
-    ))}
-  </div>
+  <section class="jt-bleed jt-section jt-section--white" aria-labelledby="news-heading">
+    <div class="ds-container">
+      <h2 id="news-heading" class="ds-section-title">News</h2>
+      <ul class="jt-news">
+        {newsEntries.map((entry) => (
+          <li class="jt-news__item">
+            <time class="jt-news__date" datetime={entry.data.date}>{entry.data.date}</time>
+            <div class="jt-news__body">
+              <span class="jt-news__title">{entry.data.title.en}</span>
+              <p class="jt-news__summary">{entry.data.summary.en}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
 
-  <h3 id="ogura-hyakunin">Ogura hyakunin isshu ({formatCount(oguraPoems.length)} poems)</h3>
-  <div class="poem-grid" aria-label="Ogura hyakunin isshu poems">
-    {oguraPoems.map((p) => (
-      <a href={`${base}/${p.path}`}>{p.number}</a>
-    ))}
-  </div>
+  <section class="ds-band jt-bleed jt-section" aria-labelledby="map-heading">
+    <div class="ds-container">
+      <h2 id="map-heading" class="ds-section-title">Map of connected resources</h2>
+      <figure class="jt-map-frame">
+        <Fragment set:html={mapSvg} />
+      </figure>
 
-  <h2>Data</h2>
-  <ul>
-    <li>
-      <a href={`${base}/japanese-texts.ttl`}>japanese-texts.ttl</a> —
-      {formatCount(passages.length)} passages and {formatCount(graph.stats.assertions)} relations (Turtle, CC BY 4.0)
-    </li>
-    <li><a href={`${base}/vocab.ttl`}>vocab.ttl</a> — the vocabulary (CC BY 4.0)</li>
-  </ul>
-  <p>
-    Data licence: CC BY 4.0. Design notes and build scripts are in the
-    <a href="https://github.com/nakamura196/japanese-texts">repository</a>.
-  </p>
+      <div class="jt-table-wrap">
+        <table class="map-table">
+          <thead>
+            <tr>
+              <th scope="col">From</th>
+              <th scope="col">Relation</th>
+              <th scope="col">To</th>
+              <th scope="col" class="num">Count</th>
+              <th scope="col" class="status">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {tableRows.map((row) => (
+              <tr class={row.isProposed ? 'is-proposed' : undefined}>
+                <td>{row.from}</td>
+                <td>{row.relation}</td>
+                <td>{row.to}</td>
+                <td class="num">{row.count}</td>
+                <td class="status">{row.status}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
-  <h3>Sources and credit</h3>
-  <ul class="sources-list">
-    {sources.map((s) => (
-      <li>
-        {s.home ? <a href={s.home}>{s.name.en}</a> : s.name.en}
-        {s.licence ? ` (${s.licence})` : ''}
-      </li>
-    ))}
-  </ul>
+      <div class="jt-explore-grid">
+        <a class="ds-card jt-explore-card" href={`${base}/graph`}>
+          <div>
+            <h3 class="jt-explore-card__title">Network</h3>
+            <p class="jt-explore-card__desc">
+              Explore how works, transcriptions, commentaries and external datasets connect across {formatCount(graph.stats.assertions)} assertions.
+            </p>
+          </div>
+          <span class="jt-explore-card__meta">Open network view →</span>
+        </a>
+        <a class="ds-card jt-explore-card" href={`${base}/places`}>
+          <div>
+            <h3 class="jt-explore-card__title">Places</h3>
+            <p class="jt-explore-card__desc">
+              Browse {formatCount(placeCount)} places linked to poems through the Digital Literary Map of Japan.
+            </p>
+          </div>
+          <span class="jt-explore-card__meta">Open places map →</span>
+        </a>
+      </div>
+    </div>
+  </section>
 
-  <p class="contact">Contact: Satoru Nakamura (The University of Tokyo)</p>
+  <section class="jt-bleed jt-section jt-section--white" aria-labelledby="works-heading">
+    <div class="ds-container">
+      <h2 id="works-heading" class="ds-section-title">Works &amp; Browse</h2>
+
+      <div class="jt-card-grid jt-work-cards">
+        <article class="ds-card jt-work-card">
+          <div class="jt-work-card__head">
+            <h3 class="jt-work-card__title">Kokin wakashū</h3>
+            <span class="jt-work-card__count">
+              {formatCount(kokinPrefaces.length)} prefaces, {formatCount(kokinPoems.length)} poems
+            </span>
+          </div>
+          <p class="jt-work-card__sample" lang="ja">
+            {kokinPoem1.text.lines.slice(0, 3).join(' ')}…
+          </p>
+          <ul class="jt-work-card__links">
+            {kokinPrefaces.map((p) => (
+              <li><a href={`${base}/${p.path}`}>{PREFACE_EN[p.number] ?? p.number}</a></li>
+            ))}
+            <li><a href={`${base}/kokin/poem/1`}>Poem 1</a></li>
+            <li><a href={`${base}/kokin/poem/406`}>Poem 406</a></li>
+          </ul>
+          <div class="jt-work-card__foot">
+            <a href="#kokin">Jump to passage list ↓</a>
+          </div>
+        </article>
+
+        <article class="ds-card jt-work-card">
+          <div class="jt-work-card__head">
+            <h3 class="jt-work-card__title">Ogura hyakunin isshu</h3>
+            <span class="jt-work-card__count">
+              {formatCount(oguraPoems.length)} poems
+            </span>
+          </div>
+          <p class="jt-work-card__sample" lang="ja">
+            {oguraPoem1.text.lines.slice(0, 3).join(' ')}…
+          </p>
+          <ul class="jt-work-card__links">
+            <li><a href={`${base}/ogura-hyakunin/poem/1`}>Poem 1</a></li>
+            <li><a href={`${base}/ogura-hyakunin/poem/2`}>Poem 2</a></li>
+            <li><a href={`${base}/ogura-hyakunin/poem/7`}>Poem 7</a></li>
+          </ul>
+          <div class="jt-work-card__foot">
+            <a href="#ogura-hyakunin">Jump to passage list ↓</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="jt-browse-group">
+        <h3 id="kokin" class="ds-subhead">
+          Kokin wakashū ({formatCount(kokinPrefaces.length)} prefaces, {formatCount(kokinPoems.length)} poems)
+        </h3>
+        <ul class="preface-list">
+          {kokinPrefaces.map((p) => (
+            <li><a href={`${base}/${p.path}`}>{PREFACE_EN[p.number] ?? p.number}</a></li>
+          ))}
+        </ul>
+        <div class="poem-grid" aria-label="Kokin wakashū poems">
+          {kokinPoems.map((p) => (
+            <a href={`${base}/${p.path}`}>{p.number}</a>
+          ))}
+        </div>
+      </div>
+
+      <div class="jt-browse-group">
+        <h3 id="ogura-hyakunin" class="ds-subhead">
+          Ogura hyakunin isshu ({formatCount(oguraPoems.length)} poems)
+        </h3>
+        <div class="poem-grid" aria-label="Ogura hyakunin isshu poems">
+          {oguraPoems.map((p) => (
+            <a href={`${base}/${p.path}`}>{p.number}</a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-band jt-bleed jt-section" aria-labelledby="sources-heading">
+    <div class="ds-container">
+      <h2 id="sources-heading" class="ds-section-title">Sources and Data</h2>
+
+      <h3 class="ds-subhead">Sources and credit</h3>
+      <div class="jt-card-grid">
+        {sources.map((s) => (
+          <article class="ds-card jt-source-card">
+            <p class="jt-source-card__title">
+              {s.home ? <a href={s.home}>{s.name.en}</a> : s.name.en}
+            </p>
+            <p class="jt-source-card__meta">
+              {s.licence ? `Licence: ${s.licence}` : 'Linked by URI / unpublished source'}
+            </p>
+          </article>
+        ))}
+      </div>
+
+      <div class="jt-subsection">
+        <h3 class="ds-subhead">Data</h3>
+        <ul class="jt-data-list">
+          <li>
+            <a href={`${base}/japanese-texts.ttl`}>japanese-texts.ttl</a> —
+            {formatCount(passages.length)} passages and {formatCount(graph.stats.assertions)} relations (Turtle, CC BY 4.0)
+          </li>
+          <li>
+            <a href={`${base}/vocab.ttl`}>vocab.ttl</a> — the vocabulary (CC BY 4.0)
+          </li>
+        </ul>
+        <p class="ds-muted">
+          Data licence: CC BY 4.0. Design notes and build scripts are in the{' '}
+          <a href="https://github.com/nakamura196/japanese-texts">repository</a>.
+        </p>
+
+        <details id="how-to-use-uris" class="jt-details">
+          <summary>How to use the URIs (content negotiation &amp; Turtle)</summary>
+          <div class="jt-details__body">
+            <p>
+              Each citable passage is assigned a persistent URI of the form{' '}
+              <code>https://w3id.org/japanese-texts/&lt;work&gt;/&lt;kind&gt;/&lt;number&gt;</code>, for example{' '}
+              <code>https://w3id.org/japanese-texts/kokin/poem/406</code>.
+            </p>
+            <ul>
+              <li>
+                <strong>Content negotiation (planned via w3id.org):</strong> requesting a passage URI with default
+                headers redirects (<code>303 See Other</code>) to the HTML page; requesting with{' '}
+                <code>Accept: text/turtle</code> redirects to the per-passage Turtle file (<code>&lt;path&gt;.ttl</code>).
+              </li>
+              <li>
+                <strong>Direct Turtle files:</strong> every passage page on this site has a matching{' '}
+                <code>.ttl</code> file (for example{' '}
+                <a href={`${base}/kokin/poem/406.ttl`}>kokin/poem/406.ttl</a>), in addition to the full dump{' '}
+                <a href={`${base}/japanese-texts.ttl`}>japanese-texts.ttl</a> and vocabulary{' '}
+                <a href={`${base}/vocab.ttl`}>vocab.ttl</a>.
+              </li>
+              <li>
+                <strong>Trial status:</strong> the w3id.org redirects are not registered yet, so{' '}
+                <code>w3id.org</code> URIs do not resolve yet.
+              </li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
 </Base>

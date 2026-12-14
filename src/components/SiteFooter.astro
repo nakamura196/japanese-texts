@@ -7,6 +7,31 @@ const { lang = 'en' } = Astro.props;
 const isJa = lang === 'ja';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const buildDate = new Date().toISOString().slice(0, 10);
+
+const urisHref = isJa ? `${base}/index.ja#how-to-use-uris` : `${base}/#how-to-use-uris`;
+
+const linkedProjects = [
+  {
+    href: 'https://ab.ldas.jp/na-kamura-1263/shohon',
+    label: isJa ? 'くらべて読む古典籍' : 'Kurabete yomu kotenseki (shohon)',
+  },
+  {
+    href: 'https://wakatext.org/',
+    label: isJa ? '和歌文学テキストデータ (wakatext)' : 'wakatext',
+  },
+  {
+    href: 'https://digital-literary-map-of-japan.github.io/',
+    label: isJa ? '日本のデジタル文学地図' : 'Digital Literary Map of Japan',
+  },
+  {
+    href: 'https://jpsearch.go.jp/',
+    label: isJa ? 'ジャパンサーチ' : 'Japan Search',
+  },
+  {
+    href: 'https://linkdata.org/work/rdf1s6834i',
+    label: isJa ? 'LinkData（小倉百人一首）' : 'LinkData',
+  },
+];
 ---
 <footer class="ds-footer">
   <div class="ds-footer__inner">
@@ -14,15 +39,18 @@ const buildDate = new Date().toISOString().slice(0, 10);
       <div class="ds-footer__col">
         <p class="ds-footer__brand">japanese-texts</p>
         <p class="ds-footer__brand-desc">
-          A hub of stable URIs for Japanese literary texts.
+          {isJa
+            ? '日本の作品の、引用できる箇所ごとの永続的な URI。'
+            : 'Persistent URIs for citable passages of Japanese works.'}
         </p>
       </div>
+
       <div class="ds-footer__col">
-        <p class="ds-footer__heading">{isJa ? 'リソース' : 'Resources'}</p>
+        <p class="ds-footer__heading">{isJa ? 'データ' : 'Data'}</p>
         <ul class="ds-footer__list">
           <li>
-            <a class="ds-footer__link" href="https://github.com/nakamura196/japanese-texts">
-              GitHub
+            <a class="ds-footer__link" href={`${base}/japanese-texts.ttl`}>
+              {isJa ? 'Turtle ダンプ (japanese-texts.ttl)' : 'Turtle dump (japanese-texts.ttl)'}
             </a>
           </li>
           <li>
@@ -31,24 +59,54 @@ const buildDate = new Date().toISOString().slice(0, 10);
             </a>
           </li>
           <li>
-            <a class="ds-footer__link" href={`${base}/japanese-texts.ttl`}>
-              {isJa ? 'データ全体 (japanese-texts.ttl)' : 'Full dataset (japanese-texts.ttl)'}
+            <a class="ds-footer__link" href={urisHref}>
+              {isJa ? 'w3id URI の使い方' : 'w3id URIs'}
+            </a>
+          </li>
+          <li>
+            <a class="ds-footer__link" href="https://github.com/nakamura196/japanese-texts">
+              GitHub
             </a>
           </li>
         </ul>
       </div>
+
       <div class="ds-footer__col">
-        <p class="ds-footer__heading">{isJa ? 'ライセンス・連絡先' : 'Licence & Contact'}</p>
+        <p class="ds-footer__heading">{isJa ? '連携プロジェクト' : 'Linked projects'}</p>
+        <ul class="ds-footer__list">
+          {linkedProjects.map((project) => (
+            <li>
+              <a class="ds-footer__link" href={project.href}>
+                {project.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="ds-footer__col">
+        <p class="ds-footer__heading">{isJa ? 'このサイトについて' : 'About'}</p>
         <ul class="ds-footer__list">
           <li>
-            {isJa ? 'データのライセンス: CC BY 4.0' : 'The data in this repository: CC BY 4.0.'}
+            {isJa ? '中村 覚（東京大学）' : 'Satoru Nakamura (The University of Tokyo)'}
           </li>
-          <li>Satoru Nakamura (The University of Tokyo)</li>
+          <li>
+            {isJa ? 'ライセンス: ' : 'Licence: '}
+            <a class="ds-footer__link" href="https://creativecommons.org/licenses/by/4.0/">
+              CC BY 4.0
+            </a>
+          </li>
+          <li>
+            {isJa ? 'ビルド日: ' : 'Built: '}
+            <time datetime={buildDate}>{buildDate}</time>
+          </li>
         </ul>
       </div>
     </div>
+
     <div class="ds-footer__copyright jt-footer__meta">
-      <span>Satoru Nakamura (The University of Tokyo)</span>
+      <span>japanese-texts</span>
+      <span>CC BY 4.0</span>
       <span>
         {isJa ? 'ビルド日: ' : 'Built: '}
         <time datetime={buildDate}>{buildDate}</time>

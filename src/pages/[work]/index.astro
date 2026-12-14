@@ -6,12 +6,11 @@ import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import { formatCount } from '../../lib/map';
 import {
-  defaultGroupSize,
+  buildWorkSections,
+  formatItemLabel,
   formatPassageLabel,
-  formatPrefaceLabel,
   formatWorkCounts,
   formatWorkNumbering,
-  groupPassages,
   loadWorksFromDisk,
   splitUriSegments,
   type WorkSummary,
@@ -28,7 +27,7 @@ export function getStaticPaths() {
 const { work } = Astro.props as { work: WorkSummary };
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const ttlHref = `${base}/japanese-texts.ttl`;
-const poemGroups = groupPassages(work.poems, defaultGroupSize(work));
+const sections = buildWorkSections(work, 'ja');
 const numberingLabel = formatWorkNumbering(work, 'ja');
 const workUriSegments = splitUriSegments(work.uri);
 ---
@@ -84,19 +83,13 @@ const workUriSegments = splitUriSegments(work.uri);
           </div>
         </dl>
 
-        {(work.prefaces.length > 0 || poemGroups.length > 1) && (
+        {sections.length > 1 && (
           <nav aria-label="区分へ移動">
             <ul class="jt-jump-nav">
               <li class="jt-jump-nav__label">移動:</li>
-              {work.prefaces.length > 0 && (
-                <li><a href="#prefaces">序</a></li>
-              )}
-              {poemGroups.map((group) => (
-                <li><a href={`#${group.id}`}>{group.label}</a></li>
+              {sections.map((section) => (
+                <li><a href={`#${section.id}`}>{section.jumpLabel}</a></li>
               ))}
-              {work.others.length > 0 && (
-                <li><a href="#other-passages">その他</a></li>
-              )}
             </ul>
           </nav>
         )}
@@ -106,91 +99,54 @@ const workUriSegments = splitUriSegments(work.uri);
           <span>番号の横の点は関連リソースがある箇所を示します。</span>
         </p>
 
-        {work.prefaces.length > 0 && (
-          <section class="ds-block jt-work-block" id="prefaces" aria-labelledby="prefaces-heading">
-            <div class="ds-block-head">
-              <h2 id="prefaces-heading" class="ds-block-title">序</h2>
-              <span class="ds-count">{formatCount(work.prefaces.length)} 件</span>
-            </div>
-            <ul class="jt-preface-links">
-              {work.prefaces.map((p) => {
-                const label = formatPassageLabel(p, work.name, 'ja');
-                const desc =
-                  p.linkCount > 0 ? `${label}（関係 ${formatCount(p.linkCount)} 件）` : label;
-                return (
-                  <li>
-                    <a href={`${base}/${p.path}`} title={desc} aria-label={desc}>
-                      {formatPrefaceLabel(p.number, 'ja', p.label.ja)}
-                      {p.linkCount > 0 && <span class="jt-link-dot" aria-hidden="true"></span>}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
-
-        {poemGroups.map((group) => (
+        {sections.map((section) => (
           <section
             class="ds-block jt-work-block"
-            id={group.id}
-            aria-labelledby={`${group.id}-heading`}
+            id={section.id}
+            aria-labelledby={`${section.id}-heading`}
           >
             <div class="ds-block-head">
-              <h2 id={`${group.id}-heading`} class="ds-block-title">{group.label}</h2>
-              <span class="ds-count">{formatCount(group.items.length)} 件</span>
+              <h2 id={`${section.id}-heading`} class="ds-block-title">{section.label}</h2>
+              <span class="ds-count">{formatCount(section.items.length)} 件</span>
             </div>
-            <div
-              class="jt-passage-grid"
-              aria-label={`${work.name.ja} ${group.label}`}
-            >
-              {group.items.map((p) => {
-                const label = formatPassageLabel(p, work.name, 'ja');
-                const desc =
-                  p.linkCount > 0 ? `${label}（関係 ${formatCount(p.linkCount)} 件）` : label;
-                return (
-                  <a
-                    href={`${base}/${p.path}`}
-                    class="jt-passage-link"
-                    title={desc}
-                    aria-label={desc}
-                  >
-                    <span>{p.number}</span>
-                    {p.linkCount > 0 && <span class="jt-link-dot" aria-hidden="true"></span>}
-                  </a>
-                );
-              })}
-            </div>
+            {section.style === 'list' ? (
+              <ul class="jt-preface-links">
+                {section.items.map((p) => {
+                  const label = formatPassageLabel(p, work.name, 'ja');
+                  const desc =
+                    p.linkCount > 0 ? `${label}（関係 ${formatCount(p.linkCount)} 件）` : label;
+                  return (
+                    <li>
+                      <a href={`${base}/${p.path}`} title={desc} aria-label={desc}>
+                        {formatItemLabel(p, 'ja')}
+                        {p.linkCount > 0 && <span class="jt-link-dot" aria-hidden="true"></span>}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div class="jt-passage-grid" aria-label={section.ariaLabel}>
+                {section.items.map((p) => {
+                  const label = formatPassageLabel(p, work.name, 'ja');
+                  const desc =
+                    p.linkCount > 0 ? `${label}（関係 ${formatCount(p.linkCount)} 件）` : label;
+                  return (
+                    <a
+                      href={`${base}/${p.path}`}
+                      class="jt-passage-link"
+                      title={desc}
+                      aria-label={desc}
+                    >
+                      <span>{p.number}</span>
+                      {p.linkCount > 0 && <span class="jt-link-dot" aria-hidden="true"></span>}
+                    </a>
+                  );
+                })}
+              </div>
+            )}
           </section>
         ))}
-
-        {work.others.length > 0 && (
-          <section
-            class="ds-block jt-work-block"
-            id="other-passages"
-            aria-labelledby="other-passages-heading"
-          >
-            <div class="ds-block-head">
-              <h2 id="other-passages-heading" class="ds-block-title">その他の箇所</h2>
-              <span class="ds-count">{formatCount(work.others.length)} 件</span>
-            </div>
-            <ul class="jt-preface-links">
-              {work.others.map((p) => {
-                const label = formatPassageLabel(p, work.name, 'ja');
-                const desc =
-                  p.linkCount > 0 ? `${label}（関係 ${formatCount(p.linkCount)} 件）` : label;
-                return (
-                  <li>
-                    <a href={`${base}/${p.path}`} title={desc} aria-label={desc}>
-                      {p.number}
-                      {p.linkCount > 0 && <span class="jt-link-dot" aria-hidden="true"></span>}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
       </div>
     </main>
     <SiteFooter lang="ja" />

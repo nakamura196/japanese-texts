@@ -6,7 +6,7 @@
  * data/build/graph-layout.json.
  */
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -24,6 +24,7 @@ const BUILD_DIR = join(ROOT, 'data', 'build');
 const INDEX_PATH = join(BUILD_DIR, 'index.json');
 const PASSAGES_DIR = join(BUILD_DIR, 'passages');
 const OUT_PATH = join(BUILD_DIR, 'graph-layout.json');
+const DISPLAY_PATH = join(ROOT, 'data', 'works-display.json');
 
 const SEED = 20261213;
 const TICKS = 220;
@@ -31,23 +32,69 @@ const CANVAS_WIDTH = 1600;
 const CANVAS_HEIGHT = 1100;
 const PADDING = 48;
 
-const PREFACE_EN = {
-  kana: 'Kana preface',
-  mana: 'Mana preface',
-};
-
-// Initial target anchors to keep disconnected components organized by work/source
-// while still letting cross-links (samePoem, dlm-poem -> dlm-spot) pull clusters together.
-const GROUP_ANCHORS = {
-  kokin: { x: -120, y: 20 },
+// Optional anchor hints for external source clusters; work groups and any
+// unlisted external sources are positioned deterministically in buildGroupAnchors().
+const EXTERNAL_ANCHOR_HINTS = {
   wakatext: { x: -240, y: -120 },
   jpsearch: { x: -200, y: 170 },
   'dlm-poem': { x: 40, y: -220 },
   'dlm-spot': { x: 140, y: -270 },
-  'ogura-hyakunin': { x: 340, y: 80 },
   linkdata: { x: 460, y: 20 },
   kochu: { x: 440, y: 170 },
 };
+
+function hashString(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function buildGroupAnchors(nodes) {
+  const workGroups = [...new Set(nodes.filter((n) => n.kind === 'passage').map((n) => n.g))].sort(
+    cmpAsc
+  );
+  const externalGroups = [
+    ...new Set(nodes.filter((n) => n.kind === 'external').map((n) => n.g)),
+  ].sort(cmpAsc);
+
+  const anchors = new Map();
+
+  if (workGroups.length === 1) {
+    anchors.set(workGroups[0], { x: 0, y: 0 });
+  } else if (workGroups.length === 2) {
+    anchors.set(workGroups[0], { x: -120, y: 20 });
+    anchors.set(workGroups[1], { x: 340, y: 80 });
+  } else {
+    const cx = 110;
+    const cy = 50;
+    const rx = 260;
+    const ry = 180;
+    workGroups.forEach((slug, idx) => {
+      const angle = Math.PI + (2 * Math.PI * idx) / workGroups.length;
+      anchors.set(slug, {
+        x: round1(cx + Math.cos(angle) * rx),
+        y: round1(cy + Math.sin(angle) * ry),
+      });
+    });
+  }
+
+  for (const ext of externalGroups) {
+    if (EXTERNAL_ANCHOR_HINTS[ext]) {
+      anchors.set(ext, EXTERNAL_ANCHOR_HINTS[ext]);
+    } else {
+      const angle = (hashString(ext) / 4294967296) * 2 * Math.PI;
+      anchors.set(ext, {
+        x: round1(110 + Math.cos(angle) * 380),
+        y: round1(50 + Math.sin(angle) * 260),
+      });
+    }
+  }
+
+  return anchors;
+}
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -68,16 +115,23 @@ function round1(value) {
   return Math.round(value * 10) / 10;
 }
 
-function passageEnLabel(passage) {
-  if (passage.kind === 'preface') {
-    const suffix = PREFACE_EN[passage.number] ?? passage.number;
-    return `${passage.work.name.en} — ${suffix}`;
+function passageEnLabel(passage, display) {
+  const workItemLabel =
+    display?.works?.[passage.work.slug]?.kinds?.[passage.kind]?.labels?.[passage.number]?.en;
+  const kindItemLabel = display?.kinds?.[passage.kind]?.labels?.[passage.number]?.en;
+  const customSuffix = workItemLabel ?? kindItemLabel;
+  if (customSuffix) {
+    return `${passage.work.name.en} — ${customSuffix}`;
+  }
+  if (passage.label?.en) {
+    return passage.label.en;
   }
   return `${passage.work.name.en} ${passage.number}`;
 }
 
 function main() {
   const index = JSON.parse(readFileSync(INDEX_PATH, 'utf8'));
+  const display = existsSync(DISPLAY_PATH) ? JSON.parse(readFileSync(DISPLAY_PATH, 'utf8')) : {};
 
   const nodeMap = new Map();
   const edgeMap = new Map();
@@ -99,7 +153,7 @@ function main() {
     }
   }
 
-  // 1. Register all 1,213 passage nodes first
+  // 1. Register all passage nodes first
   const passages = [];
   for (const entry of index) {
     const passage = JSON.parse(
@@ -111,7 +165,7 @@ function main() {
       kind: 'passage',
       g: passage.work.slug,
       ja: passage.label.ja ?? `${passage.work.name.ja} ${passage.number}`,
-      en: passageEnLabel(passage),
+      en: passageEnLabel(passage, display),
       num: passage.number,
       path: passage.path,
       href: null,
@@ -188,10 +242,11 @@ function main() {
   }
 
   // 4. Deterministic initial positions around group anchors
+  const groupAnchors = buildGroupAnchors(nodes);
   const randInit = mulberry32(SEED);
   const groupCounts = new Map();
   for (const n of nodes) {
-    const anchor = GROUP_ANCHORS[n.g] ?? { x: 0, y: 0 };
+    const anchor = groupAnchors.get(n.g) ?? { x: 0, y: 0 };
     const idx = groupCounts.get(n.g) ?? 0;
     groupCounts.set(n.g, idx + 1);
     const angle = idx * 2.399963229728653; // golden angle
@@ -227,13 +282,13 @@ function main() {
     .force('charge', forceManyBody().strength(-16).distanceMax(180))
     .force(
       'x',
-      forceX((n) => (GROUP_ANCHORS[n.g]?.x ?? 0)).strength((n) =>
-        n.g === 'ogura-hyakunin' || n.g === 'linkdata' || n.g === 'kochu' ? 0.12 : 0.08
+      forceX((n) => groupAnchors.get(n.g)?.x ?? 0).strength((n) =>
+        (groupAnchors.get(n.g)?.x ?? 0) > 200 ? 0.12 : 0.08
       )
     )
     .force(
       'y',
-      forceY((n) => (GROUP_ANCHORS[n.g]?.y ?? 0)).strength(0.08)
+      forceY((n) => groupAnchors.get(n.g)?.y ?? 0).strength(0.08)
     )
     .force(
       'collide',

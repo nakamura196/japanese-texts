@@ -79,14 +79,21 @@ function main() {
   assert.ok(/<html\b[^>]*\blang="ja"/i.test(jaIndexHtml), 'dist/index.html must have lang="ja"');
   assert.ok(/<html\b[^>]*\blang="en"/i.test(enIndexHtml), 'dist/en/index.html must have lang="en"');
 
+  const workSlugs = [...new Set(index.map((e) => e.work))].sort((a, b) => a.localeCompare(b, 'en'));
+  for (const slug of workSlugs) {
+    const jaWorkPath = join(DIST_DIR, slug, 'index.html');
+    const enWorkPath = join(DIST_DIR, 'en', slug, 'index.html');
+    assert.ok(existsSync(jaWorkPath), `Missing Japanese work index: ${jaWorkPath}`);
+    assert.ok(existsSync(enWorkPath), `Missing English work index: ${enWorkPath}`);
+  }
+
   // Legacy *.ja redirect pages
   const redirects = [
     ['index.ja.html', '/'],
     ['works.ja.html', '/works'],
     ['graph.ja.html', '/graph'],
     ['places.ja.html', '/places'],
-    ['kokin.ja.html', '/kokin/'],
-    ['ogura-hyakunin.ja.html', '/ogura-hyakunin/'],
+    ...workSlugs.map((slug) => [`${slug}.ja.html`, `/${slug}/`]),
   ];
   for (const [file, target] of redirects) {
     const redirectPath = join(DIST_DIR, file);

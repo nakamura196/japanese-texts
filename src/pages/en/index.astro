@@ -1,13 +1,21 @@
 ---
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import '../../styles/top.css';
 import sourcesRaw from '../../../data/build/sources.json';
-import kokinPoem1Raw from '../../../data/build/passages/kokin/poem/1.json';
 import placesRaw from '../../../data/places.json';
 import { buildTableRows, formatCount, renderMapSvg } from '../../lib/map';
 import { musubiForPath } from '../../lib/musubi';
-import { formatWorkCounts, loadWorksFromDisk } from '../../lib/works';
+import {
+  formatPassageShortLabel,
+  formatWorkCounts,
+  getExamplePassagePath,
+  getFeaturedPassagePath,
+  loadWorksFromDisk,
+  splitUriSegments,
+} from '../../lib/works';
 
 interface SourceItem {
   id: string;
@@ -18,6 +26,9 @@ interface SourceItem {
 
 interface FeaturedPassage {
   path: string;
+  work: { slug: string; name: { ja: string; en: string } };
+  kind: string;
+  number: string;
   text: {
     lines: string[];
     author: string | null;
@@ -25,18 +36,40 @@ interface FeaturedPassage {
       name: { ja: string; en: string };
       licence: string;
     };
-  };
+  } | null;
 }
 
 const { works, passages, graph } = loadWorksFromDisk();
 const sources = (sourcesRaw as SourceItem[]).filter((s) => s.id !== 'japanese-texts');
-const kokinPoem1 = kokinPoem1Raw as FeaturedPassage;
+const featuredPath = getFeaturedPassagePath(passages);
+const featuredFile = featuredPath
+  ? join(process.cwd(), 'data', 'build', 'passages', `${featuredPath}.json`)
+  : null;
+const featuredPassage =
+  featuredFile && existsSync(featuredFile)
+    ? (JSON.parse(readFileSync(featuredFile, 'utf8')) as FeaturedPassage)
+    : null;
+const featuredEyebrow = featuredPassage
+  ? `${featuredPassage.work.name.en} · ${formatPassageShortLabel(
+      {
+        path: featuredPassage.path,
+        label: {},
+        work: featuredPassage.work.slug,
+        kind: featuredPassage.kind,
+        number: featuredPassage.number,
+        linkCount: 0,
+      },
+      'en'
+    )}`
+  : null;
 const placeCount = Object.keys(placesRaw.places).length;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const examplePath = getExamplePassagePath(passages);
+const exampleUriSegments = splitUriSegments(`https://w3id.org/japanese-texts/${examplePath}`);
 const musubiDumpUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, 'japanese-texts.ttl');
 const musubiVocabUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, 'vocab.ttl');
-const musubiExampleUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, 'kokin/poem/406.ttl');
+const musubiExampleUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, `${examplePath}.ttl`);
 
 const mapSvg = renderMapSvg(graph, 'en');
 const tableRows = buildTableRows(graph, 'en');
@@ -66,7 +99,7 @@ const newsEntries = (await getCollection('news'))
           </p>
           <p class="jt-hero__status">
             <strong>Status: trial (December 2026).</strong> The w3id.org redirects are not registered yet,
-            so URIs such as <code>https://<wbr />w3id.org/<wbr />japanese-texts/<wbr />kokin/<wbr />poem/<wbr />406</code> do not resolve.
+            so URIs such as <code>{exampleUriSegments.map((seg, idx) => (idx < exampleUriSegments.length - 1 ? <>{seg}<wbr /></> : seg))}</code> do not resolve.
           </p>
           <dl class="jt-hero-stats">
             <div class="jt-hero-stats__item">
@@ -84,24 +117,26 @@ const newsEntries = (await getCollection('news'))
           </dl>
         </div>
 
-        <aside class="jt-hero-poem" aria-label="Featured passage">
-          <p class="jt-hero-poem__eyebrow">Kokin wakashū · Poem 1</p>
-          <blockquote class="jt-poem" lang="ja">
-            {kokinPoem1.text.lines.map((line) => (
-              <span class="jt-poem__ku">{line}</span>
-            ))}
-          </blockquote>
-          <div class="jt-hero-poem__footer">
-            <span class="jt-hero-poem__meta">
-              {kokinPoem1.text.author && <span lang="ja">{kokinPoem1.text.author}</span>}
-              {' · '}
-              {kokinPoem1.text.source.name.en} ({kokinPoem1.text.source.licence})
-            </span>
-            <a class="jt-hero-poem__link" href={`${base}/${kokinPoem1.path}`}>
-              View passage →
-            </a>
-          </div>
-        </aside>
+        {featuredPassage?.text && (
+          <aside class="jt-hero-poem" aria-label="Featured passage">
+            <p class="jt-hero-poem__eyebrow">{featuredEyebrow}</p>
+            <blockquote class="jt-poem" lang="ja">
+              {featuredPassage.text.lines.map((line) => (
+                <span class="jt-poem__ku">{line}</span>
+              ))}
+            </blockquote>
+            <div class="jt-hero-poem__footer">
+              <span class="jt-hero-poem__meta">
+                {featuredPassage.text.author && <span lang="ja">{featuredPassage.text.author}</span>}
+                {' · '}
+                {featuredPassage.text.source.name.en} ({featuredPassage.text.source.licence})
+              </span>
+              <a class="jt-hero-poem__link" href={`${base}/${featuredPassage.path}`}>
+                View passage →
+              </a>
+            </div>
+          </aside>
+        )}
       </div>
     </div>
   </section>
@@ -257,7 +292,7 @@ const newsEntries = (await getCollection('news'))
             <p>
               Each citable passage is assigned a persistent URI of the form{' '}
               <code>https://<wbr />w3id.org/<wbr />japanese-texts/<wbr />&lt;work&gt;/<wbr />&lt;kind&gt;/<wbr />&lt;number&gt;</code>, for example{' '}
-              <code>https://<wbr />w3id.org/<wbr />japanese-texts/<wbr />kokin/<wbr />poem/<wbr />406</code>.
+              <code>{exampleUriSegments.map((seg, idx) => (idx < exampleUriSegments.length - 1 ? <>{seg}<wbr /></> : seg))}</code>.
             </p>
             <ul>
               <li>
@@ -268,7 +303,7 @@ const newsEntries = (await getCollection('news'))
               <li>
                 <strong>Direct Turtle files:</strong> every passage page on this site has a matching{' '}
                 <code>.ttl</code> file (for example{' '}
-                <a href={`${base}/kokin/poem/406.ttl`}>kokin/poem/406.ttl</a>;{' '}
+                <a href={`${base}/${examplePath}.ttl`}>{examplePath}.ttl</a>;{' '}
                 <a href={musubiExampleUrl}>view in Musubi</a>), in addition to the full dump{' '}
                 <a href={`${base}/japanese-texts.ttl`}>japanese-texts.ttl</a> and vocabulary{' '}
                 <a href={`${base}/vocab.ttl`}>vocab.ttl</a>.

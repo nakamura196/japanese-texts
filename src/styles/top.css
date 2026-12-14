@@ -298,7 +298,7 @@ body:has(.jt-bleed) > .ds-footer {
   color: var(--ds-fg-muted);
 }
 
-/* Unboxed direct links to works (keeps #kokin and #ogura-hyakunin reachable) */
+/* Unboxed direct links to works (keeps #<work> anchors reachable) */
 .jt-work-anchors {
   display: flex;
   flex-wrap: wrap;
@@ -689,7 +689,7 @@ a.jt-source-card .jt-source-card__title {
   color: var(--ds-primary);
 }
 
-/* --- Per-work passage index (/kokin, /ogura-hyakunin) ------------------- */
+/* --- Per-work passage index (/<work>/) ---------------------------------- */
 
 .jt-work-body {
   padding-top: 2rem;

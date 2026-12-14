@@ -1,14 +1,18 @@
 /*
  * Site-specific styles layered on top of the vendored LDAS design system.
- * Uses var(--ds-*) tokens everywhere; the only non-DS hex values are the five
- * categorical network graph hues below (--g-ogura, --g-jpsearch, --g-dlm-poem,
- * --g-dlm-spot, --g-linkdata) that have no matching DS token.
+ * Uses var(--ds-*) tokens everywhere; the only non-DS hex values are the
+ * categorical network graph hues below (--g-work-1..5, --g-jpsearch,
+ * --g-dlm-poem, --g-dlm-spot, --g-linkdata) that have no matching DS token.
  */
 
 /* Categorical network graph colours (/graph and /en/graph), ≥ 3:1 against --ds-surface */
 :root {
-  --g-kokin: var(--ds-blue-800);
-  --g-ogura: #b45309;
+  --g-work-0: var(--ds-blue-800);
+  --g-work-1: #b45309;
+  --g-work-2: #0369a1;
+  --g-work-3: #be185d;
+  --g-work-4: #4d7c0f;
+  --g-work-5: #6d28d9;
   --g-wakatext: var(--ds-blue-600);
   --g-jpsearch: #0d9488;
   --g-dlm-poem: #15803d;
@@ -16,12 +20,16 @@
   --g-linkdata: #7c3aed;
   --g-kochu: var(--ds-gray-500);
   --g-edge: var(--ds-gray-300);
-  --g-edge-proposed: var(--g-ogura);
+  --g-edge-proposed: var(--g-work-1);
 }
 
 :root.dark {
-  --g-kokin: var(--ds-blue-400);
-  --g-ogura: #f59e0b;
+  --g-work-0: var(--ds-blue-400);
+  --g-work-1: #f59e0b;
+  --g-work-2: #38bdf8;
+  --g-work-3: #f472b6;
+  --g-work-4: #a3e635;
+  --g-work-5: #c4b5fd;
   --g-wakatext: var(--ds-blue-200);
   --g-jpsearch: #2dd4bf;
   --g-dlm-poem: #4ade80;
@@ -34,8 +42,12 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
-    --g-kokin: var(--ds-blue-400);
-    --g-ogura: #f59e0b;
+    --g-work-0: var(--ds-blue-400);
+    --g-work-1: #f59e0b;
+    --g-work-2: #38bdf8;
+    --g-work-3: #f472b6;
+    --g-work-4: #a3e635;
+    --g-work-5: #c4b5fd;
     --g-wakatext: var(--ds-blue-200);
     --g-jpsearch: #2dd4bf;
     --g-dlm-poem: #4ade80;

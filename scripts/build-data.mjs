@@ -168,14 +168,6 @@ function main() {
     ? JSON.parse(readFileSync(PLACES_PATH, 'utf8')).places ?? {}
     : {};
 
-  const workTexts = new Map();
-  for (const slug of ['kokin', 'ogura-hyakunin']) {
-    const textPath = join(TEXTS_DIR, `${slug}.json`);
-    if (existsSync(textPath)) {
-      workTexts.set(slug, JSON.parse(readFileSync(textPath, 'utf8')));
-    }
-  }
-
   const parser = new Parser({ blankNodePrefix: '' });
   const store = new Store(parser.parse(ttl));
 
@@ -197,7 +189,64 @@ function main() {
       const lang = nq.object.language || 'und';
       name[lang] = nq.object.value;
     }
+    if (!name.ja) name.ja = name.en ?? name.und ?? slug;
+    if (!name.en) name.en = name.ja ?? name.und ?? slug;
     works.set(uri, { uri, slug, name });
+  }
+
+  const workTexts = new Map();
+  for (const work of works.values()) {
+    const textPath = join(TEXTS_DIR, `${work.slug}.json`);
+    if (existsSync(textPath)) {
+      workTexts.set(work.slug, JSON.parse(readFileSync(textPath, 'utf8')));
+    }
+  }
+
+  // Helper to resolve the owning work and optional parent passage from schema:isPartOf
+  function resolveMembership(uri) {
+    const directTargets = store
+      .getQuads(uri, NS.schema + 'isPartOf', null, null)
+      .map((q) => q.object.value);
+    if (directTargets.length === 0) {
+      throw new Error(`Expected at least 1 schema:isPartOf for ${uri}, got 0`);
+    }
+
+    let parentUri = null;
+    let work = null;
+    for (const target of directTargets) {
+      if (works.has(target)) {
+        work = works.get(target);
+      } else if (passageSubjects.has(target)) {
+        parentUri = target;
+      }
+    }
+
+    if (!work && parentUri) {
+      const visited = new Set([uri]);
+      let cursor = parentUri;
+      while (cursor && !work) {
+        if (visited.has(cursor)) {
+          throw new Error(`Cycle in schema:isPartOf starting at ${uri}`);
+        }
+        visited.add(cursor);
+        const nextTargets = store
+          .getQuads(cursor, NS.schema + 'isPartOf', null, null)
+          .map((q) => q.object.value);
+        let nextParent = null;
+        for (const t of nextTargets) {
+          if (works.has(t)) {
+            work = works.get(t);
+            break;
+          }
+          if (passageSubjects.has(t)) {
+            nextParent = t;
+          }
+        }
+        cursor = nextParent;
+      }
+    }
+
+    return { work, parentUri };
   }
 
   // 2. Passages
@@ -215,15 +264,12 @@ function main() {
     }
     const [workSlug, kind, number] = parts;
 
-    const partOfQuads = store.getQuads(uri, NS.schema + 'isPartOf', null, null);
-    if (partOfQuads.length !== 1) {
-      throw new Error(`Expected 1 schema:isPartOf for ${uri}, got ${partOfQuads.length}`);
-    }
-    const workUri = partOfQuads[0].object.value;
-    const work = works.get(workUri);
+    const { work, parentUri } = resolveMembership(uri);
     if (!work || work.slug !== workSlug) {
-      throw new Error(`Work mismatch for ${uri}: ${workUri}`);
+      throw new Error(`Work mismatch for ${uri}: ${work?.uri ?? 'none'}`);
     }
+    const parent =
+      parentUri && parentUri.startsWith(BASE_URI) ? parentUri.slice(BASE_URI.length) : null;
 
     const label = {};
     for (const lq of store.getQuads(uri, NS.rdfs + 'label', null, null)) {
@@ -244,13 +290,14 @@ function main() {
     }
 
     let text = null;
-    if (kind === 'poem') {
-      const textFile = workTexts.get(workSlug);
-      const poemEntry = textFile?.poems?.[number];
-      if (poemEntry) {
+    const textFile = workTexts.get(workSlug);
+    if (textFile) {
+      const textEntry =
+        textFile.passages?.[`${kind}/${number}`] ?? textFile[`${kind}s`]?.[number] ?? null;
+      if (textEntry) {
         text = {
-          lines: poemEntry.lines,
-          author: poemEntry.author ?? null,
+          lines: textEntry.lines,
+          author: textEntry.author ?? null,
           source: textFile.source,
         };
       }
@@ -262,6 +309,7 @@ function main() {
       work,
       kind,
       number,
+      ...(parent ? { parent } : {}),
       label,
       numbering,
       url,
@@ -614,6 +662,7 @@ function main() {
       work: p.work.slug,
       kind: p.kind,
       number: p.number,
+      ...(p.parent ? { parent: p.parent } : {}),
       linkCount: p.links.length,
     }));
 

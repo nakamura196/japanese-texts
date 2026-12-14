@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import layoutRaw from '../../data/build/graph-layout.json';
+import sourcesRaw from '../../data/build/sources.json';
+import { getGraphGroupLabel, loadWorksFromDisk } from '../lib/works';
 
 interface LayoutNode {
   i: number;
@@ -62,18 +64,44 @@ function escapeXml(text: string): string {
     .replace(/'/g, '&#39;');
 }
 
+const { works } = loadWorksFromDisk();
+const sources = sourcesRaw as Array<{ id: string; name: { ja: string; en: string } }>;
+const sourceById = new Map(sources.map((s) => [s.id, s]));
+const workSlugSet = new Set(works.map((w) => w.slug));
+const workColorClass = new Map(works.map((w, idx) => [w.slug, `jt-work-${idx % 6}`]));
+
+const externalGroupIds: string[] = [];
+for (const s of sources) {
+  if (s.id !== 'japanese-texts' && layout.stats.groups[s.id] !== undefined) {
+    externalGroupIds.push(s.id);
+  }
+}
+for (const gid of Object.keys(layout.stats.groups)) {
+  if (!workSlugSet.has(gid) && !externalGroupIds.includes(gid)) {
+    externalGroupIds.push(gid);
+  }
+}
+
 const GROUP_META = [
-  { id: 'kokin', label: '古今和歌集（箇所）', kind: 'passage' },
-  { id: 'ogura-hyakunin', label: '小倉百人一首（箇所）', kind: 'passage' },
-  { id: 'wakatext', label: 'wakatext（嘉禄二年本 TEI）', kind: 'external' },
-  { id: 'jpsearch', label: 'ジャパンサーチ（二十一代集）', kind: 'external' },
-  { id: 'dlm-poem', label: 'デジタル文学地図（歌）', kind: 'external' },
-  { id: 'dlm-spot', label: 'デジタル文学地図（場所）', kind: 'external' },
-  { id: 'linkdata', label: 'LinkData（小倉百人一首）', kind: 'external' },
-  { id: 'kochu', label: '百人一首 古注釈 TEI（未公開）', kind: 'external' },
-] as const;
+  ...works.map((w) => ({
+    id: w.slug,
+    label: `${w.name.ja}（箇所）`,
+    kind: 'passage' as const,
+    swatchClass: `g-${w.slug} ${workColorClass.get(w.slug) ?? 'jt-work-0'}`,
+  })),
+  ...externalGroupIds.map((id) => ({
+    id,
+    label: getGraphGroupLabel(id, 'ja', sourceById.get(id)?.name.ja ?? id),
+    kind: 'external' as const,
+    swatchClass: `g-${id}`,
+  })),
+];
 
 const GROUP_LABEL_MAP = new Map<string, string>(GROUP_META.map((g) => [g.id, g.label]));
+const worksBreakdownJa = works
+  .map((w) => `${w.name.ja} ${formatCount(layout.stats.groups[w.slug] ?? 0)} 件`)
+  .join('、');
+const externalSourceCount = externalGroupIds.length;
 
 const edgeMarkup = layout.edges
   .map((e) => {
@@ -103,7 +131,8 @@ const nodeMarkup = orderedNodes
           : n.ja;
     const numAttr = n.num !== undefined ? ` data-p="${escapeXml(n.num)}"` : '';
     const relAttr = isExternal ? ' rel="noopener"' : '';
-    return `<a href="${escapeXml(href)}"${relAttr} class="n g-${n.g}" data-i="${n.i}"${numAttr}><circle cx="${n.x}" cy="${n.y}" r="${n.r}"/><title>${escapeXml(titleText)}</title></a>`;
+    const workCls = n.kind === 'passage' ? ` ${workColorClass.get(n.g) ?? 'jt-work-0'}` : '';
+    return `<a href="${escapeXml(href)}"${relAttr} class="n g-${n.g}${workCls}" data-i="${n.i}"${numAttr}><circle cx="${n.x}" cy="${n.y}" r="${n.r}"/><title>${escapeXml(titleText)}</title></a>`;
   })
   .join('');
 
@@ -119,11 +148,9 @@ const svgAriaLabel = `箇所 ${formatCount(layout.stats.passages)} 件と外部�
   <div class="ds-stack">
     <h1 class="ds-h1">箇所と外部資料のネットワーク</h1>
     <p class="jt-graph-intro">
-      japanese-texts に収める全 {formatCount(layout.stats.passages)} 箇所（古今和歌集{' '}
-      {formatCount(layout.stats.groups['kokin'] ?? 0)} 件、小倉百人一首{' '}
-      {formatCount(layout.stats.groups['ogura-hyakunin'] ?? 0)} 件）と、6 つの外部資料にまたがる{' '}
+      japanese-texts に収める全 {formatCount(layout.stats.passages)} 箇所（{worksBreakdownJa}）と、{formatCount(externalSourceCount)} つの外部資料にまたがる{' '}
       {formatCount(layout.stats.external)} 件の関連リソースを、{formatCount(layout.stats.edges)}{' '}
-      本の辺で結んだネットワーク図です。節点の配置はビルド時に固定シードの力学モデルで計算しています。各節点は箇所ページまたは外部資料へのリンクになっています（未公開の古注釈ノードは注釈対象の箇所ページへリンクします）。破線は 2 作品間の「同じ歌」候補（{formatCount(proposedCount)} 件）を示します。
+      本の辺で結んだネットワーク図です。節点の配置はビルド時に固定シードの力学モデルで計算しています。各節点は箇所ページまたは外部資料へのリンクになっています（未公開の古注釈ノードは注釈対象の箇所ページへリンクします）。破線は {formatCount(works.length)} 作品間の「同じ歌」候補（{formatCount(proposedCount)} 件）を示します。
     </p>
 
     <noscript>
@@ -196,7 +223,7 @@ const svgAriaLabel = `箇所 ${formatCount(layout.stats.passages)} 件と外部�
       <ul class="jt-legend-list">
         {GROUP_META.map((item) => (
           <li class="jt-legend-item">
-            <span class={`jt-legend-swatch g-${item.id}`} aria-hidden="true"></span>
+            <span class={`jt-legend-swatch ${item.swatchClass}`} aria-hidden="true"></span>
             <span class="jt-legend-label">{item.label}</span>
             <span class="jt-legend-count">{formatCount(layout.stats.groups[item.id] ?? 0)}</span>
           </li>
@@ -348,8 +375,12 @@ const svgAriaLabel = `箇所 ${formatCount(layout.stats.passages)} 件と外部�
     stroke-width: 2.5;
   }
 
-  :global(.jt-graph-nodes a.g-kokin circle) { fill: var(--g-kokin); }
-  :global(.jt-graph-nodes a.g-ogura-hyakunin circle) { fill: var(--g-ogura); }
+  :global(.jt-graph-nodes a.jt-work-0 circle) { fill: var(--g-work-0); }
+  :global(.jt-graph-nodes a.jt-work-1 circle) { fill: var(--g-work-1); }
+  :global(.jt-graph-nodes a.jt-work-2 circle) { fill: var(--g-work-2); }
+  :global(.jt-graph-nodes a.jt-work-3 circle) { fill: var(--g-work-3); }
+  :global(.jt-graph-nodes a.jt-work-4 circle) { fill: var(--g-work-4); }
+  :global(.jt-graph-nodes a.jt-work-5 circle) { fill: var(--g-work-5); }
   :global(.jt-graph-nodes a.g-wakatext circle) { fill: var(--g-wakatext); }
   :global(.jt-graph-nodes a.g-jpsearch circle) { fill: var(--g-jpsearch); }
   :global(.jt-graph-nodes a.g-dlm-poem circle) { fill: var(--g-dlm-poem); }
@@ -433,8 +464,12 @@ const svgAriaLabel = `箇所 ${formatCount(layout.stats.passages)} 件と外部�
     border: 1px solid var(--ds-border-strong);
   }
 
-  .jt-legend-swatch.g-kokin { background: var(--g-kokin); }
-  .jt-legend-swatch.g-ogura-hyakunin { background: var(--g-ogura); }
+  .jt-legend-swatch.jt-work-0 { background: var(--g-work-0); }
+  .jt-legend-swatch.jt-work-1 { background: var(--g-work-1); }
+  .jt-legend-swatch.jt-work-2 { background: var(--g-work-2); }
+  .jt-legend-swatch.jt-work-3 { background: var(--g-work-3); }
+  .jt-legend-swatch.jt-work-4 { background: var(--g-work-4); }
+  .jt-legend-swatch.jt-work-5 { background: var(--g-work-5); }
   .jt-legend-swatch.g-wakatext { background: var(--g-wakatext); }
   .jt-legend-swatch.g-jpsearch { background: var(--g-jpsearch); }
   .jt-legend-swatch.g-dlm-poem { background: var(--g-dlm-poem); }

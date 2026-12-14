@@ -1,0 +1,88 @@
+{
+  "featuredPassage": "kokin/poem/1",
+  "examplePassage": "kokin/poem/406",
+  "kinds": {
+    "preface": {
+      "ja": "序",
+      "en": "preface",
+      "enPlural": "prefaces",
+      "jaSection": "序",
+      "enSection": "Prefaces",
+      "enShort": "Preface",
+      "order": 1,
+      "style": "list",
+      "labels": {
+        "kana": { "ja": "仮名序", "en": "Kana preface" },
+        "mana": { "ja": "真名序", "en": "Mana preface" }
+      }
+    },
+    "chapter": {
+      "ja": "巻",
+      "en": "chapter",
+      "enPlural": "chapters",
+      "jaSection": "巻",
+      "enSection": "Chapters",
+      "enShort": "Chapter",
+      "order": 2,
+      "style": "list"
+    },
+    "poem": {
+      "ja": "歌",
+      "en": "poem",
+      "enPlural": "poems",
+      "jaSection": "歌",
+      "enSection": "Poems",
+      "enShort": "Poem",
+      "order": 3,
+      "style": "grid"
+    }
+  },
+  "works": {
+    "kokin": {
+      "numbering": {
+        "ja": "新編国歌大観（第1巻）古今和歌集の歌番号",
+        "en": "Shinpen Kokka Taikan (vol. 1) number of the Kokinshū"
+      },
+      "kinds": {
+        "preface": {
+          "labels": {
+            "kana": { "ja": "仮名序", "en": "Kana preface" },
+            "mana": { "ja": "真名序", "en": "Mana preface" }
+          }
+        }
+      }
+    },
+    "ogura-hyakunin": {
+      "numbering": {
+        "ja": "小倉百人一首の歌順（1〜100）",
+        "en": "Ogura hyakunin isshu, poem order 1–100 (as in the Wikisource yardstick)"
+      }
+    }
+  },
+  "graphGroups": {
+    "wakatext": {
+      "ja": "wakatext（嘉禄二年本 TEI）",
+      "en": "wakatext (TEI)"
+    },
+    "jpsearch": {
+      "ja": "ジャパンサーチ（二十一代集）",
+      "en": "Japan Search (NIJL)"
+    },
+    "dlm-poem": {
+      "ja": "デジタル文学地図（歌）",
+      "en": "Digital Literary Map (poems)"
+    },
+    "dlm-spot": {
+      "ja": "デジタル文学地図（場所）",
+      "en": "Digital Literary Map (places)"
+    },
+    "linkdata": {
+      "ja": "LinkData（小倉百人一首）",
+      "en": "LinkData (karuta)"
+    },
+    "kochu": {
+      "ja": "百人一首 古注釈 TEI（未公開）",
+      "en": "Premodern commentaries (unpublished)"
+    }
+  }
+}

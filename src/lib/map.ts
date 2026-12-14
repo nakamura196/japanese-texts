@@ -61,16 +61,25 @@ interface Box {
   isHub: boolean;
 }
 
-const KNOWN_LAYOUT: Record<string, Box> = {
+// Optional position hints for external source boxes; hub work nodes and any
+// unlisted external nodes are positioned generically in renderMapSvg().
+const EXTERNAL_LAYOUT_HINTS: Record<string, Box> = {
   wakatext: { x: 6, y: 14, w: 174, h: 80, isHub: false },
   'dlm-poem': { x: 6, y: 132, w: 174, h: 72, isHub: false },
   'dlm-spot': { x: 6, y: 256, w: 174, h: 72, isHub: false },
   kochu: { x: 6, y: 358, w: 174, h: 78, isHub: false },
-  'japanese-texts:kokin': { x: 296, y: 64, w: 128, h: 78, isHub: true },
-  'japanese-texts:ogura-hyakunin': { x: 296, y: 358, w: 128, h: 78, isHub: true },
   jpsearch: { x: 540, y: 60, w: 174, h: 86, isHub: false },
   linkdata: { x: 540, y: 358, w: 174, h: 78, isHub: false },
 };
+
+const EN_SMALL_NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+
+function formatEnList(items: string[]): string {
+  if (items.length === 0) return '';
+  if (items.length === 1) return items[0];
+  if (items.length === 2) return `${items[0]} and ${items[1]}`;
+  return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
+}
 
 export function formatCount(n: number): string {
   return n.toLocaleString('en-US');
@@ -235,7 +244,7 @@ function computeEdgeGeometry(
     };
   }
 
-  // Diagonal connection (e.g. wakatext -> kokin, dlm-poem -> kokin)
+  // Diagonal connection between columns
   const fromAbove = fcy < tcy;
   const y1 = fcy;
   const y2 = fromAbove ? toBox.y + toBox.h * 0.3 : toBox.y + toBox.h * 0.72;
@@ -272,11 +281,26 @@ export function renderMapSvg(graph: GraphData, lang: Lang): string {
   }
 
   const nodes = graph.nodes.filter((n) => connectedIds.has(n.id));
+  const hubNodes = nodes.filter((n) => n.id.startsWith('japanese-texts:'));
+  const externalNodes = nodes.filter((n) => !n.id.startsWith('japanese-texts:'));
   const boxes = new Map<string, Box>();
 
+  // Place hub work nodes generically in the centre column
+  if (hubNodes.length === 1) {
+    boxes.set(hubNodes[0].id, { x: 296, y: 211, w: 128, h: 78, isHub: true });
+  } else if (hubNodes.length === 2) {
+    boxes.set(hubNodes[0].id, { x: 296, y: 64, w: 128, h: 78, isHub: true });
+    boxes.set(hubNodes[1].id, { x: 296, y: 358, w: 128, h: 78, isHub: true });
+  } else if (hubNodes.length >= 3) {
+    const step = Math.max(108, Math.floor(294 / (hubNodes.length - 1)));
+    hubNodes.forEach((node, idx) => {
+      boxes.set(node.id, { x: 296, y: 64 + idx * step, w: 128, h: 78, isHub: true });
+    });
+  }
+
   let extraIndex = 0;
-  for (const node of nodes) {
-    const preset = KNOWN_LAYOUT[node.id];
+  for (const node of externalNodes) {
+    const preset = EXTERNAL_LAYOUT_HINTS[node.id];
     if (preset) {
       boxes.set(node.id, preset);
     } else {
@@ -287,7 +311,7 @@ export function renderMapSvg(graph: GraphData, lang: Lang): string {
         y: 460 + row * 96,
         w: 174,
         h: 76,
-        isHub: node.id.startsWith('japanese-texts:'),
+        isHub: false,
       });
       extraIndex++;
     }
@@ -304,10 +328,14 @@ export function renderMapSvg(graph: GraphData, lang: Lang): string {
     lang === 'ja'
       ? 'japanese-texts とつながる資料の地図'
       : 'Map of resources connected through japanese-texts';
+  const workNamesJa = hubNodes.map((n) => n.name.ja).join('・');
+  const workNamesEn = formatEnList(hubNodes.map((n) => n.name.en));
+  const enCountWord = EN_SMALL_NUMBERS[hubNodes.length] ?? String(hubNodes.length);
+  const enWorkNoun = hubNodes.length === 1 ? 'work' : 'works';
   const descText =
     lang === 'ja'
-      ? `中央に japanese-texts の 2 作品（古今和歌集・小倉百人一首）を置き、周辺の資料と ${graph.edges.length} 本の矢印で結んだ図。破線は候補（未検証）の関係を示す。`
-      : `Diagram with the two japanese-texts works (Kokin wakashū and Ogura hyakunin isshu) in the centre, linked to surrounding sources by ${graph.edges.length} directed edges. Dashed arrows mark proposed (unverified) relations.`;
+      ? `中央に japanese-texts の ${hubNodes.length} 作品（${workNamesJa}）を置き、周辺の資料と ${graph.edges.length} 本の矢印で結んだ図。破線は候補（未検証）の関係を示す。`
+      : `Diagram with the ${enCountWord} japanese-texts ${enWorkNoun} (${workNamesEn}) in the centre, linked to surrounding sources by ${graph.edges.length} directed edges. Dashed arrows mark proposed (unverified) relations.`;
 
   const edgePairs = new Set(graph.edges.map((e) => `${e.from}|${e.to}`));
 

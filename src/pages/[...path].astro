@@ -6,6 +6,7 @@ import PassageGraph from '../components/PassageGraph.astro';
 import { egoGraph, type PlacesInput } from '../lib/ego-graph';
 import { buildJapanMiniMap, type GeoJsonMultiPolygon } from '../lib/geo';
 import { musubiForPath } from '../lib/musubi';
+import { formatKindBilingual } from '../lib/works';
 
 interface BilingualText {
   ja: string;
@@ -110,11 +111,6 @@ const RELATION_LABELS: Record<string, { ja: string; en: string }> = {
   url: { ja: 'この箇所のページ', en: 'passage page' },
 };
 
-const KIND_LABELS: Record<string, { ja: string; en: string }> = {
-  poem: { ja: '歌', en: 'poem' },
-  preface: { ja: '序', en: 'preface' },
-};
-
 export function getStaticPaths() {
   const buildDir = join(process.cwd(), 'data', 'build');
   const sources: SourceInfo[] = JSON.parse(readFileSync(join(buildDir, 'sources.json'), 'utf8'));
@@ -149,8 +145,7 @@ const ttlHref = `${base}/${passage.path}.ttl`;
 const musubiUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, `${passage.path}.ttl`);
 
 const labelJa = passage.label.ja ?? `${passage.work.name.ja} ${passage.number}`;
-const kindInfo = KIND_LABELS[passage.kind];
-const kindDisplay = kindInfo ? `${kindInfo.ja} / ${kindInfo.en}` : passage.kind;
+const kindDisplay = formatKindBilingual(passage.kind);
 const uriSegments = passage.uri.match(/[^/]+\/*|\/+/g) ?? [passage.uri];
 
 function formatRelation(rel: string): string {

@@ -17,7 +17,7 @@ const dataHref = `${base}/japanese-texts.ttl`;
 // Bilingual top-level paths:
 // - Japanese: 'index', 'works', 'graph', 'places', '<work-slug>'
 // - English: 'en/index', 'en/works', 'en/graph', 'en/places', 'en/<work-slug>'
-// Passage paths (e.g. 'kokin/poem/406') are Japanese-only and have no language switch.
+// Passage paths (e.g. '<work>/<kind>/<number>') are Japanese-only and have no language switch.
 const isEnTopLevel = Boolean(path && path.startsWith('en/') && !path.slice(3).includes('/'));
 const isJaTopLevel = Boolean(path && !path.includes('/'));
 const pageKey = isEnTopLevel ? path!.slice(3) : isJaTopLevel ? path : undefined;

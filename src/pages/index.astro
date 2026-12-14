@@ -1,13 +1,20 @@
 ---
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import '../styles/top.css';
 import sourcesRaw from '../../data/build/sources.json';
-import kokinPoem1Raw from '../../data/build/passages/kokin/poem/1.json';
 import placesRaw from '../../data/places.json';
 import { buildTableRows, formatCount, renderMapSvg } from '../lib/map';
 import { musubiForPath } from '../lib/musubi';
-import { formatWorkCounts, loadWorksFromDisk } from '../lib/works';
+import {
+  formatWorkCounts,
+  getExamplePassagePath,
+  getFeaturedPassagePath,
+  loadWorksFromDisk,
+  splitUriSegments,
+} from '../lib/works';
 
 interface SourceItem {
   id: string;
@@ -18,6 +25,9 @@ interface SourceItem {
 
 interface FeaturedPassage {
   path: string;
+  work: { slug: string; name: { ja: string; en: string } };
+  kind: string;
+  number: string;
   text: {
     lines: string[];
     author: string | null;
@@ -25,18 +35,27 @@ interface FeaturedPassage {
       name: { ja: string; en: string };
       licence: string;
     };
-  };
+  } | null;
 }
 
 const { works, passages, graph } = loadWorksFromDisk();
 const sources = (sourcesRaw as SourceItem[]).filter((s) => s.id !== 'japanese-texts');
-const kokinPoem1 = kokinPoem1Raw as FeaturedPassage;
+const featuredPath = getFeaturedPassagePath(passages);
+const featuredFile = featuredPath
+  ? join(process.cwd(), 'data', 'build', 'passages', `${featuredPath}.json`)
+  : null;
+const featuredPassage =
+  featuredFile && existsSync(featuredFile)
+    ? (JSON.parse(readFileSync(featuredFile, 'utf8')) as FeaturedPassage)
+    : null;
 const placeCount = Object.keys(placesRaw.places).length;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const examplePath = getExamplePassagePath(passages);
+const exampleUriSegments = splitUriSegments(`https://w3id.org/japanese-texts/${examplePath}`);
 const musubiDumpUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, 'japanese-texts.ttl');
 const musubiVocabUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, 'vocab.ttl');
-const musubiExampleUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, 'kokin/poem/406.ttl');
+const musubiExampleUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, `${examplePath}.ttl`);
 
 const mapSvg = renderMapSvg(graph, 'ja');
 const tableRows = buildTableRows(graph, 'ja');
@@ -64,7 +83,7 @@ const newsEntries = (await getCollection('news'))
             日本の作品の、引用できる箇所（歌・序・段）ごとの永続的な URI です。公刊された番号の体系で数え、どの写本・版本で読んでも同じ URI を指します。
           </p>
           <p class="jt-hero__status">
-            <strong>試行中（2026 年 12 月）</strong>のため、w3id.org への登録はまだ済んでおらず、<code>https://<wbr />w3id.org/<wbr />japanese-texts/<wbr />kokin/<wbr />poem/<wbr />406</code> などの URI はまだ開けません。
+            <strong>試行中（2026 年 12 月）</strong>のため、w3id.org への登録はまだ済んでおらず、<code>{exampleUriSegments.map((seg, idx) => (idx < exampleUriSegments.length - 1 ? <>{seg}<wbr /></> : seg))}</code> などの URI はまだ開けません。
           </p>
           <dl class="jt-hero-stats">
             <div class="jt-hero-stats__item">
@@ -82,24 +101,26 @@ const newsEntries = (await getCollection('news'))
           </dl>
         </div>
 
-        <aside class="jt-hero-poem" aria-label="収録歌の例">
-          <p class="jt-hero-poem__eyebrow">古今和歌集・1</p>
-          <blockquote class="jt-poem">
-            {kokinPoem1.text.lines.map((line) => (
-              <span class="jt-poem__ku">{line}</span>
-            ))}
-          </blockquote>
-          <div class="jt-hero-poem__footer">
-            <span class="jt-hero-poem__meta">
-              {kokinPoem1.text.author && <span>{kokinPoem1.text.author}</span>}
-              {'・'}
-              {kokinPoem1.text.source.name.ja}（{kokinPoem1.text.source.licence}）
-            </span>
-            <a class="jt-hero-poem__link" href={`${base}/${kokinPoem1.path}`}>
-              この歌のページを見る →
-            </a>
-          </div>
-        </aside>
+        {featuredPassage?.text && (
+          <aside class="jt-hero-poem" aria-label="収録歌の例">
+            <p class="jt-hero-poem__eyebrow">{featuredPassage.work.name.ja}・{featuredPassage.number}</p>
+            <blockquote class="jt-poem">
+              {featuredPassage.text.lines.map((line) => (
+                <span class="jt-poem__ku">{line}</span>
+              ))}
+            </blockquote>
+            <div class="jt-hero-poem__footer">
+              <span class="jt-hero-poem__meta">
+                {featuredPassage.text.author && <span>{featuredPassage.text.author}</span>}
+                {'・'}
+                {featuredPassage.text.source.name.ja}（{featuredPassage.text.source.licence}）
+              </span>
+              <a class="jt-hero-poem__link" href={`${base}/${featuredPassage.path}`}>
+                この歌のページを見る →
+              </a>
+            </div>
+          </aside>
+        )}
       </div>
     </div>
   </section>
@@ -250,14 +271,14 @@ const newsEntries = (await getCollection('news'))
           <summary>URI の使い方（コンテンツネゴシエーション・Turtle）</summary>
           <div class="jt-details__body">
             <p>
-              各箇所には <code>https://<wbr />w3id.org/<wbr />japanese-texts/<wbr />&lt;作品&gt;/<wbr />&lt;種別&gt;/<wbr />&lt;番号&gt;</code> の形式で永続的な URI を割り当てています（例: <code>https://<wbr />w3id.org/<wbr />japanese-texts/<wbr />kokin/<wbr />poem/<wbr />406</code>）。
+              各箇所には <code>https://<wbr />w3id.org/<wbr />japanese-texts/<wbr />&lt;作品&gt;/<wbr />&lt;種別&gt;/<wbr />&lt;番号&gt;</code> の形式で永続的な URI を割り当てています（例: <code>{exampleUriSegments.map((seg, idx) => (idx < exampleUriSegments.length - 1 ? <>{seg}<wbr /></> : seg))}</code>）。
             </p>
             <ul>
               <li>
                 <strong>コンテンツネゴシエーション（w3id.org で予定）:</strong> 通常のアクセスでは HTML ページへ（<code>303 See Other</code>）、<code>Accept: text/turtle</code> を付けたアクセスでは各箇所の Turtle ファイル（<code>&lt;path&gt;.ttl</code>）へ転送します。
               </li>
               <li>
-                <strong>Turtle ファイルの直接取得:</strong> このサイト上の各箇所ページには対応する <code>.ttl</code> ファイルがあり（例: <a href={`${base}/kokin/poem/406.ttl`}>kokin/poem/406.ttl</a>・<a href={musubiExampleUrl}>Musubi で見る</a>）、データ全体の <a href={`${base}/japanese-texts.ttl`}>japanese-texts.ttl</a> と語彙の <a href={`${base}/vocab.ttl`}>vocab.ttl</a> も取得できます。
+                <strong>Turtle ファイルの直接取得:</strong> このサイト上の各箇所ページには対応する <code>.ttl</code> ファイルがあり（例: <a href={`${base}/${examplePath}.ttl`}>{examplePath}.ttl</a>・<a href={musubiExampleUrl}>Musubi で見る</a>）、データ全体の <a href={`${base}/japanese-texts.ttl`}>japanese-texts.ttl</a> と語彙の <a href={`${base}/vocab.ttl`}>vocab.ttl</a> も取得できます。
               </li>
               <li>
                 <strong>試行中の状態:</strong> w3id.org への登録はまだ済んでいないため、<code>w3id.org</code> の URI はまだ開けません。

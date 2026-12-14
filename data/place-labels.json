@@ -15,6 +15,10 @@
   "ja": "宇治",
   "en": "Uji"
  },
+ "dlm-spot:567554d2f61afaaed2aaef06": {
+  "ja": "大井川、大堰川",
+  "en": "Ōigawa"
+ },
  "dlm-spot:567554d2f61afaaed2aaef08": {
   "ja": "佐保",
   "en": "Saho"
@@ -42,6 +46,10 @@
  "dlm-spot:567554d2f61afaaed2aaef14": {
   "ja": "初瀬、長谷",
   "en": "Hatsuse"
+ },
+ "dlm-spot:567554d2f61afaaed2aaef15": {
+  "ja": "松浦",
+  "en": "Matsura"
  },
  "dlm-spot:567554d2f61afaaed2aaef16": {
   "ja": "三笠",
@@ -83,6 +91,10 @@
   "ja": "賀茂",
   "en": "Kamo"
  },
+ "dlm-spot:567554d2f61afaaed2aaef32": {
+  "ja": "嵯峨",
+  "en": "Saga"
+ },
  "dlm-spot:567554d2f61afaaed2aaef33": {
   "ja": "信夫",
   "en": "Shinobu"
@@ -111,6 +123,14 @@
   "ja": "淀",
   "en": "Yodo"
  },
+ "dlm-spot:567554d2f61afaaed2aaef44": {
+  "ja": "大江（老坂）",
+  "en": "Ōe"
+ },
+ "dlm-spot:567554d2f61afaaed2aaef45": {
+  "ja": "伏見（山城）",
+  "en": "Fushimi"
+ },
  "dlm-spot:567554d2f61afaaed2aaef53": {
   "ja": "和泉",
   "en": "Izumi"
@@ -118,6 +138,10 @@
  "dlm-spot:567554d2f61afaaed2aaef57": {
   "ja": "春日",
   "en": "Kasuga"
+ },
+ "dlm-spot:567554d2f61afaaed2aaef60": {
+  "ja": "清水",
+  "en": "Kiyomizu"
  },
  "dlm-spot:567554d2f61afaaed2aaef62": {
   "ja": "更科",
@@ -134,6 +158,10 @@
  "dlm-spot:567554d2f61afaaed2aaef68": {
   "ja": "深草",
   "en": "Fukakusa"
+ },
+ "dlm-spot:567554d2f61afaaed2aaef70": {
+  "ja": "松島",
+  "en": "Matsushima"
  },
  "dlm-spot:567554d2f61afaaed2aaef73": {
   "ja": "姨捨山",
@@ -162,6 +190,10 @@
  "dlm-spot:63f2fc569192d80cc0677161": {
   "ja": "甲斐",
   "en": "Kai"
+ },
+ "dlm-spot:63f2fd2d9192d80cc0677162": {
+  "ja": "佐野",
+  "en": "Sano"
  },
  "dlm-spot:63f2fdb79192d80cc0677163": {
   "ja": "布留",

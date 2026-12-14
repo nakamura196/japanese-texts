@@ -332,8 +332,8 @@ export function renderPlacesMapSvg(places: PlaceEntry[], lang: Lang): string {
       : `Map of Japan showing ${places.length} literary places`;
   const svgDesc =
     lang === 'ja'
-      ? '日本の輪郭図上に、日本のデジタル文学地図の 52 か所を箇所数に応じた大きさの点で配置した地図。各点は下の場所カードへリンクしています。'
-      : 'Outline map of Japan plotting 52 places from the Digital Literary Map of Japan, sized by linked passage count. Each dot links to its place card below.';
+      ? `日本の輪郭図上に、日本のデジタル文学地図の ${places.length} か所を箇所数に応じた大きさの点で配置した地図。各点は下の場所カードへリンクしています。`
+      : `Outline map of Japan plotting ${places.length} places from the Digital Literary Map of Japan, sized by linked passage count. Each dot links to its place card below.`;
 
   return [
     `<svg class="places-map__svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-labelledby="places-map-title places-map-desc" xmlns="http://www.w3.org/2000/svg">`,

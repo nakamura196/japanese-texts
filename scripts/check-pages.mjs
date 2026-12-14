@@ -69,6 +69,53 @@ function main() {
     'dist/kokin/poem/406.html footer must contain endings_logo_badge_white.svg'
   );
 
+  // Fixture spot-check: genji/chapter/12 (須磨)
+  const gCh12Path = join(DIST_DIR, 'genji', 'chapter', '12.html');
+  if (existsSync(gCh12Path)) {
+    const gCh12Html = readFileSync(gCh12Path, 'utf8');
+    assert.ok(gCh12Html.includes('須磨'), 'dist/genji/chapter/12.html must contain 須磨');
+    assert.ok(
+      gCh12Html.includes('parallel_text_viewer'),
+      'dist/genji/chapter/12.html must link to Digital Genji viewer'
+    );
+    assert.ok(
+      gCh12Html.includes('rdf1s10294i'),
+      'dist/genji/chapter/12.html must link to textbook LOD'
+    );
+    assert.ok(
+      gCh12Html.includes('digital-literary-map-of-japan.github.io/spots/'),
+      'dist/genji/chapter/12.html must contain at least one dlm place link'
+    );
+    const chScripts = gCh12Html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? [];
+    assert.ok(
+      chScripts.length === 1 && /^<script\s+src="[^"]*\/theme\.js"><\/script>$/i.test(chScripts[0]),
+      `dist/genji/chapter/12.html may only contain theme.js, found: ${chScripts.join(', ')}`
+    );
+  }
+
+  // Fixture spot-check: genji/poem/1
+  const gPoem1Path = join(DIST_DIR, 'genji', 'poem', '1.html');
+  if (existsSync(gPoem1Path)) {
+    const gPoem1Html = readFileSync(gPoem1Path, 'utf8');
+    assert.ok(
+      gPoem1Html.includes('かきりとて'),
+      'dist/genji/poem/1.html must contain the verse text'
+    );
+    assert.ok(
+      gPoem1Html.includes('genji/chapter/1'),
+      'dist/genji/poem/1.html must link to genji/chapter/1'
+    );
+    assert.ok(
+      gPoem1Html.includes('kouigenjimonogatari.github.io/html/01.html#waka-001'),
+      'dist/genji/poem/1.html must link to kouigenjimonogatari HTML anchor'
+    );
+    const pScripts = gPoem1Html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? [];
+    assert.ok(
+      pScripts.length === 1 && /^<script\s+src="[^"]*\/theme\.js"><\/script>$/i.test(pScripts[0]),
+      `dist/genji/poem/1.html may only contain theme.js, found: ${pScripts.join(', ')}`
+    );
+  }
+
   // Japanese-first root and English /en/ pages
   const jaIndexPath = join(DIST_DIR, 'index.html');
   const enIndexPath = join(DIST_DIR, 'en', 'index.html');

@@ -6,6 +6,7 @@ import { Parser, Store } from 'n3';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 const TTL_PATH = join(ROOT, 'public', 'japanese-texts.ttl');
+const SOURCES_PATH = join(ROOT, 'data', 'sources.json');
 const PLACE_LABELS_PATH = join(ROOT, 'data', 'place-labels.json');
 const PLACES_PATH = join(ROOT, 'data', 'places.json');
 const TEXTS_DIR = join(ROOT, 'data', 'texts');
@@ -31,82 +32,28 @@ const RELATION_PREDICATES = new Map([
   [NS.rdfs + 'seeAlso', 'seeAlso'],
 ]);
 
-const SOURCES = [
-  {
-    id: 'japanese-texts',
-    name: {
-      ja: 'japanese-texts（箇所 URI）',
-      en: 'japanese-texts (passage URIs)',
-    },
-    home: 'https://w3id.org/japanese-texts/',
-    licence: 'CC BY 4.0',
-  },
-  {
-    id: 'wakatext',
-    name: {
-      ja: '和歌文学テキストデータ (wakatext) 古今和歌集 嘉禄二年本 TEI',
-      en: 'wakatext — Kokin wakashū (Karoku 2 TEI)',
-    },
-    home: 'https://wakatext.org/',
-    licence: 'CC BY 4.0',
-  },
-  {
-    id: 'jpsearch',
-    name: {
-      ja: 'ジャパンサーチ（国文学研究資料館 二十一代集・正保版本）',
-      en: 'Japan Search (NIJL Nijūichidaishū, Shōhō edition)',
-    },
-    home: 'https://jpsearch.go.jp/',
-    licence: null,
-  },
-  {
-    id: 'dlm-poem',
-    name: {
-      ja: '日本のデジタル文学地図（歌）',
-      en: 'Digital Literary Map of Japan (poems)',
-    },
-    home: 'https://digital-literary-map-of-japan.github.io/',
-    licence: 'CC BY 4.0',
-  },
-  {
-    id: 'dlm-spot',
-    name: {
-      ja: '日本のデジタル文学地図（場所）',
-      en: 'Digital Literary Map of Japan (places)',
-    },
-    home: 'https://digital-literary-map-of-japan.github.io/',
-    licence: 'CC BY 4.0',
-  },
-  {
-    id: 'linkdata',
-    name: {
-      ja: 'LinkData 小倉百人一首かるたデータ',
-      en: 'LinkData Ogura hyakunin isshu karuta data',
-    },
-    home: 'https://linkdata.org/work/rdf1s6834i',
-    licence: null,
-  },
-  {
-    id: 'kochu',
-    name: {
-      ja: '百人一首 古注釈 TEI（未公開）',
-      en: 'Hyakunin isshu premodern commentaries TEI (unpublished)',
-    },
-    home: null,
-    licence: null,
-  },
-  {
-    id: 'shohon',
-    name: {
-      ja: 'くらべて読む古典籍',
-      en: 'Kurabete yomu kotenseki (shohon)',
-    },
-    home: 'https://ab.ldas.jp/na-kamura-1263/shohon',
-    licence: null,
-  },
-];
+const SOURCES_CONFIG = JSON.parse(readFileSync(SOURCES_PATH, 'utf8'));
+const SOURCE_MAP = new Map(SOURCES_CONFIG.map((s) => [s.id, s]));
 
-const SOURCE_MAP = new Map(SOURCES.map((s) => [s.id, s]));
+// Build prefix matchers sorted longest-first so more specific prefixes win.
+const URI_PREFIX_MATCHERS = SOURCES_CONFIG.flatMap((s) =>
+  (s.prefixes ?? []).map((prefix) => ({ prefix, id: s.id }))
+).sort((a, b) => b.prefix.length - a.prefix.length);
+
+const BLANK_NODE_MATCHERS = SOURCES_CONFIG.flatMap((s) =>
+  (s.blankNodePrefixes ?? []).map((prefix) => ({ prefix, id: s.id }))
+).sort((a, b) => b.prefix.length - a.prefix.length);
+
+const PUBLIC_SOURCES = SOURCES_CONFIG.map((s) => ({
+  id: s.id,
+  name: s.name,
+  shortLabel: s.shortLabel ?? s.name,
+  home: s.home ?? null,
+  licence: s.licence ?? null,
+  order: s.order ?? 50,
+  ...(s.self ? { self: true } : {}),
+  ...(s.unpublished ? { unpublished: true } : {}),
+}));
 
 function termId(term) {
   return term.termType === 'BlankNode' ? `_:${term.value}` : term.value;
@@ -114,42 +61,40 @@ function termId(term) {
 
 function classifyTerm(term) {
   if (term.termType === 'BlankNode') {
-    if (term.value.startsWith('kochu_')) {
-      return 'kochu';
+    for (const { prefix, id } of BLANK_NODE_MATCHERS) {
+      if (term.value.startsWith(prefix)) return id;
     }
     throw new Error(`Unrecognized blank node: _:${term.value}`);
   }
   const uri = term.value;
-  if (uri.startsWith(BASE_URI)) return 'japanese-texts';
-  if (uri.startsWith('https://wakatext.org/')) return 'wakatext';
-  if (uri.startsWith('https://jpsearch.go.jp/data/')) return 'jpsearch';
-  if (uri.startsWith('https://digital-literary-map-of-japan.github.io/poems/')) return 'dlm-poem';
-  if (uri.startsWith('https://digital-literary-map-of-japan.github.io/spots/')) return 'dlm-spot';
-  if (uri.startsWith('http://linkdata.org/resource/rdf1s6834i')) return 'linkdata';
-  if (uri.startsWith('https://ab.ldas.jp/na-kamura-1263/shohon/')) return 'shohon';
+  for (const { prefix, id } of URI_PREFIX_MATCHERS) {
+    if (uri.startsWith(prefix)) return id;
+  }
   throw new Error(`Unrecognized URI: ${uri}`);
 }
 
+function applyTemplate(template, match) {
+  return template.replace(/\$(\d+)/g, (_, idx) => match[Number(idx)] ?? '');
+}
+
 function openUrlFor(sourceId, target) {
-  switch (sourceId) {
-    case 'wakatext': {
-      const hashIdx = target.indexOf('#');
-      if (hashIdx === -1) return target;
-      const xmlid = target.slice(hashIdx + 1);
-      return `https://wakatext.org/waka_viewer/?file=Kokinwakashu_200003050_20250610.xml&xmlid=${xmlid}`;
-    }
-    case 'jpsearch':
-    case 'dlm-poem':
-    case 'dlm-spot':
-    case 'linkdata':
-    case 'shohon':
-    case 'japanese-texts':
-      return target;
-    case 'kochu':
-      return null;
-    default:
-      throw new Error(`Unknown source id for openUrl: ${sourceId}`);
+  const src = SOURCE_MAP.get(sourceId);
+  if (!src) {
+    throw new Error(`Unknown source id for openUrl: ${sourceId}`);
   }
+  if (src.unpublished) return null;
+  if (src.linkTemplate) {
+    const re = new RegExp(src.linkTemplate.match);
+    const m = target.match(re);
+    if (m) {
+      let url = applyTemplate(src.linkTemplate.replace, m);
+      if (src.linkTemplate.stripEmptyHash) {
+        url = url.replace(/#$/, '');
+      }
+      return url;
+    }
+  }
+  return target;
 }
 
 function compareNumbers(a, b) {
@@ -251,7 +196,7 @@ function main() {
 
   // 2. Passages
   const passages = new Map();
-  const shohonUris = new Set();
+  const externalUrlEntities = new Map();
 
   for (const uri of passageSubjects) {
     if (!uri.startsWith(BASE_URI)) {
@@ -282,11 +227,17 @@ function main() {
 
     const urlQuads = store.getQuads(uri, NS.schema + 'url', null, null);
     let url = null;
+    let urlSource = null;
     if (urlQuads.length > 0) {
       const urlTerm = urlQuads[0].object;
       const src = classifyTerm(urlTerm);
-      if (src === 'shohon') shohonUris.add(urlTerm.value);
+      const srcInfo = SOURCE_MAP.get(src);
       url = urlTerm.value;
+      urlSource = src;
+      if (!srcInfo?.self) {
+        if (!externalUrlEntities.has(src)) externalUrlEntities.set(src, new Set());
+        externalUrlEntities.get(src).add(urlTerm.value);
+      }
     }
 
     let text = null;
@@ -294,7 +245,7 @@ function main() {
     if (textFile) {
       const textEntry =
         textFile.passages?.[`${kind}/${number}`] ?? textFile[`${kind}s`]?.[number] ?? null;
-      if (textEntry) {
+      if (textEntry && Array.isArray(textEntry.lines) && textEntry.lines.length > 0) {
         text = {
           lines: textEntry.lines,
           author: textEntry.author ?? null,
@@ -313,11 +264,48 @@ function main() {
       label,
       numbering,
       url,
+      ...(urlSource ? { urlSource } : {}),
       text,
       prev: null,
       next: null,
       links: [],
     });
+  }
+
+  // Attach parent summary and child passage lists generically from schema:isPartOf
+  const passagesByPath = new Map([...passages.values()].map((p) => [p.path, p]));
+  const childrenByParent = new Map();
+  for (const p of passages.values()) {
+    if (!p.parent) continue;
+    const parentPassage = passagesByPath.get(p.parent);
+    if (parentPassage) {
+      p.parentInfo = {
+        path: parentPassage.path,
+        kind: parentPassage.kind,
+        number: parentPassage.number,
+        label: parentPassage.label,
+      };
+      if (!childrenByParent.has(parentPassage.path)) {
+        childrenByParent.set(parentPassage.path, []);
+      }
+      childrenByParent.get(parentPassage.path).push({
+        path: p.path,
+        kind: p.kind,
+        number: p.number,
+        label: p.label,
+        firstLine: p.text?.lines?.[0] ?? null,
+      });
+    }
+  }
+  for (const [parentPath, children] of childrenByParent.entries()) {
+    children.sort((a, b) => {
+      if (a.kind !== b.kind) return a.kind.localeCompare(b.kind, 'en');
+      return compareNumbers(a.number, b.number);
+    });
+    const parentPassage = passagesByPath.get(parentPath);
+    if (parentPassage) {
+      parentPassage.children = children;
+    }
   }
 
   // Compute prev / next inside same work and kind (prefaces: no prev/next)
@@ -447,70 +435,50 @@ function main() {
   }
 
   function labelFor(sourceId, targetId) {
-    switch (sourceId) {
-      case 'japanese-texts': {
-        const p = passages.get(targetId);
-        if (!p) throw new Error(`Unknown passage target: ${targetId}`);
+    const src = SOURCE_MAP.get(sourceId);
+    if (!src) {
+      throw new Error(`Cannot build label for unknown source ${sourceId}: ${targetId}`);
+    }
+    if (src.self) {
+      const p = passages.get(targetId);
+      if (!p) throw new Error(`Unknown passage target: ${targetId}`);
+      return {
+        ja: p.label.ja ?? `${p.work.name.ja} ${p.number}`,
+        en: p.label.en ?? `${p.work.name.en} ${p.number}`,
+      };
+    }
+    if (src.labelStrategy === 'dlm-spot') {
+      return spotLabel(targetId);
+    }
+    if (src.labelStrategy === 'dlm-poem') {
+      const places = dlmPoemPlaces.get(targetId) ?? [];
+      if (places.length === 0) {
         return {
-          ja: p.label.ja ?? `${p.work.name.ja} ${p.number}`,
-          en: `${p.work.name.en} ${p.number}`,
+          ja: 'デジタル文学地図の歌',
+          en: 'Digital Literary Map poem',
         };
       }
-      case 'wakatext': {
-        const frag = targetId.includes('#') ? targetId.slice(targetId.indexOf('#') + 1) : targetId;
-        return {
-          ja: `wakatext 嘉禄二年本 #${frag}`,
-          en: `wakatext Karoku 2 TEI #${frag}`,
-        };
-      }
-      case 'jpsearch': {
-        const tail = targetId.split('/').pop() ?? targetId;
-        const m = tail.match(/(\d+)$/);
-        const num = m ? String(Number(m[1])) : tail;
-        return {
-          ja: `ジャパンサーチ 二十一代集 (正保版本) ${num}`,
-          en: `Japan Search Nijūichidaishū (Shōhō) ${num}`,
-        };
-      }
-      case 'linkdata': {
-        const frag = targetId.includes('#') ? targetId.slice(targetId.indexOf('#') + 1) : targetId;
-        return {
-          ja: `LinkData 小倉百人一首 #${frag}`,
-          en: `LinkData Ogura hyakunin isshu #${frag}`,
-        };
-      }
-      case 'kochu': {
-        const raw = targetId.startsWith('_:') ? targetId.slice(2) : targetId;
-        const m = raw.match(/^kochu_(\d+)_k\d+_p(\d+)$/);
-        if (!m) {
-          throw new Error(`Unexpected kochu blank node name: ${targetId}`);
-        }
-        const bookId = m[1];
-        const page = Number(m[2]);
-        return {
-          ja: `古注釈 ${bookId} p.${page}`,
-          en: `Commentary ${bookId} p.${page}`,
-        };
-      }
-      case 'dlm-spot':
-        return spotLabel(targetId);
-      case 'dlm-poem': {
-        const places = dlmPoemPlaces.get(targetId) ?? [];
-        if (places.length === 0) {
+      const placeLabelsList = places.map((pl) => spotLabel(pl.objectId));
+      return {
+        ja: `${placeLabelsList.map((l) => l.ja).join('・')}の歌`,
+        en: `Poem on ${placeLabelsList.map((l) => l.en).join(', ')}`,
+      };
+    }
+    if (Array.isArray(src.itemLabel)) {
+      for (const rule of src.itemLabel) {
+        const m = targetId.match(new RegExp(rule.match));
+        if (m) {
           return {
-            ja: 'デジタル文学地図の歌',
-            en: 'Digital Literary Map poem',
+            ja: applyTemplate(rule.ja, m),
+            en: applyTemplate(rule.en, m),
           };
         }
-        const placeLabelsList = places.map((pl) => spotLabel(pl.objectId));
-        return {
-          ja: `${placeLabelsList.map((l) => l.ja).join('・')}の歌`,
-          en: `Poem on ${placeLabelsList.map((l) => l.en).join(', ')}`,
-        };
       }
-      default:
-        throw new Error(`Cannot build label for source ${sourceId}: ${targetId}`);
     }
+    return {
+      ja: src.shortLabel?.ja ?? src.name.ja,
+      en: src.shortLabel?.en ?? src.name.en,
+    };
   }
 
   // 5. Attach links to passages
@@ -593,8 +561,10 @@ function main() {
   for (const p of passages.values()) {
     addNodeEntity(`japanese-texts:${p.work.slug}`, p.uri);
   }
-  for (const u of shohonUris) {
-    addNodeEntity('shohon', u);
+  for (const [srcId, uris] of externalUrlEntities.entries()) {
+    for (const u of uris) {
+      addNodeEntity(srcId, u);
+    }
   }
 
   const edgeCounts = new Map();
@@ -676,7 +646,7 @@ function main() {
     writeFileSync(outFile, JSON.stringify(p, null, 2) + '\n', 'utf8');
   }
 
-  writeFileSync(join(OUT_DIR, 'sources.json'), JSON.stringify(SOURCES, null, 2) + '\n', 'utf8');
+  writeFileSync(join(OUT_DIR, 'sources.json'), JSON.stringify(PUBLIC_SOURCES, null, 2) + '\n', 'utf8');
   writeFileSync(join(OUT_DIR, 'graph.json'), JSON.stringify(graph, null, 2) + '\n', 'utf8');
   writeFileSync(join(OUT_DIR, 'index.json'), JSON.stringify(index, null, 2) + '\n', 'utf8');
 

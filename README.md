@@ -21,7 +21,7 @@ not the site that first published them.
 
 | File | Content |
 |---|---|
-| `japanese-texts.ttl` | 1,213 passages (Kokin wakashū 1,111 poems and 2 prefaces, Ogura hyakunin isshu 100 poems) and 1,673 relations |
+| `japanese-texts.ttl` | 2,062 passages (Kokin wakashū 1,111 poems and 2 prefaces, Ogura hyakunin isshu 100 poems, The Tale of Genji 54 chapters and 795 poems) and 2,609 relations |
 | `vocab.ttl` | The vocabulary (`jtv:`): `Passage`, `samePoem`, `textOf`, `identifies`, `commentaryOn`, `mentionsPlace`, `Assertion` |
 
 - A passage is not described again where others already describe it. Kokinshū poems point to Japan Search's
@@ -40,6 +40,9 @@ not the site that first published them.
 - Digital Literary Map of Japan (https://digital-literary-map-of-japan.github.io/dataset), CC BY 4.0 — `identifies`, `mentionsPlace`, and place coordinates (`data/places.json`)
 - Japan Search (https://jpsearch.go.jp/), 国文学研究資料館 二十一代集 — linked by URI only
 - LinkData 小倉百人一首かるたデータ (https://linkdata.org/work/rdf1s6834i) — linked by URI only
+- 校異源氏物語テキストデータベース TEI (https://kouigenjimonogatari.github.io/), CC BY 4.0 — `textOf` anchors for Tale of Genji chapters and poems
+- デジタル源氏物語 / Digital Genji (https://genji.dl.itc.u-tokyo.ac.jp/) — `seeAlso` chapter viewer links
+- 教科書の中の源氏物語 LOD (Tokyo Gakugei University Library, https://linkdata.org/work/rdf1s10294i), CC BY 3.0 — `sameAs` chapter links
 - The same-poem and commentary relations: くらべて読む古典籍 (https://ab.ldas.jp/na-kamura-1263/shohon)
 
 ## Text sources
@@ -48,8 +51,9 @@ Poem texts bundled in `data/texts/` and merged into `data/build/passages/` at bu
 
 - **Kokin wakashū** (`data/texts/kokin.json`, 1,111 poems): 古今和歌集 嘉禄二年本 TEI, National Institute of Japanese Literature (人間文化研究機構国文学研究資料館) / 和歌文学テキストデータ構築計画 (https://wakatext.org/, DOI https://doi.org/10.20730/200003050). Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Ogura hyakunin isshu** (`data/texts/ogura-hyakunin.json`, 100 poems): Japanese Wikisource「小倉百人一首」 (https://ja.wikisource.org/w/index.php?title=%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96&oldid=240235, oldid 240235). Licence: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) (the classical poems themselves are public domain).
+- **The Tale of Genji** (`data/texts/genji.json`, 54 chapters, 795 poems): 校異源氏物語テキストデータベース (https://kouigenjimonogatari.github.io/). Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-These JSON files and `data/places.json` are regenerated manually with `node scripts/extract-texts.mjs <kokin-tei.xml> <hyakunin-poems.tsv> <dlm-dataset.ttl>`.
+These JSON files and `data/places.json` are regenerated manually with `node scripts/extract-texts.mjs <kokin-tei.xml> <hyakunin-poems.tsv> <dlm-dataset.ttl> [--genji <kouigenji-xml-dir>]`.
 
 ## Building the site
 

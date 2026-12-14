@@ -1,0 +1,257 @@
+[
+  {
+    "id": "japanese-texts",
+    "self": true,
+    "prefixes": [
+      "https://w3id.org/japanese-texts/",
+      "https://jt.ldas.jp/"
+    ],
+    "name": {
+      "ja": "japanese-texts（箇所 URI）",
+      "en": "japanese-texts (passage URIs)"
+    },
+    "shortLabel": {
+      "ja": "japanese-texts",
+      "en": "japanese-texts"
+    },
+    "home": "https://w3id.org/japanese-texts/",
+    "licence": "CC BY 4.0",
+    "order": 90
+  },
+  {
+    "id": "wakatext",
+    "prefixes": [
+      "https://wakatext.org/"
+    ],
+    "name": {
+      "ja": "和歌文学テキストデータ (wakatext) 古今和歌集 嘉禄二年本 TEI",
+      "en": "wakatext — Kokin wakashū (Karoku 2 TEI)"
+    },
+    "shortLabel": {
+      "ja": "wakatext（嘉禄二年本 TEI）",
+      "en": "wakatext (TEI)"
+    },
+    "home": "https://wakatext.org/",
+    "licence": "CC BY 4.0",
+    "order": 10,
+    "linkTemplate": {
+      "match": "#(.+)$",
+      "replace": "https://wakatext.org/waka_viewer/?file=Kokinwakashu_200003050_20250610.xml&xmlid=$1"
+    },
+    "itemLabel": [
+      {
+        "match": "#(.+)$",
+        "ja": "wakatext 嘉禄二年本 #$1",
+        "en": "wakatext Karoku 2 TEI #$1"
+      }
+    ]
+  },
+  {
+    "id": "digital-genji",
+    "prefixes": [
+      "https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/"
+    ],
+    "name": {
+      "ja": "デジタル源氏物語",
+      "en": "Digital Genji"
+    },
+    "shortLabel": {
+      "ja": "デジタル源氏物語",
+      "en": "Digital Genji"
+    },
+    "home": "https://genji.dl.itc.u-tokyo.ac.jp/",
+    "licence": null,
+    "order": 12,
+    "itemLabel": [
+      {
+        "match": "/vol/0*([1-9]\\d*)/config\\.json$",
+        "ja": "デジタル源氏物語 巻$1 ビューア",
+        "en": "Digital Genji ch. $1 viewer"
+      }
+    ]
+  },
+  {
+    "id": "kouigenji",
+    "prefixes": [
+      "https://kouigenjimonogatari.github.io/xml/master/"
+    ],
+    "name": {
+      "ja": "校異源氏物語テキストデータベース（TEI）",
+      "en": "Kōi Genji Monogatari TEI"
+    },
+    "shortLabel": {
+      "ja": "校異源氏物語（TEI）",
+      "en": "Kōi Genji (TEI)"
+    },
+    "home": "https://kouigenjimonogatari.github.io/",
+    "licence": "CC BY 4.0",
+    "order": 14,
+    "linkTemplate": {
+      "match": "/xml/master/(\\d+)\\.xml(?:#(.+))?$",
+      "replace": "https://kouigenjimonogatari.github.io/html/$1.html#$2",
+      "stripEmptyHash": true
+    },
+    "itemLabel": [
+      {
+        "match": "/xml/master/0*([1-9]\\d*)\\.xml#(.+)$",
+        "ja": "校異源氏物語 巻$1 #$2",
+        "en": "Kōi Genji ch. $1 #$2"
+      },
+      {
+        "match": "/xml/master/0*([1-9]\\d*)\\.xml$",
+        "ja": "校異源氏物語 巻$1",
+        "en": "Kōi Genji ch. $1"
+      }
+    ]
+  },
+  {
+    "id": "genji-textbook",
+    "prefixes": [
+      "http://linkdata.org/resource/rdf1s10294i"
+    ],
+    "name": {
+      "ja": "教科書の中の源氏物語 LOD（東京学芸大学附属図書館）",
+      "en": "The Tale of Genji in Textbooks LOD (Tokyo Gakugei University Library)"
+    },
+    "shortLabel": {
+      "ja": "教科書の中の源氏物語 LOD",
+      "en": "Genji in Textbooks LOD"
+    },
+    "home": "https://linkdata.org/work/rdf1s10294i",
+    "licence": "CC BY 3.0",
+    "order": 16,
+    "itemLabel": [
+      {
+        "match": "#(.+)$",
+        "ja": "教科書の中の源氏物語 #$1",
+        "en": "Genji in Textbooks #$1"
+      }
+    ]
+  },
+  {
+    "id": "jpsearch",
+    "prefixes": [
+      "https://jpsearch.go.jp/data/"
+    ],
+    "name": {
+      "ja": "ジャパンサーチ（国文学研究資料館 二十一代集・正保版本）",
+      "en": "Japan Search (NIJL Nijūichidaishū, Shōhō edition)"
+    },
+    "shortLabel": {
+      "ja": "ジャパンサーチ（二十一代集）",
+      "en": "Japan Search (NIJL)"
+    },
+    "home": "https://jpsearch.go.jp/",
+    "licence": null,
+    "order": 20,
+    "itemLabel": [
+      {
+        "match": "/[^/]*?0*([1-9]\\d*)$",
+        "ja": "ジャパンサーチ 二十一代集 (正保版本) $1",
+        "en": "Japan Search Nijūichidaishū (Shōhō) $1"
+      }
+    ]
+  },
+  {
+    "id": "shohon",
+    "prefixes": [
+      "https://ab.ldas.jp/na-kamura-1263/shohon/"
+    ],
+    "name": {
+      "ja": "くらべて読む古典籍",
+      "en": "Kurabete yomu kotenseki (shohon)"
+    },
+    "shortLabel": {
+      "ja": "くらべて読む古典籍",
+      "en": "shohon"
+    },
+    "home": "https://ab.ldas.jp/na-kamura-1263/shohon",
+    "licence": null,
+    "order": 30
+  },
+  {
+    "id": "dlm-poem",
+    "prefixes": [
+      "https://digital-literary-map-of-japan.github.io/poems/"
+    ],
+    "name": {
+      "ja": "日本のデジタル文学地図（歌）",
+      "en": "Digital Literary Map of Japan (poems)"
+    },
+    "shortLabel": {
+      "ja": "デジタル文学地図（歌）",
+      "en": "Digital Literary Map (poems)"
+    },
+    "home": "https://digital-literary-map-of-japan.github.io/",
+    "licence": "CC BY 4.0",
+    "order": 40,
+    "labelStrategy": "dlm-poem"
+  },
+  {
+    "id": "dlm-spot",
+    "prefixes": [
+      "https://digital-literary-map-of-japan.github.io/spots/"
+    ],
+    "name": {
+      "ja": "日本のデジタル文学地図（場所）",
+      "en": "Digital Literary Map of Japan (places)"
+    },
+    "shortLabel": {
+      "ja": "デジタル文学地図（場所）",
+      "en": "Digital Literary Map (places)"
+    },
+    "home": "https://digital-literary-map-of-japan.github.io/",
+    "licence": "CC BY 4.0",
+    "order": 50,
+    "labelStrategy": "dlm-spot"
+  },
+  {
+    "id": "linkdata",
+    "prefixes": [
+      "http://linkdata.org/resource/rdf1s6834i"
+    ],
+    "name": {
+      "ja": "LinkData 小倉百人一首かるたデータ",
+      "en": "LinkData Ogura hyakunin isshu karuta data"
+    },
+    "shortLabel": {
+      "ja": "LinkData（小倉百人一首）",
+      "en": "LinkData (karuta)"
+    },
+    "home": "https://linkdata.org/work/rdf1s6834i",
+    "licence": null,
+    "order": 60,
+    "itemLabel": [
+      {
+        "match": "#(.+)$",
+        "ja": "LinkData 小倉百人一首 #$1",
+        "en": "LinkData Ogura hyakunin isshu #$1"
+      }
+    ]
+  },
+  {
+    "id": "kochu",
+    "blankNodePrefixes": [
+      "kochu_"
+    ],
+    "name": {
+      "ja": "百人一首 古注釈 TEI（未公開）",
+      "en": "Hyakunin isshu premodern commentaries TEI (unpublished)"
+    },
+    "shortLabel": {
+      "ja": "百人一首 古注釈 TEI（未公開）",
+      "en": "Premodern commentaries (unpublished)"
+    },
+    "home": null,
+    "licence": null,
+    "unpublished": true,
+    "order": 70,
+    "itemLabel": [
+      {
+        "match": "^_:kochu_(\\d+)_k\\d+_p0*([1-9]\\d*)$",
+        "ja": "古注釈 $1 p.$2",
+        "en": "Commentary $1 p.$2"
+      }
+    ]
+  }
+]

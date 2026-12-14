@@ -82,6 +82,10 @@ for (const gid of Object.keys(layout.stats.groups)) {
   }
 }
 
+const externalColorClass = new Map(
+  externalGroupIds.map((id, idx) => [id, `jt-ext-${idx % 6}`])
+);
+
 const GROUP_META = [
   ...works.map((w) => ({
     id: w.slug,
@@ -93,7 +97,7 @@ const GROUP_META = [
     id,
     label: getGraphGroupLabel(id, 'ja', sourceById.get(id)?.name.ja ?? id),
     kind: 'external' as const,
-    swatchClass: `g-${id}`,
+    swatchClass: `g-${id} ${externalColorClass.get(id) ?? 'jt-ext-0'}`,
   })),
 ];
 
@@ -131,8 +135,11 @@ const nodeMarkup = orderedNodes
           : n.ja;
     const numAttr = n.num !== undefined ? ` data-p="${escapeXml(n.num)}"` : '';
     const relAttr = isExternal ? ' rel="noopener"' : '';
-    const workCls = n.kind === 'passage' ? ` ${workColorClass.get(n.g) ?? 'jt-work-0'}` : '';
-    return `<a href="${escapeXml(href)}"${relAttr} class="n g-${n.g}${workCls}" data-i="${n.i}"${numAttr}><circle cx="${n.x}" cy="${n.y}" r="${n.r}"/><title>${escapeXml(titleText)}</title></a>`;
+    const colorCls =
+      n.kind === 'passage'
+        ? ` ${workColorClass.get(n.g) ?? 'jt-work-0'}`
+        : ` ${externalColorClass.get(n.g) ?? 'jt-ext-0'}`;
+    return `<a href="${escapeXml(href)}"${relAttr} class="n g-${n.g}${colorCls}" data-i="${n.i}"${numAttr}><circle cx="${n.x}" cy="${n.y}" r="${n.r}"/><title>${escapeXml(titleText)}</title></a>`;
   })
   .join('');
 
@@ -150,7 +157,7 @@ const svgAriaLabel = `箇所 ${formatCount(layout.stats.passages)} 件と外部�
     <p class="jt-graph-intro">
       japanese-texts に収める全 {formatCount(layout.stats.passages)} 箇所（{worksBreakdownJa}）と、{formatCount(externalSourceCount)} つの外部資料にまたがる{' '}
       {formatCount(layout.stats.external)} 件の関連リソースを、{formatCount(layout.stats.edges)}{' '}
-      本の辺で結んだネットワーク図です。節点の配置はビルド時に固定シードの力学モデルで計算しています。各節点は箇所ページまたは外部資料へのリンクになっています（未公開の古注釈ノードは注釈対象の箇所ページへリンクします）。破線は {formatCount(works.length)} 作品間の「同じ歌」候補（{formatCount(proposedCount)} 件）を示します。
+      本の辺で結んだネットワーク図です。節点の配置はビルド時に固定シードの力学モデルで計算しています。各節点は箇所ページまたは外部資料へのリンクになっています（未公開の古注釈ノードは注釈対象の箇所ページへリンクします）。破線は候補（未確認）の関係（{formatCount(proposedCount)} 件）を示します。
     </p>
 
     <noscript>
@@ -230,7 +237,7 @@ const svgAriaLabel = `箇所 ${formatCount(layout.stats.passages)} 件と外部�
         ))}
         <li class="jt-legend-item">
           <span class="jt-legend-line jt-legend-line--proposed" aria-hidden="true"></span>
-          <span class="jt-legend-label">「同じ歌」候補のリンク</span>
+          <span class="jt-legend-label">候補（未確認）のリンク</span>
           <span class="jt-legend-count">{formatCount(proposedCount)}</span>
         </li>
       </ul>
@@ -381,6 +388,12 @@ const svgAriaLabel = `箇所 ${formatCount(layout.stats.passages)} 件と外部�
   :global(.jt-graph-nodes a.jt-work-3 circle) { fill: var(--g-work-3); }
   :global(.jt-graph-nodes a.jt-work-4 circle) { fill: var(--g-work-4); }
   :global(.jt-graph-nodes a.jt-work-5 circle) { fill: var(--g-work-5); }
+  :global(.jt-graph-nodes a.jt-ext-0 circle) { fill: var(--g-ext-0); }
+  :global(.jt-graph-nodes a.jt-ext-1 circle) { fill: var(--g-ext-1); }
+  :global(.jt-graph-nodes a.jt-ext-2 circle) { fill: var(--g-ext-2); }
+  :global(.jt-graph-nodes a.jt-ext-3 circle) { fill: var(--g-ext-3); }
+  :global(.jt-graph-nodes a.jt-ext-4 circle) { fill: var(--g-ext-4); }
+  :global(.jt-graph-nodes a.jt-ext-5 circle) { fill: var(--g-ext-5); }
   :global(.jt-graph-nodes a.g-wakatext circle) { fill: var(--g-wakatext); }
   :global(.jt-graph-nodes a.g-jpsearch circle) { fill: var(--g-jpsearch); }
   :global(.jt-graph-nodes a.g-dlm-poem circle) { fill: var(--g-dlm-poem); }
@@ -470,6 +483,12 @@ const svgAriaLabel = `箇所 ${formatCount(layout.stats.passages)} 件と外部�
   .jt-legend-swatch.jt-work-3 { background: var(--g-work-3); }
   .jt-legend-swatch.jt-work-4 { background: var(--g-work-4); }
   .jt-legend-swatch.jt-work-5 { background: var(--g-work-5); }
+  .jt-legend-swatch.jt-ext-0 { background: var(--g-ext-0); }
+  .jt-legend-swatch.jt-ext-1 { background: var(--g-ext-1); }
+  .jt-legend-swatch.jt-ext-2 { background: var(--g-ext-2); }
+  .jt-legend-swatch.jt-ext-3 { background: var(--g-ext-3); }
+  .jt-legend-swatch.jt-ext-4 { background: var(--g-ext-4); }
+  .jt-legend-swatch.jt-ext-5 { background: var(--g-ext-5); }
   .jt-legend-swatch.g-wakatext { background: var(--g-wakatext); }
   .jt-legend-swatch.g-jpsearch { background: var(--g-jpsearch); }
   .jt-legend-swatch.g-dlm-poem { background: var(--g-dlm-poem); }

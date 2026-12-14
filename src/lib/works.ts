@@ -51,6 +51,27 @@ const PREFACE_LABELS: Record<string, BilingualText> = {
   mana: { en: 'Mana preface', ja: '真名序' },
 };
 
+const NUMBERING_LABELS: Record<string, BilingualText> = {
+  kokin: {
+    ja: '新編国歌大観（第1巻）古今和歌集の歌番号',
+    en: 'Shinpen Kokka Taikan (vol. 1) number of the Kokinshū',
+  },
+  'ogura-hyakunin': {
+    ja: '小倉百人一首の歌順（1〜100）',
+    en: 'Ogura hyakunin isshu, poem order 1–100 (as in the Wikisource yardstick)',
+  },
+};
+
+export function formatWorkNumbering(work: WorkSummary, lang: Lang): string | null {
+  const localized = NUMBERING_LABELS[work.slug]?.[lang];
+  if (localized) return localized;
+  return work.numbering;
+}
+
+export function splitUriSegments(uri: string): string[] {
+  return uri.match(/[^/]+\/*|\/+/g) ?? [uri];
+}
+
 export function formatPrefaceLabel(number: string, lang: Lang, fallback?: string): string {
   return PREFACE_LABELS[number]?.[lang] ?? fallback ?? number;
 }

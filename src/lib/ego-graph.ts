@@ -238,6 +238,49 @@ function charWidthUnits(ch: string): number {
   return 1.0;
 }
 
+function stringWidthUnits(text: string): number {
+  let units = 0;
+  for (const ch of text) {
+    units += charWidthUnits(ch);
+  }
+  return units;
+}
+
+interface Box2D {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+function boxesOverlap(a: Box2D, b: Box2D, pad = 0): boolean {
+  return (
+    a.x1 - pad < b.x2 &&
+    a.x2 + pad > b.x1 &&
+    a.y1 - pad < b.y2 &&
+    a.y2 + pad > b.y1
+  );
+}
+
+function textBox(
+  text: string,
+  x: number,
+  y: number,
+  anchor: 'start' | 'middle' | 'end',
+  unitPx: number,
+  ascent: number,
+  descent: number
+): Box2D {
+  const w = stringWidthUnits(text) * unitPx;
+  const x1 = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+  return {
+    x1,
+    y1: y - ascent,
+    x2: x1 + w,
+    y2: y + descent,
+  };
+}
+
 export function truncateLabel(text: string, maxUnits = 20): string {
   let units = 0;
   let out = '';
@@ -453,15 +496,15 @@ export function egoGraph(
 
   const R1 =
     ring1Count <= 8
-      ? 114
-      : 114 + Math.min(72, (ring1Count - 8) * 6);
-  const R2 = R1 + 66;
+      ? 132
+      : 132 + Math.min(76, (ring1Count - 8) * 6);
+  const R2 = R1 + 80;
   const outerRadius = hasRing2 ? R2 : R1;
 
-  const horizMargin = 138;
-  const vertMargin = 54;
-  const width = Math.max(540, Math.ceil((outerRadius + horizMargin) * 2));
-  const height = Math.max(420, Math.ceil((outerRadius + vertMargin) * 2));
+  const horizMargin = 192;
+  const vertMargin = 48;
+  const width = Math.max(620, Math.ceil((outerRadius + horizMargin) * 2));
+  const height = Math.max(360, Math.ceil((outerRadius + vertMargin) * 2));
   const cx = width / 2;
   const cy = height / 2;
 
@@ -528,7 +571,7 @@ export function egoGraph(
       const x = cx + R1 * Math.cos(angle);
       const y = cy + R1 * Math.sin(angle);
       const fullLabel = pickLabel(item.label, lang);
-      const shortLabel = truncateLabel(fullLabel, 14);
+      const shortLabel = truncateLabel(fullLabel, 20);
 
       const hasOuterChild = ring1TargetsWithChildren.has(item.target);
       const cosA = Math.cos(angle);
@@ -539,10 +582,20 @@ export function egoGraph(
       let labelY: number;
 
       if (hasOuterChild) {
-        // Place label slightly beside the node so the outward edge to Ring 2 stays clear
-        labelAnchor = cosA >= 0 ? 'start' : 'end';
-        labelX = x + (cosA >= 0 ? rRing1 + 6 : -(rRing1 + 6));
-        labelY = y + (sinA >= 0 ? -rRing1 - 4 : rRing1 + 14);
+        // Keep the Ring-1 label off the outward spoke to Ring 2
+        if (Math.abs(sinA) < 0.45) {
+          labelAnchor = 'middle';
+          labelX = x;
+          labelY = y - rRing1 - 10;
+        } else if (cosA >= 0) {
+          labelAnchor = 'start';
+          labelX = x + rRing1 + 8;
+          labelY = y + 4;
+        } else {
+          labelAnchor = 'end';
+          labelX = x - rRing1 - 8;
+          labelY = y + 4;
+        }
       } else if (Math.abs(cosA) < 0.18) {
         labelAnchor = 'middle';
         labelX = x;
@@ -658,7 +711,7 @@ export function egoGraph(
     const x = cx + R2 * Math.cos(angle);
     const y = cy + R2 * Math.sin(angle);
     const fullLabel = pickLabel(spot.label, lang);
-    const shortLabel = truncateLabel(fullLabel, 13);
+    const shortLabel = truncateLabel(fullLabel, 16);
 
     const cosA = Math.cos(angle);
     const sinA = Math.sin(angle);
@@ -749,6 +802,63 @@ export function egoGraph(
           cur.labelY = prev.labelY + minLabelGap;
         }
       }
+    }
+  }
+
+  // Deterministic collision avoidance for edge labels against node circles, node labels, and other edge labels
+  const obstacles: Box2D[] = [];
+  for (const n of nodes) {
+    obstacles.push({
+      x1: n.x - n.r - 4,
+      y1: n.y - n.r - 4,
+      x2: n.x + n.r + 4,
+      y2: n.y + n.r + 4,
+    });
+    if (n.kind !== 'center') {
+      obstacles.push(textBox(n.label, n.labelX, n.labelY, n.labelAnchor, 8.4, 13, 3));
+    }
+  }
+
+  const tCandidates = [0.54, 0.46, 0.62, 0.38, 0.7];
+  for (const edge of edges) {
+    if (!edge.showLabel) continue;
+    const dx = edge.x2 - edge.x1;
+    const dy = edge.y2 - edge.y1;
+    const dist = Math.hypot(dx, dy) || 1;
+    const nx = -dy / dist;
+    const ny = dx / dist;
+    const offsets: [number, number][] = [
+      [0, -5],
+      [nx * 10, ny * 10],
+      [-nx * 10, -ny * 10],
+      [0, 12],
+    ];
+
+    let placed = false;
+    for (const t of tCandidates) {
+      const bx = edge.x1 + dx * t;
+      const by = edge.y1 + dy * t;
+      for (const [ox, oy] of offsets) {
+        const lx = bx + ox;
+        const ly = by + oy;
+        const box = textBox(edge.relationLabel, lx, ly, 'middle', 6.8, 10, 3);
+        if (box.x1 < 6 || box.x2 > width - 6 || box.y1 < 6 || box.y2 > height - 6) {
+          continue;
+        }
+        const collides = obstacles.some((obs) => boxesOverlap(box, obs, 3));
+        if (!collides) {
+          edge.labelX = lx;
+          edge.labelY = ly;
+          obstacles.push(box);
+          placed = true;
+          break;
+        }
+      }
+      if (placed) break;
+    }
+
+    if (!placed) {
+      edge.showLabel = false;
     }
   }
 

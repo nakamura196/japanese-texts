@@ -101,7 +101,7 @@ body:has(.jt-bleed) > .ds-footer {
 .jt-hero__status {
   margin: 0.75rem 0 0;
   font-size: 0.875rem;
-  line-height: 1.6;
+  line-height: 1.85;
   color: var(--ds-blue-100);
   max-width: 62ch;
 }
@@ -110,6 +110,7 @@ body:has(.jt-bleed) > .ds-footer {
   background: var(--ds-blue-800);
   border-color: var(--ds-blue-700);
   color: inherit;
+  overflow-wrap: anywhere;
 }
 
 .jt-hero-stats {
@@ -333,6 +334,8 @@ body:has(.jt-bleed) > .ds-footer {
   background: var(--ds-bg);
   border: 1px solid var(--ds-border);
   border-radius: calc(var(--ds-radius) * 1.5);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .hub-map {
@@ -403,6 +406,123 @@ body:has(.jt-bleed) > .ds-footer {
 
 .map-table tr.is-proposed td {
   color: var(--jt-proposed);
+}
+
+@media (max-width: 640px) {
+  .jt-map-frame {
+    padding: 0.75rem;
+  }
+
+  .hub-map {
+    min-width: 620px;
+  }
+
+  .jt-table-wrap {
+    overflow-x: visible;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .map-table,
+  .map-table tbody {
+    display: block;
+  }
+
+  .map-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .map-table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 0.5rem;
+    padding: 0.75rem 0.875rem;
+    background: var(--ds-bg);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius);
+  }
+
+  .map-table tbody tr + tr {
+    margin-top: 0.625rem;
+  }
+
+  .map-table tbody tr.is-proposed {
+    border-left: 3px solid var(--jt-proposed);
+  }
+
+  .map-table tbody tr::after {
+    content: "";
+    order: 3;
+    flex-basis: 100%;
+    height: 0;
+  }
+
+  .map-table tbody td {
+    display: inline-block;
+    padding: 0;
+    border: 0;
+  }
+
+  .map-table tbody td.col-from {
+    order: 1;
+    font-weight: 600;
+    color: var(--ds-fg);
+  }
+
+  .map-table tbody td.col-from::after {
+    content: " →";
+    margin-left: 0.25rem;
+    color: var(--ds-fg-muted);
+    font-weight: 400;
+  }
+
+  .map-table tbody td.col-to {
+    order: 2;
+    font-weight: 600;
+    color: var(--ds-fg);
+  }
+
+  .map-table tbody td.col-relation,
+  .map-table tbody td.num,
+  .map-table tbody td.status {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    padding: 0.125rem 0.5rem;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius);
+    white-space: nowrap;
+  }
+
+  .map-table tbody td.col-relation {
+    order: 4;
+    color: var(--ds-fg);
+  }
+
+  .map-table tbody td.num {
+    order: 5;
+    text-align: left;
+    color: var(--ds-fg);
+  }
+
+  .map-table tbody td.status {
+    order: 6;
+    color: var(--ds-fg-muted);
+  }
+
+  .map-table tbody tr.is-proposed td.col-relation,
+  .map-table tbody tr.is-proposed td.num,
+  .map-table tbody tr.is-proposed td.status {
+    color: var(--jt-proposed);
+    border-color: var(--ds-border-strong);
+  }
 }
 
 /* --- Sources cards & Data / URI details --------------------------------- */
@@ -586,7 +706,7 @@ a.jt-source-card .jt-source-card__title {
   padding: 0;
   font-size: 0.8125rem;
   font-weight: 500;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 .jt-jump-nav {

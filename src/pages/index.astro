@@ -60,7 +60,7 @@ const newsEntries = (await getCollection('news'))
             日本の作品の、引用できる箇所（歌・序・段）ごとの永続的な URI です。公刊された番号の体系で数え、どの写本・版本で読んでも同じ URI を指します。
           </p>
           <p class="jt-hero__status">
-            <strong>試行中（2026 年 12 月）</strong>のため、w3id.org への登録はまだ済んでおらず、<code>https://w3id.org/japanese-texts/kokin/poem/406</code> などの URI はまだ開けません。
+            <strong>試行中（2026 年 12 月）</strong>のため、w3id.org への登録はまだ済んでおらず、<code>https://<wbr />w3id.org/<wbr />japanese-texts/<wbr />kokin/<wbr />poem/<wbr />406</code> などの URI はまだ開けません。
           </p>
           <dl class="jt-hero-stats">
             <div class="jt-hero-stats__item">
@@ -189,9 +189,9 @@ const newsEntries = (await getCollection('news'))
           <tbody>
             {tableRows.map((row) => (
               <tr class={row.isProposed ? 'is-proposed' : undefined}>
-                <td>{row.from}</td>
-                <td>{row.relation}</td>
-                <td>{row.to}</td>
+                <td class="col-from">{row.from}</td>
+                <td class="col-relation">{row.relation}</td>
+                <td class="col-to">{row.to}</td>
                 <td class="num">{row.count}</td>
                 <td class="status">{row.status}</td>
               </tr>
@@ -246,7 +246,7 @@ const newsEntries = (await getCollection('news'))
           <summary>URI の使い方（コンテンツネゴシエーション・Turtle）</summary>
           <div class="jt-details__body">
             <p>
-              各箇所には <code>https://w3id.org/japanese-texts/&lt;作品&gt;/&lt;種別&gt;/&lt;番号&gt;</code> の形式で永続的な URI を割り当てています（例: <code>https://w3id.org/japanese-texts/kokin/poem/406</code>）。
+              各箇所には <code>https://<wbr />w3id.org/<wbr />japanese-texts/<wbr />&lt;作品&gt;/<wbr />&lt;種別&gt;/<wbr />&lt;番号&gt;</code> の形式で永続的な URI を割り当てています（例: <code>https://<wbr />w3id.org/<wbr />japanese-texts/<wbr />kokin/<wbr />poem/<wbr />406</code>）。
             </p>
             <ul>
               <li>

@@ -7,6 +7,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 const BUILD_DIR = join(ROOT, 'data', 'build');
 const PASSAGES_DIR = join(BUILD_DIR, 'passages');
+const PLACE_LABELS_PATH = join(ROOT, 'data', 'place-labels.json');
+const PLACES_PATH = join(ROOT, 'data', 'places.json');
 
 function walkJsonFiles(dir) {
   const results = [];
@@ -125,10 +127,52 @@ function main() {
   );
   assert.equal(samePoemOn7.length, 1, 'ogura-hyakunin/poem/7.json must have samePoem link back to kokin/poem/406');
 
-  // 6. Check every `open` URL across all passage files
+  // 6. Check poem texts and place coordinates
+  const k3 = readJson(join(PASSAGES_DIR, 'kokin', 'poem', '3.json'));
+  assert.ok(k3.text && typeof k3.text === 'object', 'kokin/poem/3.json must have text');
+  assert.ok(Array.isArray(k3.text.lines), 'kokin/poem/3.json text.lines must be an array');
+  assert.equal(k3.text.lines.length, 5, `kokin/poem/3.json text.lines expected 5 lines, got ${k3.text.lines.length}`);
+  assert.ok(
+    k3.text.lines[0].startsWith('春霞'),
+    `kokin/poem/3.json first line must start with 春霞 (got ${JSON.stringify(k3.text.lines[0])})`
+  );
+  assert.ok(k3.text.source?.licence, 'kokin/poem/3.json text.source must include licence');
+
+  const h1 = readJson(join(PASSAGES_DIR, 'ogura-hyakunin', 'poem', '1.json'));
+  assert.ok(h1.text && typeof h1.text === 'object', 'ogura-hyakunin/poem/1.json must have text');
+  assert.ok(
+    Array.isArray(h1.text.lines) && h1.text.lines.length > 0,
+    'ogura-hyakunin/poem/1.json text.lines must be a non-empty array'
+  );
+  assert.ok(h1.text.source?.licence, 'ogura-hyakunin/poem/1.json text.source must include licence');
+
+  const placeLabels = readJson(PLACE_LABELS_PATH);
+  const placesFile = readJson(PLACES_PATH);
+  const placesMap = placesFile.places ?? {};
+  const labelKeys = Object.keys(placeLabels);
+  const missingCoords = labelKeys.filter((key) => {
+    const entry = placesMap[key];
+    return !entry || !Number.isFinite(entry.lat) || !Number.isFinite(entry.lon);
+  });
+  assert.equal(
+    missingCoords.length,
+    0,
+    `Places in data/place-labels.json missing coordinates in data/places.json: ${missingCoords.join(', ')}`
+  );
+
+  // 7. Check every `open` URL, text coverage, and place link coordinates across all passage files
   let totalLinksChecked = 0;
+  let passagesWithText = 0;
+  let placeLinksWithCoords = 0;
   for (const file of passageFiles) {
     const passage = readJson(file);
+    if (passage.text !== null && passage.text !== undefined) {
+      assert.ok(
+        Array.isArray(passage.text.lines) && passage.text.lines.length > 0,
+        `Non-null text in ${file} must have non-empty lines`
+      );
+      passagesWithText++;
+    }
     for (const link of passage.links) {
       totalLinksChecked++;
       if (link.open !== null) {
@@ -138,11 +182,18 @@ function main() {
           `Invalid open URL in ${file}: ${JSON.stringify(link.open)}`
         );
       }
+      if (link.source === 'dlm-spot') {
+        assert.ok(
+          Number.isFinite(link.lat) && Number.isFinite(link.lon),
+          `Place link ${link.target} in ${file} is missing finite lat/lon coordinates`
+        );
+        placeLinksWithCoords++;
+      }
     }
   }
 
   console.log(
-    `All checks passed: ${passageFiles.length} passages, ${graph.stats.assertions} assertions (${graph.stats.proposed} proposed), ${totalLinksChecked} passage links verified.`
+    `All checks passed: ${passageFiles.length} passages (${passagesWithText} with text), ${graph.stats.assertions} assertions (${graph.stats.proposed} proposed), ${labelKeys.length}/${labelKeys.length} places with coordinates, ${totalLinksChecked} passage links verified (${placeLinksWithCoords} place links with coordinates).`
   );
 }
 

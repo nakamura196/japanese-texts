@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Parser } from 'n3';
@@ -8,6 +8,22 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 const INDEX_PATH = join(ROOT, 'data', 'build', 'index.json');
 const DIST_DIR = join(ROOT, 'dist');
+
+function assertNoHtmlShadowingDir(dir) {
+  const entries = readdirSync(dir, { withFileTypes: true });
+  const dirs = new Set(entries.filter((e) => e.isDirectory()).map((e) => e.name));
+  for (const entry of entries) {
+    if (entry.isDirectory()) {
+      assertNoHtmlShadowingDir(join(dir, entry.name));
+    } else if (entry.isFile() && entry.name.endsWith('.html')) {
+      const stem = entry.name.slice(0, -'.html'.length);
+      assert.ok(
+        !dirs.has(stem),
+        `HTML file shadows directory (breaks GitHub Pages): ${join(dir, entry.name)} next to ${join(dir, stem)}/`
+      );
+    }
+  }
+}
 
 function main() {
   const index = JSON.parse(readFileSync(INDEX_PATH, 'utf8'));
@@ -37,7 +53,57 @@ function main() {
     'dist/kokin/poem/406.html must contain ogura-hyakunin/poem/7'
   );
   assert.ok(k406Html.includes('候補'), 'dist/kokin/poem/406.html must contain 候補');
-  assert.ok(!/<script[\s>]/i.test(k406Html), 'dist/kokin/poem/406.html must not contain a <script> tag');
+  const scriptTags = k406Html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? [];
+  const bareScripts = k406Html.match(/<script[\s>]/gi) ?? [];
+  assert.equal(
+    bareScripts.length,
+    scriptTags.length,
+    'dist/kokin/poem/406.html must not contain unclosed <script> tags'
+  );
+  assert.ok(
+    scriptTags.length === 1 && /^<script\s+src="[^"]*\/theme\.js"><\/script>$/i.test(scriptTags[0]),
+    `dist/kokin/poem/406.html may only contain the theme.js script tag, found: ${scriptTags.join(', ')}`
+  );
+  assert.ok(
+    k406Html.includes('endings_logo_badge_white.svg'),
+    'dist/kokin/poem/406.html footer must contain endings_logo_badge_white.svg'
+  );
+
+  // Japanese-first root and English /en/ pages
+  const jaIndexPath = join(DIST_DIR, 'index.html');
+  const enIndexPath = join(DIST_DIR, 'en', 'index.html');
+  assert.ok(existsSync(jaIndexPath), `Missing Japanese top page: ${jaIndexPath}`);
+  assert.ok(existsSync(enIndexPath), `Missing English top page: ${enIndexPath}`);
+  const jaIndexHtml = readFileSync(jaIndexPath, 'utf8');
+  const enIndexHtml = readFileSync(enIndexPath, 'utf8');
+  assert.ok(/<html\b[^>]*\blang="ja"/i.test(jaIndexHtml), 'dist/index.html must have lang="ja"');
+  assert.ok(/<html\b[^>]*\blang="en"/i.test(enIndexHtml), 'dist/en/index.html must have lang="en"');
+
+  // Legacy *.ja redirect pages
+  const redirects = [
+    ['index.ja.html', '/japanese-texts/'],
+    ['works.ja.html', '/japanese-texts/works'],
+    ['graph.ja.html', '/japanese-texts/graph'],
+    ['places.ja.html', '/japanese-texts/places'],
+    ['kokin.ja.html', '/japanese-texts/kokin/'],
+    ['ogura-hyakunin.ja.html', '/japanese-texts/ogura-hyakunin/'],
+  ];
+  for (const [file, target] of redirects) {
+    const redirectPath = join(DIST_DIR, file);
+    assert.ok(existsSync(redirectPath), `Missing redirect page: ${redirectPath}`);
+    const html = readFileSync(redirectPath, 'utf8');
+    assert.ok(
+      html.includes('http-equiv="refresh"'),
+      `${file} must contain http-equiv="refresh"`
+    );
+    assert.ok(
+      html.includes(`url=${target}`),
+      `${file} must redirect to ${target}`
+    );
+  }
+
+  // No dist/X.html next to a folder dist/X/ (GitHub Pages 301-redirects /X to /X/)
+  assertNoHtmlShadowingDir(DIST_DIR);
 
   console.log(
     `All page checks passed: ${index.length} HTML pages and ${index.length} Turtle files verified (${totalQuads} total quads).`

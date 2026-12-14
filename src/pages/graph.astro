@@ -1,0 +1,460 @@
+---
+import Base from '../layouts/Base.astro';
+import layoutRaw from '../../data/build/graph-layout.json';
+
+interface LayoutNode {
+  i: number;
+  kind: 'passage' | 'external';
+  g: string;
+  x: number;
+  y: number;
+  r: number;
+  ja: string;
+  en: string;
+  num?: string;
+  path?: string;
+  href?: string;
+  fallbackPath?: string;
+}
+
+interface LayoutEdge {
+  s: number;
+  t: number;
+  rel: string;
+  p?: number;
+}
+
+interface GraphLayout {
+  width: number;
+  height: number;
+  stats: {
+    nodes: number;
+    passages: number;
+    external: number;
+    edges: number;
+    groups: Record<string, number>;
+  };
+  nodes: LayoutNode[];
+  edges: LayoutEdge[];
+}
+
+const layout = layoutRaw as GraphLayout;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const nodeByIndex = layout.nodes;
+const proposedCount = layout.edges.filter((e) => e.p === 1).length;
+
+// Render external nodes first so passage nodes sit on top and are easier to select.
+const externalNodes = layout.nodes.filter((n) => n.kind === 'external');
+const passageNodes = layout.nodes.filter((n) => n.kind === 'passage');
+const orderedNodes = [...externalNodes, ...passageNodes];
+
+function formatCount(n: number): string {
+  return n.toLocaleString('en-US');
+}
+
+function escapeXml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+const GROUP_META = [
+  { id: 'kokin', label: '古今和歌集（箇所）', kind: 'passage' },
+  { id: 'ogura-hyakunin', label: '小倉百人一首（箇所）', kind: 'passage' },
+  { id: 'wakatext', label: 'wakatext（嘉禄二年本 TEI）', kind: 'external' },
+  { id: 'jpsearch', label: 'ジャパンサーチ（二十一代集）', kind: 'external' },
+  { id: 'dlm-poem', label: 'デジタル文学地図（歌）', kind: 'external' },
+  { id: 'dlm-spot', label: 'デジタル文学地図（場所）', kind: 'external' },
+  { id: 'linkdata', label: 'LinkData（小倉百人一首）', kind: 'external' },
+  { id: 'kochu', label: '百人一首 古注釈 TEI（未公開）', kind: 'external' },
+] as const;
+
+const GROUP_LABEL_MAP = new Map<string, string>(GROUP_META.map((g) => [g.id, g.label]));
+
+const edgeMarkup = layout.edges
+  .map((e) => {
+    const a = nodeByIndex[e.s];
+    const b = nodeByIndex[e.t];
+    const cls = e.p === 1 ? ' class="p"' : '';
+    return `<line${cls} x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" data-a="${e.s}" data-b="${e.t}"/>`;
+  })
+  .join('');
+
+const nodeMarkup = orderedNodes
+  .map((n) => {
+    const href =
+      n.kind === 'passage' && n.path
+        ? `${base}/${n.path}`
+        : n.href
+          ? n.href
+          : n.fallbackPath
+            ? `${base}/${n.fallbackPath}`
+            : `${base}/japanese-texts.ttl`;
+    const isExternal = n.kind === 'external' && Boolean(n.href);
+    const titleText =
+      n.kind === 'passage'
+        ? `${n.ja} (${n.en})`
+        : n.g === 'kochu'
+          ? `${n.ja}（未公開・注釈対象の箇所へリンク）`
+          : n.ja;
+    const numAttr = n.num !== undefined ? ` data-p="${escapeXml(n.num)}"` : '';
+    const relAttr = isExternal ? ' rel="noopener"' : '';
+    return `<a href="${escapeXml(href)}"${relAttr} class="n g-${n.g}" data-i="${n.i}"${numAttr}><circle cx="${n.x}" cy="${n.y}" r="${n.r}"/><title>${escapeXml(titleText)}</title></a>`;
+  })
+  .join('');
+
+const svgAriaLabel = `箇所 ${formatCount(layout.stats.passages)} 件と外部資料 ${formatCount(layout.stats.external)} 件を ${formatCount(layout.stats.edges)} 本の辺で結んだネットワーク図`;
+---
+<Base
+  title="ネットワーク — japanese-texts"
+  lang="ja"
+  alternate={`${base}/japanese-texts.ttl`}
+  alternates={{ ja: `${base}/graph`, en: `${base}/en/graph` }}
+  path="graph"
+>
+  <div class="ds-stack">
+    <h1 class="ds-h1">箇所と外部資料のネットワーク</h1>
+    <p class="jt-graph-intro">
+      japanese-texts に収める全 {formatCount(layout.stats.passages)} 箇所（古今和歌集{' '}
+      {formatCount(layout.stats.groups['kokin'] ?? 0)} 件、小倉百人一首{' '}
+      {formatCount(layout.stats.groups['ogura-hyakunin'] ?? 0)} 件）と、6 つの外部資料にまたがる{' '}
+      {formatCount(layout.stats.external)} 件の関連リソースを、{formatCount(layout.stats.edges)}{' '}
+      本の辺で結んだネットワーク図です。節点の配置はビルド時に固定シードの力学モデルで計算しています。各節点は箇所ページまたは外部資料へのリンクになっています（未公開の古注釈ノードは注釈対象の箇所ページへリンクします）。破線は 2 作品間の「同じ歌」候補（{formatCount(proposedCount)} 件）を示します。
+    </p>
+
+    <noscript>
+      <p class="jt-graph-noscript">
+        JavaScript が無効です。静的なネットワーク図の全体を表示しており、各節点から直接リンク先を開けます。拡大・縮小、ドラッグ移動、検索、隣接ノードの強調表示には JavaScript が必要です。
+      </p>
+    </noscript>
+
+    <section class="jt-graph-controls ds-card" id="graph-controls" hidden aria-label="グラフ操作">
+      <div class="jt-graph-toolbar">
+        <div class="jt-graph-search">
+          <label class="ds-label jt-graph-search-label" for="graph-search-input">
+            箇所を検索（番号または名称）
+          </label>
+          <div class="jt-graph-search-row">
+            <input
+              id="graph-search-input"
+              class="ds-input jt-graph-input"
+              type="search"
+              placeholder="例: 406, 7, 古今, 仮名序, Kokin"
+              autocomplete="off"
+            />
+            <button type="button" id="graph-search-clear" class="ds-btn ds-btn--secondary ds-btn--sm" hidden>
+              クリア
+            </button>
+          </div>
+        </div>
+        <div class="jt-graph-zoom" role="group" aria-label="拡大・縮小・リセット">
+          <button type="button" id="graph-zoom-in" class="ds-btn ds-btn--secondary ds-btn--sm" aria-label="拡大">
+            +
+          </button>
+          <button type="button" id="graph-zoom-out" class="ds-btn ds-btn--secondary ds-btn--sm" aria-label="縮小">
+            −
+          </button>
+          <button type="button" id="graph-zoom-reset" class="ds-btn ds-btn--secondary ds-btn--sm">
+            リセット
+          </button>
+        </div>
+      </div>
+      <div class="jt-graph-status-row">
+        <p id="graph-search-status" class="jt-graph-status" aria-live="polite"></p>
+        <p id="graph-hover-info" class="jt-graph-hover" aria-live="polite">
+          節点にカーソルを合わせるかフォーカスすると隣接する節点を強調表示します。ドラッグで移動、ホイールで拡大縮小できます。
+        </p>
+      </div>
+    </section>
+
+    <figure class="jt-graph-stage">
+      <svg
+        id="whole-graph-svg"
+        class="jt-graph-svg"
+        role="img"
+        aria-label={svgAriaLabel}
+        viewBox={`0 0 ${layout.width} ${layout.height}`}
+        width={layout.width}
+        height={layout.height}
+        data-width={layout.width}
+        data-height={layout.height}
+        data-lang="ja"
+        data-group-labels={JSON.stringify(Object.fromEntries(GROUP_LABEL_MAP))}
+      >
+        <title>{svgAriaLabel}</title>
+        <g class="jt-graph-edges" aria-hidden="true" set:html={edgeMarkup} />
+        <g class="jt-graph-nodes" set:html={nodeMarkup} />
+      </svg>
+    </figure>
+
+    <section class="ds-card jt-graph-legend" aria-labelledby="legend-heading">
+      <h2 id="legend-heading" class="ds-h2">凡例</h2>
+      <ul class="jt-legend-list">
+        {GROUP_META.map((item) => (
+          <li class="jt-legend-item">
+            <span class={`jt-legend-swatch g-${item.id}`} aria-hidden="true"></span>
+            <span class="jt-legend-label">{item.label}</span>
+            <span class="jt-legend-count">{formatCount(layout.stats.groups[item.id] ?? 0)}</span>
+          </li>
+        ))}
+        <li class="jt-legend-item">
+          <span class="jt-legend-line jt-legend-line--proposed" aria-hidden="true"></span>
+          <span class="jt-legend-label">「同じ歌」候補のリンク</span>
+          <span class="jt-legend-count">{formatCount(proposedCount)}</span>
+        </li>
+      </ul>
+    </section>
+  </div>
+
+  <script src={`${base}/graph.js`} defer></script>
+</Base>
+
+<style>
+  .jt-graph-intro {
+    max-width: 72ch;
+    margin: 0;
+    color: var(--ds-fg);
+  }
+
+  noscript {
+    display: block;
+  }
+
+  .jt-graph-noscript {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border-strong);
+    border-radius: var(--ds-radius);
+    color: var(--ds-fg);
+    font-size: 0.9375rem;
+  }
+
+  .jt-graph-controls {
+    padding: 1rem;
+  }
+
+  .jt-graph-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .jt-graph-search {
+    flex: 1 1 18rem;
+    min-width: 14rem;
+  }
+
+  .jt-graph-search-label {
+    margin-bottom: 0.25rem;
+  }
+
+  .jt-graph-search-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .jt-graph-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.9375rem;
+  }
+
+  .jt-graph-toolbar .ds-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .jt-graph-zoom {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .jt-graph-status-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-top: 0.625rem;
+    font-size: 0.875rem;
+    color: var(--ds-fg-muted);
+  }
+
+  .jt-graph-status,
+  .jt-graph-hover {
+    margin: 0;
+  }
+
+  .jt-graph-stage {
+    margin: 0;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border-strong);
+    border-radius: var(--ds-radius);
+    overflow: hidden;
+  }
+
+  .jt-graph-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 75vh;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .jt-graph-svg.is-interactive {
+    cursor: grab;
+  }
+
+  .jt-graph-svg.is-panning {
+    cursor: grabbing;
+  }
+
+  :global(.jt-graph-edges line) {
+    stroke: var(--g-edge);
+    stroke-width: 0.8;
+    stroke-opacity: 0.7;
+  }
+
+  :global(.jt-graph-edges line.p) {
+    stroke: var(--g-edge-proposed);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 3;
+    stroke-opacity: 0.9;
+  }
+
+  :global(.jt-graph-nodes a.n) {
+    cursor: pointer;
+    outline: none;
+  }
+
+  :global(.jt-graph-nodes a.n circle) {
+    stroke: var(--ds-surface);
+    stroke-width: 0.7;
+    transition: opacity 0.12s ease;
+  }
+
+  :global(.jt-graph-nodes a.n:focus-visible circle) {
+    stroke: var(--ds-ring);
+    stroke-width: 2.5;
+  }
+
+  :global(.jt-graph-nodes a.g-kokin circle) { fill: var(--g-kokin); }
+  :global(.jt-graph-nodes a.g-ogura-hyakunin circle) { fill: var(--g-ogura); }
+  :global(.jt-graph-nodes a.g-wakatext circle) { fill: var(--g-wakatext); }
+  :global(.jt-graph-nodes a.g-jpsearch circle) { fill: var(--g-jpsearch); }
+  :global(.jt-graph-nodes a.g-dlm-poem circle) { fill: var(--g-dlm-poem); }
+  :global(.jt-graph-nodes a.g-dlm-spot circle) { fill: var(--g-dlm-spot); }
+  :global(.jt-graph-nodes a.g-linkdata circle) { fill: var(--g-linkdata); }
+  :global(.jt-graph-nodes a.g-kochu circle) { fill: var(--g-kochu); }
+
+  /* Interactive highlight states controlled by public/graph.js */
+  :global(.jt-graph-svg.has-hover .jt-graph-nodes a.n) {
+    opacity: 0.16;
+  }
+  :global(.jt-graph-svg.has-hover .jt-graph-edges line) {
+    opacity: 0.08;
+  }
+  :global(.jt-graph-svg.has-hover .jt-graph-nodes a.n.is-active),
+  :global(.jt-graph-svg.has-hover .jt-graph-nodes a.n.is-neighbour) {
+    opacity: 1;
+  }
+  :global(.jt-graph-svg.has-hover .jt-graph-nodes a.n.is-active circle) {
+    stroke: var(--ds-fg);
+    stroke-width: 2.2;
+  }
+  :global(.jt-graph-svg.has-hover .jt-graph-nodes a.n.is-neighbour circle) {
+    stroke: var(--ds-fg);
+    stroke-width: 1.4;
+  }
+  :global(.jt-graph-svg.has-hover .jt-graph-edges line.is-active-edge) {
+    opacity: 1;
+    stroke: var(--ds-primary);
+    stroke-width: 1.8;
+  }
+  :global(.jt-graph-svg.has-hover .jt-graph-edges line.p.is-active-edge) {
+    stroke: var(--g-edge-proposed);
+    stroke-width: 2.2;
+  }
+
+  :global(.jt-graph-svg.has-search .jt-graph-nodes a.n) {
+    opacity: 0.14;
+  }
+  :global(.jt-graph-svg.has-search .jt-graph-edges line) {
+    opacity: 0.08;
+  }
+  :global(.jt-graph-svg.has-search .jt-graph-nodes a.n.is-match) {
+    opacity: 1;
+  }
+  :global(.jt-graph-svg.has-search .jt-graph-nodes a.n.is-match circle) {
+    stroke: var(--ds-fg);
+    stroke-width: 2.4;
+  }
+  :global(.jt-graph-svg.has-search.has-hover .jt-graph-nodes a.n.is-active),
+  :global(.jt-graph-svg.has-search.has-hover .jt-graph-nodes a.n.is-neighbour) {
+    opacity: 1;
+  }
+
+  .jt-graph-legend {
+    padding: 1rem 1.25rem;
+  }
+
+  .jt-legend-list {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 0.5rem 1.25rem;
+  }
+
+  .jt-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--ds-fg);
+  }
+
+  .jt-legend-swatch {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 9999px;
+    flex: 0 0 auto;
+    border: 1px solid var(--ds-border-strong);
+  }
+
+  .jt-legend-swatch.g-kokin { background: var(--g-kokin); }
+  .jt-legend-swatch.g-ogura-hyakunin { background: var(--g-ogura); }
+  .jt-legend-swatch.g-wakatext { background: var(--g-wakatext); }
+  .jt-legend-swatch.g-jpsearch { background: var(--g-jpsearch); }
+  .jt-legend-swatch.g-dlm-poem { background: var(--g-dlm-poem); }
+  .jt-legend-swatch.g-dlm-spot { background: var(--g-dlm-spot); }
+  .jt-legend-swatch.g-linkdata { background: var(--g-linkdata); }
+  .jt-legend-swatch.g-kochu { background: var(--g-kochu); }
+
+  .jt-legend-line {
+    width: 1.25rem;
+    height: 0;
+    flex: 0 0 auto;
+    border-top: 2px dashed var(--g-edge-proposed);
+  }
+
+  .jt-legend-label {
+    flex: 1 1 auto;
+  }
+
+  .jt-legend-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--ds-fg-muted);
+  }
+</style>

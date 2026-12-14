@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Parser, Store } from 'n3';
@@ -7,6 +7,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 const TTL_PATH = join(ROOT, 'public', 'japanese-texts.ttl');
 const PLACE_LABELS_PATH = join(ROOT, 'data', 'place-labels.json');
+const PLACES_PATH = join(ROOT, 'data', 'places.json');
+const TEXTS_DIR = join(ROOT, 'data', 'texts');
 const OUT_DIR = join(ROOT, 'data', 'build');
 
 const NS = {
@@ -162,6 +164,17 @@ function compareNumbers(a, b) {
 function main() {
   const ttl = readFileSync(TTL_PATH, 'utf8');
   const placeLabels = JSON.parse(readFileSync(PLACE_LABELS_PATH, 'utf8'));
+  const placesData = existsSync(PLACES_PATH)
+    ? JSON.parse(readFileSync(PLACES_PATH, 'utf8')).places ?? {}
+    : {};
+
+  const workTexts = new Map();
+  for (const slug of ['kokin', 'ogura-hyakunin']) {
+    const textPath = join(TEXTS_DIR, `${slug}.json`);
+    if (existsSync(textPath)) {
+      workTexts.set(slug, JSON.parse(readFileSync(textPath, 'utf8')));
+    }
+  }
 
   const parser = new Parser({ blankNodePrefix: '' });
   const store = new Store(parser.parse(ttl));
@@ -230,6 +243,19 @@ function main() {
       url = urlTerm.value;
     }
 
+    let text = null;
+    if (kind === 'poem') {
+      const textFile = workTexts.get(workSlug);
+      const poemEntry = textFile?.poems?.[number];
+      if (poemEntry) {
+        text = {
+          lines: poemEntry.lines,
+          author: poemEntry.author ?? null,
+          source: textFile.source,
+        };
+      }
+    }
+
     passages.set(uri, {
       uri,
       path,
@@ -239,6 +265,7 @@ function main() {
       label,
       numbering,
       url,
+      text,
       prev: null,
       next: null,
       links: [],
@@ -350,13 +377,25 @@ function main() {
     }
   }
 
-  function spotLabel(spotUri) {
+  function spotKey(spotUri) {
     const id = spotUri.replace('https://digital-literary-map-of-japan.github.io/spots/', '').replace(/\/$/, '');
-    const lbl = placeLabels[`dlm-spot:${id}`];
+    return `dlm-spot:${id}`;
+  }
+
+  function spotLabel(spotUri) {
+    const lbl = placeLabels[spotKey(spotUri)];
     if (!lbl) {
       throw new Error(`Missing place label in data/place-labels.json for ${spotUri}`);
     }
     return { ja: lbl.ja, en: lbl.en };
+  }
+
+  function spotCoords(spotUri) {
+    const entry = placesData[spotKey(spotUri)];
+    if (!entry || typeof entry.lat !== 'number' || typeof entry.lon !== 'number') {
+      return null;
+    }
+    return { lat: entry.lat, lon: entry.lon };
   }
 
   function labelFor(sourceId, targetId) {
@@ -432,6 +471,7 @@ function main() {
     const objPassage = passages.get(rel.objectId);
 
     if (subjPassage) {
+      const coords = rel.objectSource === 'dlm-spot' ? spotCoords(rel.objectId) : null;
       subjPassage.links.push({
         source: rel.objectSource,
         direction: 'out',
@@ -439,6 +479,7 @@ function main() {
         target: rel.objectId,
         open: openUrlFor(rel.objectSource, rel.objectId),
         label: labelFor(rel.objectSource, rel.objectId),
+        ...(coords ? { lat: coords.lat, lon: coords.lon } : {}),
         status: rel.status,
         method: rel.method,
         score: rel.score,
@@ -447,6 +488,7 @@ function main() {
     }
 
     if (objPassage) {
+      const coords = rel.subjectSource === 'dlm-spot' ? spotCoords(rel.subjectId) : null;
       objPassage.links.push({
         source: rel.subjectSource,
         direction: 'in',
@@ -454,6 +496,7 @@ function main() {
         target: rel.subjectId,
         open: openUrlFor(rel.subjectSource, rel.subjectId),
         label: labelFor(rel.subjectSource, rel.subjectId),
+        ...(coords ? { lat: coords.lat, lon: coords.lon } : {}),
         status: rel.status,
         method: rel.method,
         score: rel.score,
@@ -464,6 +507,7 @@ function main() {
       if (rel.relation === 'identifies' && rel.subjectSource === 'dlm-poem') {
         const placeRels = dlmPoemPlaces.get(rel.subjectId) ?? [];
         for (const pl of placeRels) {
+          const placeCoords = spotCoords(pl.objectId);
           objPassage.links.push({
             source: 'dlm-spot',
             direction: 'out',
@@ -471,6 +515,7 @@ function main() {
             target: pl.objectId,
             open: openUrlFor('dlm-spot', pl.objectId),
             label: spotLabel(pl.objectId),
+            ...(placeCoords ? { lat: placeCoords.lat, lon: placeCoords.lon } : {}),
             status: pl.status,
             method: pl.method,
             score: pl.score,

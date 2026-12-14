@@ -1,0 +1,673 @@
+---
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { egoGraph, type PlacesInput } from '../lib/ego-graph';
+
+// Props are fixed: do not change them.
+export interface Props { passage: any; sources: any[]; lang?: 'ja' | 'en' }
+
+// Module-level cache for build-time static data
+let cachedPlaces: PlacesInput | null | undefined;
+
+function loadPlaces(): PlacesInput | null {
+  if (cachedPlaces !== undefined) return cachedPlaces;
+  const placesPath = join(process.cwd(), 'data', 'places.json');
+  cachedPlaces = existsSync(placesPath)
+    ? (JSON.parse(readFileSync(placesPath, 'utf8')) as PlacesInput)
+    : null;
+  return cachedPlaces;
+}
+
+const KNOWN_SOURCES = new Set([
+  'center',
+  'japanese-texts',
+  'wakatext',
+  'jpsearch',
+  'shohon',
+  'dlm-poem',
+  'dlm-spot',
+  'linkdata',
+  'kochu',
+]);
+
+function sourceClass(sourceId: string): string {
+  return KNOWN_SOURCES.has(sourceId) ? `jt-src--${sourceId}` : 'jt-src--other';
+}
+
+const { passage, sources, lang = 'ja' } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const placesData = loadPlaces();
+const graph = egoGraph(passage, sources, placesData, { lang, baseUrl });
+
+const safeId = String(passage.path ?? 'passage').replace(/[^a-zA-Z0-9_-]/g, '-');
+const netTitleId = `jt-net-title-${safeId}`;
+const netDescId = `jt-net-desc-${safeId}`;
+
+const neighborCount = graph.nodes.filter((n) => n.ring > 0).length;
+const centerName = graph.nodes[0]?.fullLabel ?? '';
+
+const netTitle =
+  lang === 'en'
+    ? `Linked resources network for ${centerName}`
+    : `${centerName} の関連リソース図`;
+
+const netDesc =
+  lang === 'en'
+    ? `Radial diagram with ${centerName} at the centre and ${neighborCount} linked resources grouped by source. Dashed lines mark proposed relations.`
+    : `中央に ${centerName} を置き、${neighborCount} 件の関連リソースをデータソース別に放射状に結んだ図。破線は候補（未確認）の関係を示す。`;
+
+const ring1Node = graph.nodes.find((n) => n.ring === 1);
+const ring2Node = graph.nodes.find((n) => n.ring === 2);
+const R1 = ring1Node ? Math.hypot(ring1Node.x - graph.cx, ring1Node.y - graph.cy) : 0;
+const R2 = ring2Node ? Math.hypot(ring2Node.x - graph.cx, ring2Node.y - graph.cy) : 0;
+---
+
+{neighborCount > 0 && (
+  <figure class="jt-passage-graph">
+    <div class="jt-svg-wrap">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox={`0 0 ${graph.width} ${graph.height}`}
+        role="img"
+        aria-labelledby={`${netTitleId} ${netDescId}`}
+        class="jt-ego-svg"
+      >
+        <title id={netTitleId}>{netTitle}</title>
+        <desc id={netDescId}>{netDesc}</desc>
+
+        <g class="jt-ego-guides" aria-hidden="true">
+          {R1 > 0 && (
+            <circle
+              cx={graph.cx}
+              cy={graph.cy}
+              r={R1.toFixed(1)}
+              class="jt-ego-guide"
+            />
+          )}
+          {R2 > 0 && (
+            <circle
+              cx={graph.cx}
+              cy={graph.cy}
+              r={R2.toFixed(1)}
+              class="jt-ego-guide"
+            />
+          )}
+        </g>
+
+        <g class="jt-ego-edges">
+          {graph.edges.map((edge) => {
+            const isProposed = edge.status === 'proposed';
+            return (
+              <g class:list={['jt-ego-edge', { 'jt-ego-edge--proposed': isProposed }]}>
+                <title>
+                  {edge.relationLabel}
+                  {isProposed
+                    ? lang === 'en'
+                      ? ' (proposed)'
+                      : '（候補・未確認）'
+                    : ''}
+                </title>
+                <line
+                  x1={edge.x1.toFixed(1)}
+                  y1={edge.y1.toFixed(1)}
+                  x2={edge.x2.toFixed(1)}
+                  y2={edge.y2.toFixed(1)}
+                  class="jt-ego-edge-line"
+                />
+                {edge.showLabel && (
+                  <text
+                    x={edge.labelX.toFixed(1)}
+                    y={edge.labelY.toFixed(1)}
+                    text-anchor="middle"
+                    class="jt-ego-edge-label"
+                  >
+                    {edge.relationLabel}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+        </g>
+
+        <g class="jt-ego-nodes">
+          {graph.nodes.map((node) => {
+            const srcCls = sourceClass(node.source);
+
+            if (node.kind === 'center') {
+              return (
+                <g class="jt-ego-center" aria-label={node.fullLabel}>
+                  <title>{node.fullLabel}</title>
+                  <circle
+                    cx={node.x.toFixed(1)}
+                    cy={node.y.toFixed(1)}
+                    r={node.r}
+                    class:list={['jt-ego-dot', 'jt-ego-dot--center', srcCls]}
+                  />
+                </g>
+              );
+            }
+
+            const circleEl = (
+              <circle
+                cx={node.x.toFixed(1)}
+                cy={node.y.toFixed(1)}
+                r={node.r}
+                class:list={[
+                  'jt-ego-dot',
+                  srcCls,
+                  { 'jt-ego-dot--dashed': Boolean(node.style.dashed) },
+                ]}
+              />
+            );
+
+            const labelEl = (
+              <text
+                x={node.labelX.toFixed(1)}
+                y={node.labelY.toFixed(1)}
+                text-anchor={node.labelAnchor}
+                class:list={[
+                  'jt-ego-node-label',
+                  { 'jt-ego-node-label--place': node.kind === 'place' },
+                ]}
+              >
+                {node.label}
+              </text>
+            );
+
+            if (node.href) {
+              return (
+                <a href={node.href} class="jt-ego-node">
+                  <title>{node.fullLabel}</title>
+                  {circleEl}
+                  {labelEl}
+                </a>
+              );
+            }
+
+            return (
+              <g class="jt-ego-node jt-ego-node--unpublished">
+                <title>
+                  {node.fullLabel}
+                  {lang === 'en' ? ' (unpublished)' : '（未公開）'}
+                </title>
+                {circleEl}
+                {labelEl}
+              </g>
+            );
+          })}
+        </g>
+      </svg>
+    </div>
+
+    <figcaption class="jt-graph-legend">
+      <ul class="jt-legend-sources" aria-label={lang === 'en' ? 'Sources' : 'データソース凡例'}>
+        {graph.legendSources.map((src) => (
+          <li class="jt-legend-item">
+            <span
+              class:list={[
+                'jt-legend-swatch',
+                sourceClass(src.id),
+                { 'jt-legend-swatch--dashed': Boolean(src.style.dashed) },
+              ]}
+              aria-hidden="true"
+            />
+            <span class="jt-legend-name">
+              {lang === 'en' ? src.name.en : src.name.ja}
+              <span class="jt-legend-count">({src.count})</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div class="jt-legend-lines">
+        <span class="jt-legend-line-item">
+          <span class="jt-legend-line jt-legend-line--verified" aria-hidden="true" />
+          <span>{lang === 'en' ? 'verified' : '確認済み / verified'}</span>
+        </span>
+        {graph.hasProposed && (
+          <span class="jt-legend-line-item">
+            <span class="jt-legend-line jt-legend-line--proposed" aria-hidden="true" />
+            <span>{lang === 'en' ? 'proposed (not checked)' : '候補（未確認） / proposed'}</span>
+          </span>
+        )}
+        {graph.hasUnpublished && (
+          <span class="jt-legend-line-item">
+            <span class="jt-legend-swatch jt-legend-swatch--dashed jt-legend-swatch--inline" aria-hidden="true" />
+            <span>{lang === 'en' ? 'unpublished' : '未公開 / unpublished'}</span>
+          </span>
+        )}
+      </div>
+    </figcaption>
+  </figure>
+)}
+
+<style>
+  .jt-passage-graph {
+    margin: 0;
+  }
+
+  .jt-svg-wrap {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .jt-ego-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--ds-font-sans);
+  }
+
+  .jt-ego-guide {
+    fill: none;
+    stroke: var(--ds-border);
+    stroke-width: 1;
+    stroke-dasharray: 2 4;
+  }
+
+  .jt-ego-edge-line {
+    stroke: var(--ds-gray-500);
+    stroke-width: 1.4;
+  }
+
+  .jt-ego-edge--proposed .jt-ego-edge-line {
+    stroke: var(--ds-primary);
+    stroke-width: 1.8;
+    stroke-dasharray: 6 4;
+  }
+
+  .jt-ego-dot {
+    stroke-width: 2;
+  }
+
+  .jt-ego-dot--center {
+    stroke-width: 2.5;
+  }
+
+  .jt-ego-dot--dashed {
+    stroke-dasharray: 3 2;
+  }
+
+  /* Source colours (light mode) using DS tokens */
+  .jt-ego-dot.jt-src--center {
+    fill: var(--ds-title-band);
+    stroke: var(--ds-accent);
+  }
+  .jt-ego-dot.jt-src--japanese-texts {
+    fill: var(--ds-blue-100);
+    stroke: var(--ds-blue-800);
+  }
+  .jt-ego-dot.jt-src--wakatext {
+    fill: var(--ds-blue-50);
+    stroke: var(--ds-blue-700);
+  }
+  .jt-ego-dot.jt-src--jpsearch {
+    fill: var(--ds-surface);
+    stroke: var(--ds-blue-600);
+  }
+  .jt-ego-dot.jt-src--shohon {
+    fill: var(--ds-surface-2);
+    stroke: var(--ds-gray-700);
+  }
+  .jt-ego-dot.jt-src--dlm-poem {
+    fill: var(--ds-blue-200);
+    stroke: var(--ds-blue-900);
+  }
+  .jt-ego-dot.jt-src--dlm-spot {
+    fill: var(--ds-blue-700);
+    stroke: var(--ds-blue-950);
+  }
+  .jt-ego-dot.jt-src--linkdata {
+    fill: var(--ds-gray-100);
+    stroke: var(--ds-gray-600);
+  }
+  .jt-ego-dot.jt-src--kochu {
+    fill: var(--ds-gray-50);
+    stroke: var(--ds-gray-500);
+  }
+  .jt-ego-dot.jt-src--other {
+    fill: var(--ds-surface);
+    stroke: var(--ds-gray-600);
+  }
+
+  .jt-legend-swatch.jt-src--japanese-texts {
+    background: var(--ds-blue-100);
+    border-color: var(--ds-blue-800);
+  }
+  .jt-legend-swatch.jt-src--wakatext {
+    background: var(--ds-blue-50);
+    border-color: var(--ds-blue-700);
+  }
+  .jt-legend-swatch.jt-src--jpsearch {
+    background: var(--ds-surface);
+    border-color: var(--ds-blue-600);
+  }
+  .jt-legend-swatch.jt-src--shohon {
+    background: var(--ds-surface-2);
+    border-color: var(--ds-gray-700);
+  }
+  .jt-legend-swatch.jt-src--dlm-poem {
+    background: var(--ds-blue-200);
+    border-color: var(--ds-blue-900);
+  }
+  .jt-legend-swatch.jt-src--dlm-spot {
+    background: var(--ds-blue-700);
+    border-color: var(--ds-blue-950);
+  }
+  .jt-legend-swatch.jt-src--linkdata {
+    background: var(--ds-gray-100);
+    border-color: var(--ds-gray-600);
+  }
+  .jt-legend-swatch.jt-src--kochu {
+    background: var(--ds-gray-50);
+    border-color: var(--ds-gray-500);
+  }
+  .jt-legend-swatch.jt-src--other {
+    background: var(--ds-surface);
+    border-color: var(--ds-gray-600);
+  }
+
+  /* Dark mode overrides (manual .dark class) */
+  :global(:root.dark) .jt-ego-edge-line {
+    stroke: var(--ds-border-strong);
+  }
+  :global(:root.dark) .jt-ego-dot.jt-src--center {
+    fill: var(--ds-blue-700);
+    stroke: var(--ds-accent);
+  }
+  :global(:root.dark) .jt-ego-dot.jt-src--japanese-texts {
+    fill: var(--ds-blue-900);
+    stroke: var(--ds-blue-300);
+  }
+  :global(:root.dark) .jt-ego-dot.jt-src--wakatext {
+    fill: var(--ds-blue-950);
+    stroke: var(--ds-blue-400);
+  }
+  :global(:root.dark) .jt-ego-dot.jt-src--jpsearch {
+    fill: var(--ds-surface);
+    stroke: var(--ds-blue-300);
+  }
+  :global(:root.dark) .jt-ego-dot.jt-src--shohon {
+    fill: var(--ds-surface-2);
+    stroke: var(--ds-gray-300);
+  }
+  :global(:root.dark) .jt-ego-dot.jt-src--dlm-poem {
+    fill: var(--ds-blue-800);
+    stroke: var(--ds-blue-200);
+  }
+  :global(:root.dark) .jt-ego-dot.jt-src--dlm-spot {
+    fill: var(--ds-primary);
+    stroke: var(--ds-blue-50);
+  }
+  :global(:root.dark) .jt-ego-dot.jt-src--linkdata {
+    fill: var(--ds-surface-2);
+    stroke: var(--ds-border-strong);
+  }
+  :global(:root.dark) .jt-ego-dot.jt-src--kochu {
+    fill: var(--ds-surface);
+    stroke: var(--ds-fg-muted);
+  }
+  :global(:root.dark) .jt-ego-dot.jt-src--other {
+    fill: var(--ds-surface);
+    stroke: var(--ds-border-strong);
+  }
+
+  :global(:root.dark) .jt-legend-swatch.jt-src--japanese-texts {
+    background: var(--ds-blue-900);
+    border-color: var(--ds-blue-300);
+  }
+  :global(:root.dark) .jt-legend-swatch.jt-src--wakatext {
+    background: var(--ds-blue-950);
+    border-color: var(--ds-blue-400);
+  }
+  :global(:root.dark) .jt-legend-swatch.jt-src--jpsearch {
+    background: var(--ds-surface);
+    border-color: var(--ds-blue-300);
+  }
+  :global(:root.dark) .jt-legend-swatch.jt-src--shohon {
+    background: var(--ds-surface-2);
+    border-color: var(--ds-gray-300);
+  }
+  :global(:root.dark) .jt-legend-swatch.jt-src--dlm-poem {
+    background: var(--ds-blue-800);
+    border-color: var(--ds-blue-200);
+  }
+  :global(:root.dark) .jt-legend-swatch.jt-src--dlm-spot {
+    background: var(--ds-primary);
+    border-color: var(--ds-blue-50);
+  }
+  :global(:root.dark) .jt-legend-swatch.jt-src--linkdata {
+    background: var(--ds-surface-2);
+    border-color: var(--ds-border-strong);
+  }
+  :global(:root.dark) .jt-legend-swatch.jt-src--kochu,
+  :global(:root.dark) .jt-legend-swatch--inline {
+    background: var(--ds-surface);
+    border-color: var(--ds-fg-muted);
+  }
+  :global(:root.dark) .jt-legend-swatch.jt-src--other {
+    background: var(--ds-surface);
+    border-color: var(--ds-border-strong);
+  }
+  :global(:root.dark) .jt-legend-line {
+    border-top-color: var(--ds-border-strong);
+  }
+  :global(:root.dark) .jt-legend-line--proposed {
+    border-top-color: var(--ds-primary);
+  }
+
+  /* Dark mode overrides (system preference unless .light is set) */
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not(.light)) .jt-ego-edge-line {
+      stroke: var(--ds-border-strong);
+    }
+    :global(:root:not(.light)) .jt-ego-dot.jt-src--center {
+      fill: var(--ds-blue-700);
+      stroke: var(--ds-accent);
+    }
+    :global(:root:not(.light)) .jt-ego-dot.jt-src--japanese-texts {
+      fill: var(--ds-blue-900);
+      stroke: var(--ds-blue-300);
+    }
+    :global(:root:not(.light)) .jt-ego-dot.jt-src--wakatext {
+      fill: var(--ds-blue-950);
+      stroke: var(--ds-blue-400);
+    }
+    :global(:root:not(.light)) .jt-ego-dot.jt-src--jpsearch {
+      fill: var(--ds-surface);
+      stroke: var(--ds-blue-300);
+    }
+    :global(:root:not(.light)) .jt-ego-dot.jt-src--shohon {
+      fill: var(--ds-surface-2);
+      stroke: var(--ds-gray-300);
+    }
+    :global(:root:not(.light)) .jt-ego-dot.jt-src--dlm-poem {
+      fill: var(--ds-blue-800);
+      stroke: var(--ds-blue-200);
+    }
+    :global(:root:not(.light)) .jt-ego-dot.jt-src--dlm-spot {
+      fill: var(--ds-primary);
+      stroke: var(--ds-blue-50);
+    }
+    :global(:root:not(.light)) .jt-ego-dot.jt-src--linkdata {
+      fill: var(--ds-surface-2);
+      stroke: var(--ds-border-strong);
+    }
+    :global(:root:not(.light)) .jt-ego-dot.jt-src--kochu {
+      fill: var(--ds-surface);
+      stroke: var(--ds-fg-muted);
+    }
+    :global(:root:not(.light)) .jt-ego-dot.jt-src--other {
+      fill: var(--ds-surface);
+      stroke: var(--ds-border-strong);
+    }
+    :global(:root:not(.light)) .jt-legend-swatch.jt-src--japanese-texts {
+      background: var(--ds-blue-900);
+      border-color: var(--ds-blue-300);
+    }
+    :global(:root:not(.light)) .jt-legend-swatch.jt-src--wakatext {
+      background: var(--ds-blue-950);
+      border-color: var(--ds-blue-400);
+    }
+    :global(:root:not(.light)) .jt-legend-swatch.jt-src--jpsearch {
+      background: var(--ds-surface);
+      border-color: var(--ds-blue-300);
+    }
+    :global(:root:not(.light)) .jt-legend-swatch.jt-src--shohon {
+      background: var(--ds-surface-2);
+      border-color: var(--ds-gray-300);
+    }
+    :global(:root:not(.light)) .jt-legend-swatch.jt-src--dlm-poem {
+      background: var(--ds-blue-800);
+      border-color: var(--ds-blue-200);
+    }
+    :global(:root:not(.light)) .jt-legend-swatch.jt-src--dlm-spot {
+      background: var(--ds-primary);
+      border-color: var(--ds-blue-50);
+    }
+    :global(:root:not(.light)) .jt-legend-swatch.jt-src--linkdata {
+      background: var(--ds-surface-2);
+      border-color: var(--ds-border-strong);
+    }
+    :global(:root:not(.light)) .jt-legend-swatch.jt-src--kochu,
+    :global(:root:not(.light)) .jt-legend-swatch--inline {
+      background: var(--ds-surface);
+      border-color: var(--ds-fg-muted);
+    }
+    :global(:root:not(.light)) .jt-legend-swatch.jt-src--other {
+      background: var(--ds-surface);
+      border-color: var(--ds-border-strong);
+    }
+    :global(:root:not(.light)) .jt-legend-line {
+      border-top-color: var(--ds-border-strong);
+    }
+    :global(:root:not(.light)) .jt-legend-line--proposed {
+      border-top-color: var(--ds-primary);
+    }
+  }
+
+  .jt-ego-edge-label {
+    font-size: 12px;
+    fill: var(--ds-fg-muted);
+    paint-order: stroke;
+    stroke: var(--ds-bg);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+
+  .jt-ego-node {
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .jt-ego-node--unpublished {
+    cursor: default;
+  }
+
+  .jt-ego-node-label {
+    font-size: 15px;
+    font-weight: 500;
+    fill: var(--ds-fg);
+    paint-order: stroke;
+    stroke: var(--ds-bg);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+
+  .jt-ego-node-label--place {
+    font-weight: 600;
+  }
+
+  a.jt-ego-node:hover .jt-ego-node-label,
+  a.jt-ego-node:focus-visible .jt-ego-node-label {
+    fill: var(--ds-primary);
+    text-decoration: underline;
+  }
+
+  a.jt-ego-node:hover circle,
+  a.jt-ego-node:focus-visible circle {
+    stroke: var(--ds-primary);
+    stroke-width: 3px;
+  }
+
+  a.jt-ego-node:focus-visible {
+    outline: 2px solid var(--ds-ring);
+    outline-offset: 2px;
+  }
+
+  .jt-graph-legend {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--ds-border);
+    font-size: 0.85rem;
+    color: var(--ds-fg-muted);
+  }
+
+  .jt-legend-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .jt-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .jt-legend-swatch {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 9999px;
+    border: 2px solid var(--ds-gray-500);
+    flex-shrink: 0;
+  }
+
+  .jt-legend-swatch--dashed {
+    border-style: dashed;
+  }
+
+  .jt-legend-swatch--inline {
+    background: var(--ds-gray-50);
+    border-color: var(--ds-gray-500);
+  }
+
+  .jt-legend-name {
+    color: var(--ds-fg);
+  }
+
+  .jt-legend-count {
+    margin-left: 0.25rem;
+    color: var(--ds-fg-muted);
+  }
+
+  .jt-legend-lines {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    margin-top: 0.5rem;
+    font-size: 0.82rem;
+  }
+
+  .jt-legend-line-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .jt-legend-line {
+    display: inline-block;
+    width: 1.5rem;
+    height: 0;
+    border-top: 2px solid var(--ds-gray-500);
+  }
+
+  .jt-legend-line--proposed {
+    border-top-style: dashed;
+    border-top-color: var(--ds-primary);
+  }
+</style>

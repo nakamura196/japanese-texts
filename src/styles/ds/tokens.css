@@ -1,0 +1,100 @@
+/*
+ * Vendored from https://github.com/nakamura196/ldas-design-system commit f1b1a04 (v0.8.0), MIT.
+ * Do not edit; re-copy to update.
+ * Change: Google Fonts @import removed (Endings: no view-time external resources).
+ */
+
+/*
+ * @nakamura196/react-ui — design tokens
+ * 東京大学 Visual Identity Guidelines (2024-06) の配色・書体に倣う。
+ * 方向性は "Structured"(青+黄を差し色、白黒を基調=知的)。ロゴ/シンボルマークは不使用。
+ *
+ * 使い方(各アプリ):
+ *   1) グローバルCSSで `@import '@nakamura196/react-ui/styles.css';`
+ *   2) Tailwind v4 に DS のソースを走査させる:
+ *        @source '../../node_modules/@nakamura196/react-ui/src';
+ *   3) Noto Sans JP / Noto Serif JP を読み込み、--ds-font-* を上書き(任意・推奨)
+ */
+
+:root {
+  /* --- UTokyo brand (raw) --- */
+  --ds-blue: #0b8bee; /* UTokyo Blue (PANTONE 2194C) */
+  --ds-yellow: #ffcd00; /* UTokyo Yellow (PANTONE 116C) */
+
+  /* UTokyo Blue tonal scale (p.28) */
+  --ds-blue-50: #e7f3fd;
+  --ds-blue-100: #cee8fc;
+  --ds-blue-200: #b6dcfa;
+  --ds-blue-300: #9dd1f8;
+  --ds-blue-400: #6db9f5;
+  --ds-blue-500: #3ca2f1;
+  --ds-blue-600: #0b8bee;
+  --ds-blue-700: #096fbe;
+  --ds-blue-800: #07538f;
+  --ds-blue-900: #04385f;
+  --ds-blue-950: #021c30;
+
+  /* Neutral (blue-grey) scale. Used for text, lines and surfaces of app screens
+   * (archivebase's .ds-look copies these values).
+   * Text: 500 or darker (500 = 4.81:1 on gray-100, 5.41:1 on white).
+   * 400 is for lines and icons only (3.30:1 on gray-100, 3.70:1 on white,
+   * WCAG 1.4.11); never for text. Checked by `npm run check:contrast`. */
+  --ds-gray-50: #f7f9fb;
+  --ds-gray-100: #eef2f7;
+  --ds-gray-200: #e2e8f0;
+  --ds-gray-300: #cbd5e1;
+  --ds-gray-400: #788699;
+  --ds-gray-500: #5d6b80;
+  --ds-gray-600: #51607a;
+  --ds-gray-700: #3a4656;
+  --ds-gray-800: #1e2a3b;
+  --ds-gray-900: #182026;
+  --ds-gray-950: #0b1220;
+
+  /* --- semantic (light) --- */
+  --ds-bg: #ffffff;
+  --ds-surface: #f7f9fb;
+  --ds-surface-2: #eef2f7;
+  --ds-border: #e2e8f0; /* dividers between blocks: decoration, no contrast minimum */
+  /* boundary of a form control (input, select, secondary button): 3:1 or more
+   * against the ground (WCAG 1.4.11) */
+  --ds-border-strong: var(--ds-gray-400);
+  --ds-band: #eef2f7; /* 紹介・案内の頁で白と交互に置く帯(design-guidelines.md 1d) */
+  --ds-title-band: var(--ds-blue-900); /* 濃青のタイトル帯。白字 11:1 以上、黄の罫 8.06:1 */
+  --ds-fg: #1a1a1a;
+  --ds-fg-muted: #51607a;
+  /* 白字を載せる地・白地の上の文字は blue-700 以上(blue-600 と白は 3.53:1 で 4.5:1 未満) */
+  --ds-primary: var(--ds-blue-700);
+  --ds-primary-hover: var(--ds-blue-800);
+  --ds-primary-fg: #ffffff;
+  --ds-accent: var(--ds-yellow);
+  /* focus ring: 3:1 or more against the ground (WCAG 1.4.11). blue-500 was 2.75:1 on white */
+  --ds-ring: var(--ds-blue-700);
+
+  /* --- typography --- */
+  /* アプリが next/font で Noto を読み込み、これらを上書きするのを推奨 */
+  --ds-font-sans: "Noto Sans JP", ui-sans-serif, system-ui, -apple-system,
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  --ds-font-serif: "Noto Serif JP", ui-serif, Georgia, "Hiragino Mincho ProN",
+    "Yu Mincho", serif;
+
+  --ds-radius: 0.5rem;
+}
+
+.dark {
+  /* ダークは UTokyo の濃青を基調(p.13 の dark 背景) */
+  --ds-bg: #010e18;
+  --ds-surface: #021c30;
+  --ds-surface-2: #032a47;
+  --ds-border: #04385f;
+  --ds-border-strong: #4f81ab;
+  --ds-band: #021c30;
+  --ds-title-band: #011322;
+  --ds-fg: #e7f3fd;
+  --ds-fg-muted: #9dd1f8;
+  --ds-primary: #3ca2f1;
+  --ds-primary-hover: #6db9f5;
+  --ds-primary-fg: #010e18;
+  --ds-accent: #ffd733;
+  --ds-ring: #6db9f5;
+}

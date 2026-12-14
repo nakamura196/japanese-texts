@@ -1,11 +1,24 @@
 ---
-interface Props {
+import '../styles/ds/static.css';
+import '../styles/site.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+export interface Alternates {
+  ja: string;
+  en: string;
+  xDefault?: string;
+}
+
+export interface Props {
   title: string;
   lang?: 'en' | 'ja';
   alternate?: string;
+  alternates?: Alternates;
+  path?: string;
 }
 
-const { title, lang = 'en', alternate } = Astro.props;
+const { title, lang = 'ja', alternate, alternates, path } = Astro.props;
 ---
 <!DOCTYPE html>
 <html lang={lang}>
@@ -13,29 +26,20 @@ const { title, lang = 'en', alternate } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>{title}</title>
+    {alternates && (
+      <>
+        <link rel="alternate" hreflang="ja" href={alternates.ja} />
+        <link rel="alternate" hreflang="en" href={alternates.en} />
+        <link rel="alternate" hreflang="x-default" href={alternates.xDefault ?? alternates.ja} />
+      </>
+    )}
     {alternate && <link rel="alternate" type="text/turtle" href={alternate} />}
-    <style is:global>
-      body {
-        font: 16px/1.7 system-ui, sans-serif;
-        max-width: 760px;
-        margin: 40px auto;
-        padding: 0 20px;
-        color: #1b2433;
-      }
-      html[lang="ja"] body {
-        line-height: 1.8;
-      }
-      code {
-        background: #f2eee6;
-        padding: 1px 5px;
-        border-radius: 4px;
-      }
-      a {
-        color: #9a3a22;
-      }
-    </style>
   </head>
-  <body>
-    <slot />
+  <body class="jt-shell">
+    <SiteHeader lang={lang} path={path} />
+    <main class="ds-container ds-section">
+      <slot />
+    </main>
+    <SiteFooter lang={lang} />
   </body>
 </html>

@@ -321,10 +321,10 @@ export function renderMapSvg(graph: GraphData, lang: Lang): string {
   // Arrowhead markers
   parts.push(`<defs>
   <marker id="arrow-verified" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#475569" />
+    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="var(--ds-fg-muted)" />
   </marker>
   <marker id="arrow-proposed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#9a3a22" />
+    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="var(--jt-proposed)" />
   </marker>
 </defs>`);
 
@@ -336,10 +336,10 @@ export function renderMapSvg(graph: GraphData, lang: Lang): string {
     const hx2 = Math.max(...hubBoxes.map((b) => b.x + b.w)) + 14;
     const hy2 = Math.max(...hubBoxes.map((b) => b.y + b.h)) + 14;
     parts.push(
-      `<rect x="${hx1}" y="${hy1}" width="${hx2 - hx1}" height="${hy2 - hy1}" rx="10" fill="#fcf8f3" stroke="#d9c6b2" stroke-width="1" />`
+      `<rect class="hub-map__enclosure" x="${hx1}" y="${hy1}" width="${hx2 - hx1}" height="${hy2 - hy1}" rx="10" fill="var(--ds-surface)" stroke="var(--ds-primary)" stroke-width="1" />`
     );
     parts.push(
-      `<text x="${(hx1 + hx2) / 2}" y="${hy1 + 19}" text-anchor="middle" font-size="11" font-weight="600" fill="#8b4528">japanese-texts</text>`
+      `<text class="hub-map__enclosure-label" x="${(hx1 + hx2) / 2}" y="${hy1 + 19}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ds-primary)">japanese-texts</text>`
     );
   }
 
@@ -353,7 +353,7 @@ export function renderMapSvg(graph: GraphData, lang: Lang): string {
     const hasReverse = edgePairs.has(`${edge.to}|${edge.from}`);
     const geom = computeEdgeGeometry(edge, fromBox, toBox, hasReverse);
     const isProposed = edge.status === 'proposed';
-    const stroke = isProposed ? '#9a3a22' : '#475569';
+    const stroke = isProposed ? 'var(--jt-proposed)' : 'var(--ds-fg-muted)';
     const dash = isProposed ? ' stroke-dasharray="6 4"' : '';
     const marker = isProposed ? 'url(#arrow-proposed)' : 'url(#arrow-verified)';
 
@@ -369,9 +369,9 @@ export function renderMapSvg(graph: GraphData, lang: Lang): string {
         : `${relText} ${countText} (${statusLabel(edge.status, lang)})`
       : `${relText} ${countText}`;
 
-    const labelColor = isProposed ? '#9a3a22' : '#334155';
+    const labelColor = isProposed ? 'var(--jt-proposed)' : 'var(--ds-fg-muted)';
     parts.push(
-      `<text x="${geom.labelX.toFixed(1)}" y="${geom.labelY.toFixed(1)}" text-anchor="${geom.anchor}" font-size="11" fill="${labelColor}" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">${escapeXml(label)}</text>`
+      `<text x="${geom.labelX.toFixed(1)}" y="${geom.labelY.toFixed(1)}" text-anchor="${geom.anchor}" font-size="11" fill="${labelColor}" paint-order="stroke" stroke="var(--ds-bg)" stroke-width="4" stroke-linejoin="round">${escapeXml(label)}</text>`
     );
   }
   parts.push('</g>');
@@ -382,11 +382,19 @@ export function renderMapSvg(graph: GraphData, lang: Lang): string {
     const box = boxes.get(node.id);
     if (!box) continue;
 
-    const fill = box.isHub ? '#fffaf4' : '#f8f7f4';
-    const stroke = box.isHub ? '#9a3a22' : '#94a3b8';
+    const hubAnchor = node.id.startsWith('japanese-texts:')
+      ? `#${node.id.slice('japanese-texts:'.length)}`
+      : null;
+
+    if (hubAnchor) {
+      parts.push(`<a href="${escapeXml(hubAnchor)}" class="hub-map__link">`);
+    }
+
+    const fill = box.isHub ? 'var(--ds-bg)' : 'var(--ds-surface)';
+    const stroke = box.isHub ? 'var(--ds-primary)' : 'var(--ds-border-strong)';
     const strokeWidth = box.isHub ? '1.8' : '1.2';
     parts.push(
-      `<rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}" />`
+      `<rect class="${box.isHub ? 'hub-map__box hub-map__box--hub' : 'hub-map__box'}" x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}" />`
     );
 
     const maxUnits = box.isHub ? 17 : 24;
@@ -401,14 +409,18 @@ export function renderMapSvg(graph: GraphData, lang: Lang): string {
     lines.forEach((line, idx) => {
       const y = startY + idx * lineHeight;
       parts.push(
-        `<text x="${cx}" y="${y.toFixed(1)}" text-anchor="middle" font-size="${fontSize}" font-weight="${box.isHub ? '600' : '500'}" fill="#1b2433">${escapeXml(line)}</text>`
+        `<text x="${cx}" y="${y.toFixed(1)}" text-anchor="middle" font-size="${fontSize}" font-weight="${box.isHub ? '600' : '500'}" fill="var(--ds-fg)">${escapeXml(line)}</text>`
       );
     });
 
     const countY = startY + lines.length * lineHeight + 2;
     parts.push(
-      `<text x="${cx}" y="${countY.toFixed(1)}" text-anchor="middle" font-size="11" fill="#526072">${escapeXml(formatCount(node.count))}</text>`
+      `<text x="${cx}" y="${countY.toFixed(1)}" text-anchor="middle" font-size="11" fill="var(--ds-fg-muted)">${escapeXml(formatCount(node.count))}</text>`
     );
+
+    if (hubAnchor) {
+      parts.push('</a>');
+    }
   }
   parts.push('</g>');
 
@@ -417,16 +429,16 @@ export function renderMapSvg(graph: GraphData, lang: Lang): string {
   const proposedText = lang === 'ja' ? '候補（未検証）' : 'proposed (unverified)';
   parts.push('<g class="map-legend">');
   parts.push(
-    `<line x1="12" y1="${legendY}" x2="42" y2="${legendY}" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-verified)" />`
+    `<line x1="12" y1="${legendY}" x2="42" y2="${legendY}" stroke="var(--ds-fg-muted)" stroke-width="1.5" marker-end="url(#arrow-verified)" />`
   );
   parts.push(
-    `<text x="50" y="${legendY + 4}" font-size="11" fill="#475569">${escapeXml(verifiedText)}</text>`
+    `<text x="50" y="${legendY + 4}" font-size="11" fill="var(--ds-fg-muted)">${escapeXml(verifiedText)}</text>`
   );
   parts.push(
-    `<line x1="136" y1="${legendY}" x2="166" y2="${legendY}" stroke="#9a3a22" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrow-proposed)" />`
+    `<line x1="136" y1="${legendY}" x2="166" y2="${legendY}" stroke="var(--jt-proposed)" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrow-proposed)" />`
   );
   parts.push(
-    `<text x="174" y="${legendY + 4}" font-size="11" fill="#9a3a22">${escapeXml(proposedText)}</text>`
+    `<text x="174" y="${legendY + 4}" font-size="11" fill="var(--jt-proposed)">${escapeXml(proposedText)}</text>`
   );
   parts.push('</g>');
 

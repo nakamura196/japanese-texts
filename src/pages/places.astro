@@ -1,0 +1,292 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadPlacesDataset, renderPlacesMapSvg } from '../lib/places-map';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const dataset = loadPlacesDataset('ja');
+const mapSvg = renderPlacesMapSvg(dataset.places, 'ja');
+
+function formatCoords(lat: number, lon: number): string {
+  return `北緯 ${lat.toFixed(2)}°・東経 ${lon.toFixed(2)}°`;
+}
+---
+<Base
+  title="場所 — japanese-texts"
+  lang="ja"
+  alternate={`${base}/japanese-texts.ttl`}
+  alternates={{ ja: `${base}/places`, en: `${base}/en/places` }}
+  path="places"
+>
+  <h1 class="ds-page-title">場所</h1>
+  <p class="ds-lead places-intro">
+    日本のデジタル文学地図の {dataset.places.length} か所を、関連する {dataset.uniquePassages}{' '}
+    箇所（場所へのリンク計 {dataset.totalLinks} 件）とともに地図と一覧で示しています。地図上の点を選ぶと、下の該当する場所カードへ移動します。
+  </p>
+
+  <section class="ds-block" id="places-map" aria-labelledby="map-heading">
+    <div class="ds-block-head">
+      <h2 id="map-heading" class="ds-block-title">日本地図</h2>
+      <span class="ds-count">{dataset.places.length} 件</span>
+    </div>
+    <figure class="places-map__figure">
+      <Fragment set:html={mapSvg} />
+      <figcaption class="places-map__caption">
+        点の大きさは結び付いた箇所の件数を表します。Natural Earth 1:50m の海岸線と日本のデジタル文学地図の座標からビルド時に静的に生成しています。
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="ds-block" id="places-list" aria-labelledby="list-heading">
+    <div class="ds-block-head">
+      <h2 id="list-heading" class="ds-block-title">場所ごとの箇所一覧</h2>
+      <span class="ds-count">{dataset.places.length} 件</span>
+    </div>
+    <div class="jt-card-grid places-grid">
+      {dataset.places.map((place) => (
+        <article class="ds-card place-card" id={place.anchorId}>
+          <header class="place-card__head">
+            <h3 class="ds-card__title place-card__title">
+              <span>{place.label.ja}</span>
+              <span class="place-card__alt" lang="en">{place.label.en}</span>
+            </h3>
+            <span class="place-card__count">{place.passages.length} 件</span>
+          </header>
+          <p class="place-card__coords">{formatCoords(place.lat, place.lon)}</p>
+          <ul class="place-card__passages" aria-label={`${place.label.ja}に関連する箇所`}>
+            {place.passages.map((passage) => (
+              <li>
+                <a class="place-card__passage-link" href={`${base}/${passage.path}`}>
+                  {passage.label.ja}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <footer class="place-card__footer">
+            <a class="place-card__external" href={place.iri}>
+              日本のデジタル文学地図のページ
+            </a>
+            <a class="place-card__top" href="#places-map">
+              地図へ戻る
+            </a>
+          </footer>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="ds-block" aria-labelledby="attribution-heading">
+    <div class="ds-block-head">
+      <h2 id="attribution-heading" class="ds-block-title">出典・クレジット</h2>
+    </div>
+    <ul class="places-attribution">
+      <li>
+        地図の輪郭:{' '}
+        <a href={dataset.outlineSource.url}>{dataset.outlineSource.name}</a>（{dataset.outlineSource.licence}）
+      </li>
+      <li>
+        場所と座標:{' '}
+        <a href={dataset.placesSource.url}>{dataset.placesSource.name.ja}</a>（<a href={dataset.placesSource.licenceUrl}>{dataset.placesSource.licence}</a>）
+      </li>
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .places-intro {
+    margin-top: 1rem;
+  }
+
+  .places-map__figure {
+    margin: 0;
+  }
+
+  .places-map__caption {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--ds-fg-muted);
+  }
+
+  :global(.places-map__svg) {
+    display: block;
+    width: 100%;
+    max-width: 760px;
+    height: auto;
+    margin: 0 auto;
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius);
+    background: var(--ds-bg);
+  }
+
+  :global(.places-map__ocean) {
+    fill: var(--ds-bg);
+  }
+
+  :global(.places-map__land path) {
+    fill: var(--ds-surface-2);
+    stroke: var(--ds-border-strong);
+    stroke-width: 0.9;
+    stroke-linejoin: round;
+  }
+
+  :global(.places-map__dot-link) {
+    cursor: pointer;
+  }
+
+  :global(.places-map__dot) {
+    fill: var(--ds-primary);
+    fill-opacity: 0.82;
+    stroke: var(--ds-bg);
+    stroke-width: 1.25;
+  }
+
+  :global(.places-map__dot-link:hover .places-map__dot) {
+    fill: var(--ds-primary-hover);
+    fill-opacity: 1;
+    stroke: var(--ds-fg);
+    stroke-width: 1.75;
+  }
+
+  :global(.places-map__dot-link:focus-visible) {
+    outline: 2px solid var(--ds-ring);
+    outline-offset: 2px;
+  }
+
+  :global(.places-map__dot-link:focus-visible .places-map__dot) {
+    fill: var(--ds-primary-hover);
+    fill-opacity: 1;
+    stroke: var(--ds-ring);
+    stroke-width: 2;
+  }
+
+  :global(.places-map__legend-box) {
+    fill: var(--ds-surface);
+    stroke: var(--ds-border);
+    stroke-width: 1;
+  }
+
+  :global(.places-map__legend-title) {
+    fill: var(--ds-fg);
+    font-family: var(--ds-font-sans);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  :global(.places-map__legend-dot) {
+    fill: var(--ds-primary);
+    fill-opacity: 0.82;
+    stroke: var(--ds-bg);
+    stroke-width: 1.2;
+  }
+
+  :global(.places-map__legend-label) {
+    fill: var(--ds-fg-muted);
+    font-family: var(--ds-font-sans);
+    font-size: 11px;
+  }
+
+  .places-grid {
+    margin-top: 1rem;
+  }
+
+  .place-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    scroll-margin-top: 5rem;
+  }
+
+  .place-card:target {
+    border-color: var(--ds-primary);
+    box-shadow: 0 0 0 2px var(--ds-ring);
+  }
+
+  .place-card__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .place-card__title {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+  }
+
+  .place-card__alt {
+    font-family: var(--ds-font-sans);
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--ds-fg-muted);
+  }
+
+  .place-card__count {
+    flex-shrink: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ds-primary);
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    border-radius: 999px;
+    padding: 0.125rem 0.625rem;
+  }
+
+  .place-card__coords {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--ds-fg-muted);
+  }
+
+  .place-card__passages {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+
+  .place-card__passage-link {
+    display: inline-block;
+    font-size: 0.875rem;
+    padding: 0.2rem 0.55rem;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    border-radius: calc(var(--ds-radius) * 0.5);
+    color: var(--ds-primary);
+    text-decoration: none;
+  }
+
+  .place-card__passage-link:hover {
+    border-color: var(--ds-primary);
+    background: var(--ds-surface-2);
+    text-decoration: underline;
+  }
+
+  .place-card__footer {
+    margin-top: auto;
+    padding-top: 0.625rem;
+    border-top: 1px solid var(--ds-border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .place-card__top {
+    color: var(--ds-fg-muted);
+  }
+
+  .places-attribution {
+    margin: 0.5rem 0 0;
+    padding-left: 1.25rem;
+    font-size: 0.9375rem;
+  }
+
+  .places-attribution > li + li {
+    margin-top: 0.375rem;
+  }
+</style>

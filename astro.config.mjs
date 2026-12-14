@@ -5,7 +5,7 @@ export default defineConfig({
   base: '/japanese-texts',
   output: 'static',
   build: {
-    format: 'file',
+    format: 'preserve',
   },
-  trailingSlash: 'never',
+  trailingSlash: 'ignore',
 });

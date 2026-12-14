@@ -1,0 +1,16 @@
+---
+import Redirect from '../components/Redirect.astro';
+import { loadWorksFromDisk, type WorkSummary } from '../lib/works';
+
+export function getStaticPaths() {
+  const { works } = loadWorksFromDisk();
+  return works.map((work) => ({
+    params: { work: work.slug },
+    props: { work },
+  }));
+}
+
+const { work } = Astro.props as { work: WorkSummary };
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Redirect to={`${base}/${work.slug}/`} lang="ja" />

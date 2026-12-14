@@ -1,0 +1,150 @@
+---
+export interface Props {
+  lang?: 'en' | 'ja';
+  path?: string;
+}
+
+const { lang = 'ja', path } = Astro.props;
+const isJa = lang === 'ja';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const topHref = isJa ? `${base}/` : `${base}/en/`;
+const worksHref = isJa ? `${base}/works` : `${base}/en/works`;
+const graphHref = isJa ? `${base}/graph` : `${base}/en/graph`;
+const placesHref = isJa ? `${base}/places` : `${base}/en/places`;
+const dataHref = `${base}/japanese-texts.ttl`;
+
+// Bilingual top-level paths:
+// - Japanese: 'index', 'works', 'graph', 'places', '<work-slug>'
+// - English: 'en/index', 'en/works', 'en/graph', 'en/places', 'en/<work-slug>'
+// Passage paths (e.g. 'kokin/poem/406') are Japanese-only and have no language switch.
+const isEnTopLevel = Boolean(path && path.startsWith('en/') && !path.slice(3).includes('/'));
+const isJaTopLevel = Boolean(path && !path.includes('/'));
+const pageKey = isEnTopLevel ? path!.slice(3) : isJaTopLevel ? path : undefined;
+
+const TOP_LEVEL_NON_WORK = new Set(['index', 'graph', 'places']);
+
+const isWorksActive = Boolean(
+  pageKey && (pageKey === 'works' || !TOP_LEVEL_NON_WORK.has(pageKey))
+);
+
+const navItems = [
+  {
+    href: topHref,
+    label: isJa ? 'トップ' : 'Top',
+    active: pageKey === 'index',
+  },
+  {
+    href: worksHref,
+    label: isJa ? '作品' : 'Works',
+    active: isWorksActive,
+  },
+  {
+    href: graphHref,
+    label: isJa ? 'ネットワーク' : 'Network',
+    active: pageKey === 'graph',
+  },
+  {
+    href: placesHref,
+    label: isJa ? '場所' : 'Places',
+    active: pageKey === 'places',
+  },
+  {
+    href: dataHref,
+    label: isJa ? 'データ (RDF)' : 'Data (RDF)',
+    active: false,
+  },
+];
+
+const FLAT_TOP_LEVEL = new Set(['works', 'graph', 'places']);
+
+// Language switch is shown only on bilingual top-level pages (not on passage pages).
+const langSwitch: { href: string; label: string; shortLabel: string; hreflang: 'ja' | 'en' } | undefined = pageKey
+  ? isEnTopLevel
+    ? {
+        href:
+          pageKey === 'index'
+            ? `${base}/`
+            : FLAT_TOP_LEVEL.has(pageKey)
+              ? `${base}/${pageKey}`
+              : `${base}/${pageKey}/`,
+        label: '日本語',
+        shortLabel: '日本語',
+        hreflang: 'ja',
+      }
+    : {
+        href:
+          pageKey === 'index'
+            ? `${base}/en/`
+            : FLAT_TOP_LEVEL.has(pageKey)
+              ? `${base}/en/${pageKey}`
+              : `${base}/en/${pageKey}/`,
+        label: 'English',
+        shortLabel: 'EN',
+        hreflang: 'en',
+      }
+  : undefined;
+---
+<script is:inline src={`${base}/theme.js`}></script>
+<header class="ds-header jt-header--portal">
+  <div class="ds-header__inner jt-header__inner">
+    <a class="ds-header__brand jt-header__brand" href={topHref}>japanese-texts</a>
+    <div class="ds-header__actions jt-header__actions">
+      <nav
+        class="ds-header__nav jt-header__nav jt-nav-desktop"
+        aria-label={isJa ? '主要ナビゲーション' : 'Main navigation'}
+      >
+        {navItems.map((item) => (
+          <a
+            class="ds-header__nav-link jt-header__nav-link"
+            href={item.href}
+            aria-current={item.active ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+      <div class="jt-header__controls">
+        <button
+          type="button"
+          class="jt-header__btn jt-theme-toggle"
+          data-theme-toggle
+          hidden
+          aria-label={isJa ? '配色を切り替え' : 'Switch colour theme'}
+        >
+          {isJa ? '自動' : 'Auto'}
+        </button>
+        {langSwitch && (
+          <a
+            class="jt-header__btn jt-lang-switch"
+            href={langSwitch.href}
+            hreflang={langSwitch.hreflang}
+            aria-label={langSwitch.label}
+          >
+            <span class="jt-lang-switch__full">{langSwitch.label}</span>
+            <span class="jt-lang-switch__short" aria-hidden="true">{langSwitch.shortLabel}</span>
+          </a>
+        )}
+        <details class="jt-menu">
+          <summary class="jt-header__btn jt-menu__summary">
+            {isJa ? '☰ メニュー' : '☰ Menu'}
+          </summary>
+          <nav
+            class="jt-menu__nav"
+            aria-label={isJa ? '主要ナビゲーション' : 'Main navigation'}
+          >
+            {navItems.map((item) => (
+              <a
+                class="jt-menu__link"
+                href={item.href}
+                aria-current={item.active ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        </details>
+      </div>
+    </div>
+  </div>
+</header>

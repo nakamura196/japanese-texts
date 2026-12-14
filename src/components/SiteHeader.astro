@@ -1,0 +1,80 @@
+---
+export interface Props {
+  lang?: 'en' | 'ja';
+  path?: string;
+}
+
+const { lang = 'en', path } = Astro.props;
+const isJa = lang === 'ja';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const topHref = isJa ? `${base}/index.ja` : `${base}/`;
+const graphHref = isJa ? `${base}/graph.ja` : `${base}/graph`;
+const placesHref = isJa ? `${base}/places.ja` : `${base}/places`;
+const dataHref = `${base}/japanese-texts.ttl`;
+
+const navItems = [
+  {
+    href: topHref,
+    label: isJa ? 'トップ' : 'Top',
+    active: path === (isJa ? 'index.ja' : 'index'),
+  },
+  {
+    href: graphHref,
+    label: isJa ? 'ネットワーク' : 'Network',
+    active: path === (isJa ? 'graph.ja' : 'graph'),
+  },
+  {
+    href: placesHref,
+    label: isJa ? '場所' : 'Places',
+    active: path === (isJa ? 'places.ja' : 'places'),
+  },
+  {
+    href: dataHref,
+    label: isJa ? 'データ (RDF)' : 'Data (RDF)',
+    active: false,
+  },
+];
+
+// Language switch is shown only on bilingual top-level pages (not on passage pages).
+const SWITCH_MAP: Record<string, { href: string; label: string; hreflang: 'ja' | 'en' }> = {
+  index: { href: `${base}/index.ja`, label: '日本語', hreflang: 'ja' },
+  'index.ja': { href: `${base}/`, label: 'English', hreflang: 'en' },
+  graph: { href: `${base}/graph.ja`, label: '日本語', hreflang: 'ja' },
+  'graph.ja': { href: `${base}/graph`, label: 'English', hreflang: 'en' },
+  places: { href: `${base}/places.ja`, label: '日本語', hreflang: 'ja' },
+  'places.ja': { href: `${base}/places`, label: 'English', hreflang: 'en' },
+};
+
+const langSwitch = path ? SWITCH_MAP[path] : undefined;
+---
+<header class="ds-header">
+  <div class="ds-header__inner jt-header__inner">
+    <a class="ds-header__brand" href={topHref}>japanese-texts</a>
+    <div class="ds-header__actions">
+      <nav
+        class="ds-header__nav jt-header__nav"
+        aria-label={isJa ? '主要ナビゲーション' : 'Main navigation'}
+      >
+        {navItems.map((item) => (
+          <a
+            class="ds-header__nav-link jt-header__nav-link"
+            href={item.href}
+            aria-current={item.active ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+      {langSwitch && (
+        <a
+          class="ds-btn ds-btn--secondary ds-btn--sm"
+          href={langSwitch.href}
+          hreflang={langSwitch.hreflang}
+        >
+          {langSwitch.label}
+        </a>
+      )}
+    </div>
+  </div>
+</header>

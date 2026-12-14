@@ -220,13 +220,7 @@ function buildSections(p: PassageData): SourceSection[] {
 const sections = buildSections(passage);
 ---
 
-<Base title={`${labelJa} — japanese-texts`} lang="ja" alternate={ttlHref}>
-  <nav class="top-nav" aria-label="サイト内ナビゲーション / Site navigation">
-    <a href={topHref}>トップページ / Top</a>
-    <span class="sep" aria-hidden="true">·</span>
-    <a href={ttlHref}>Turtle (RDF)</a>
-  </nav>
-
+<Base title={`${labelJa} — japanese-texts`} lang="ja" alternate={ttlHref} path={passage.path}>
   <header class="passage-header">
     <h1>{labelJa}</h1>
     <p class="cite-uri">
@@ -331,10 +325,6 @@ const sections = buildSections(passage);
 </Base>
 
 <style>
-  .top-nav {
-    font-size: 0.9rem;
-    margin-bottom: 1.5rem;
-  }
   .sep {
     margin: 0 0.5rem;
     color: #777;

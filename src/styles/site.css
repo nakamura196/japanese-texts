@@ -1,0 +1,75 @@
+/*
+ * Site-specific styles layered on top of the vendored LDAS design system.
+ * Uses only var(--ds-*) tokens; no hard-coded colours.
+ */
+
+html[lang="ja"] body {
+  line-height: 1.8;
+}
+
+/* Visible focus rings for keyboard navigation (WCAG 1.4.11) */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--ds-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Keep footer anchored at the bottom on short pages */
+.jt-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.jt-shell > main {
+  flex: 1 0 auto;
+}
+
+/* Allow the sticky header to wrap cleanly on narrow viewports */
+.jt-header__inner {
+  min-height: 3.5rem;
+  height: auto;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.jt-header__nav {
+  flex-wrap: wrap;
+}
+
+.jt-header__nav-link[aria-current="page"] {
+  color: var(--ds-primary);
+  font-weight: 600;
+}
+
+/* Poem text: large serif, generous line height, each ku on its own line */
+.jt-poem {
+  font-family: var(--ds-font-serif);
+  font-size: clamp(1.6rem, 1.35rem + 1vw, 2rem);
+  line-height: 2;
+  color: var(--ds-fg);
+  margin: 1.25rem 0;
+  white-space: pre-line;
+}
+
+.jt-poem__ku,
+.jt-poem > span {
+  display: block;
+}
+
+/* Responsive card grid built on .ds-card */
+.jt-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1.25rem;
+}
+
+.jt-footer__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+}

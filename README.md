@@ -61,6 +61,12 @@ npm run check
 
 Astro then builds the static site into `dist/`, copying `public/japanese-texts.ttl`, `public/vocab.ttl`, and `public/.nojekyll` verbatim. `npm run check` verifies the generated files and relation counts in `data/build/`.
 
+## Design
+
+The site uses the LDAS design system (`tokens.css` and `static.css`) vendored in `src/styles/ds/` from [nakamura196/ldas-design-system](https://github.com/nakamura196/ldas-design-system) at commit `f1b1a04` (v0.8.0, MIT), with a small site layer in `src/styles/site.css`.
+
+To update the vendored stylesheets, re-copy `src/styles/tokens.css` and `src/styles/static.css` from `ldas-design-system` into `src/styles/ds/`, keep the vendoring header comment, and remove the Google Fonts `@import` line from `static.css` (Endings principle: no view-time external resources).
+
 ## Licence
 
 The data in this repository: CC BY 4.0.

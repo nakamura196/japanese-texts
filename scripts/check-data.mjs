@@ -7,6 +7,7 @@ import { Parser, Store } from 'n3';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 const TTL_PATH = join(ROOT, 'public', 'japanese-texts.ttl');
+const SOURCES_PATH = join(ROOT, 'data', 'sources.json');
 const BUILD_DIR = join(ROOT, 'data', 'build');
 const PASSAGES_DIR = join(BUILD_DIR, 'passages');
 const PLACE_LABELS_PATH = join(ROOT, 'data', 'place-labels.json');
@@ -52,9 +53,19 @@ function termId(term) {
   return term.termType === 'BlankNode' ? `_:${term.value}` : term.value;
 }
 
+const SOURCES_CONFIG = readJson(SOURCES_PATH);
+const URI_PREFIX_MATCHERS = SOURCES_CONFIG.flatMap((s) =>
+  (s.prefixes ?? []).map((prefix) => ({ prefix, id: s.id, self: Boolean(s.self) }))
+).sort((a, b) => b.prefix.length - a.prefix.length);
+const BLANK_NODE_MATCHERS = SOURCES_CONFIG.flatMap((s) =>
+  (s.blankNodePrefixes ?? []).map((prefix) => ({ prefix, id: s.id }))
+).sort((a, b) => b.prefix.length - a.prefix.length);
+
 function classifyGraphNode(term) {
   if (term.termType === 'BlankNode') {
-    if (term.value.startsWith('kochu_')) return 'kochu';
+    for (const { prefix, id } of BLANK_NODE_MATCHERS) {
+      if (term.value.startsWith(prefix)) return id;
+    }
     throw new Error(`Unrecognized blank node in Turtle: _:${term.value}`);
   }
   const uri = term.value;
@@ -62,12 +73,9 @@ function classifyGraphNode(term) {
     const workSlug = uri.slice(BASE_URI.length).split('/')[0];
     return `japanese-texts:${workSlug}`;
   }
-  if (uri.startsWith('https://wakatext.org/')) return 'wakatext';
-  if (uri.startsWith('https://jpsearch.go.jp/data/')) return 'jpsearch';
-  if (uri.startsWith('https://digital-literary-map-of-japan.github.io/poems/')) return 'dlm-poem';
-  if (uri.startsWith('https://digital-literary-map-of-japan.github.io/spots/')) return 'dlm-spot';
-  if (uri.startsWith('http://linkdata.org/resource/rdf1s6834i')) return 'linkdata';
-  if (uri.startsWith('https://ab.ldas.jp/na-kamura-1263/shohon/')) return 'shohon';
+  for (const { prefix, id } of URI_PREFIX_MATCHERS) {
+    if (uri.startsWith(prefix)) return id;
+  }
   throw new Error(`Unrecognized URI in Turtle: ${uri}`);
 }
 
@@ -306,6 +314,51 @@ function main() {
       'ogura-hyakunin/poem/1.json text.lines must be a non-empty array'
     );
     assert.ok(h1.text.source?.licence, 'ogura-hyakunin/poem/1.json text.source must include licence');
+  }
+
+  // Fixture spot-check: genji/chapter/12 (須磨)
+  if (expected.passagePaths.has('genji/chapter/12')) {
+    const gCh12 = readJson(join(PASSAGES_DIR, 'genji', 'chapter', '12.json'));
+    assert.ok(
+      gCh12.label?.ja?.includes('須磨'),
+      `genji/chapter/12.json label.ja must include 須磨 (got ${JSON.stringify(gCh12.label?.ja)})`
+    );
+    assert.ok(
+      gCh12.links.some((l) => l.source === 'digital-genji'),
+      'genji/chapter/12.json must have a digital-genji link'
+    );
+    assert.ok(
+      gCh12.links.some((l) => l.source === 'genji-textbook'),
+      'genji/chapter/12.json must have a genji-textbook link'
+    );
+    assert.ok(
+      gCh12.links.some((l) => l.source === 'dlm-spot' && l.relation === 'mentionsPlace'),
+      'genji/chapter/12.json must have at least one dlm-spot mentionsPlace link'
+    );
+    assert.ok(
+      Array.isArray(gCh12.children) && gCh12.children.length > 0,
+      'genji/chapter/12.json must list its child poems'
+    );
+  }
+
+  // Fixture spot-check: genji/poem/1
+  if (expected.passagePaths.has('genji/poem/1')) {
+    const gPoem1 = readJson(join(PASSAGES_DIR, 'genji', 'poem', '1.json'));
+    assert.ok(gPoem1.text && typeof gPoem1.text === 'object', 'genji/poem/1.json must have text');
+    assert.ok(
+      Array.isArray(gPoem1.text.lines) && gPoem1.text.lines.length > 0,
+      'genji/poem/1.json text.lines must be a non-empty array'
+    );
+    assert.ok(gPoem1.text.source?.licence, 'genji/poem/1.json text.source must include licence');
+    assert.equal(
+      gPoem1.parent,
+      'genji/chapter/1',
+      `genji/poem/1.json parent must be genji/chapter/1 (got ${JSON.stringify(gPoem1.parent)})`
+    );
+    assert.ok(
+      gPoem1.links.some((l) => l.source === 'kouigenji'),
+      'genji/poem/1.json must have a kouigenji link'
+    );
   }
 
   const placeLabels = readJson(PLACE_LABELS_PATH);

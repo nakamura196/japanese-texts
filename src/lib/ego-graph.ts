@@ -13,8 +13,12 @@ export interface BilingualText {
 export interface SourceInput {
   id: string;
   name: { ja: string; en: string };
+  shortLabel?: { ja: string; en: string };
   home: string | null;
   licence: string | null;
+  order?: number;
+  self?: boolean;
+  unpublished?: boolean;
 }
 
 export interface RawLinkInput {
@@ -44,6 +48,7 @@ export interface PassageInput {
   number: string;
   label: BilingualText;
   url: string | null;
+  urlSource?: string | null;
   links: RawLinkInput[];
 }
 
@@ -140,16 +145,16 @@ export interface EgoGraphOptions {
 const BASE_URI = 'https://w3id.org/japanese-texts/';
 const SPOT_PREFIX = 'https://digital-literary-map-of-japan.github.io/spots/';
 
-const SOURCE_ORDER = [
-  'wakatext',
-  'jpsearch',
-  'shohon',
-  'dlm-poem',
-  'dlm-spot',
-  'linkdata',
-  'kochu',
-  'japanese-texts',
-] as const;
+function compareSourceOrder(
+  a: string,
+  b: string,
+  sourceById: Map<string, SourceInput>
+): number {
+  const oa = sourceById.get(a)?.order ?? 50;
+  const ob = sourceById.get(b)?.order ?? 50;
+  if (oa !== ob) return oa - ob;
+  return a.localeCompare(b, 'en');
+}
 
 export const RELATION_LABELS: Record<string, { ja: string; en: string }> = {
   textOf: { ja: '翻刻の本文', en: 'text of' },
@@ -370,22 +375,23 @@ export function egoGraph(
   const ring1Map = new Map<string, GroupedTarget>();
   const ring2Map = new Map<string, OuterPlaceGroup>();
 
-  // Optional shohon link from passage.url
-  if (passage.url) {
-    const shohonSource = sourceById.get('shohon');
-    const shohonLabel: BilingualText = {
-      ja: shohonSource?.name.ja ?? 'くらべて読む古典籍',
-      en: shohonSource?.name.en ?? 'Kurabete yomu kotenseki',
-    };
-    ring1Map.set(`shohon|${passage.url}`, {
-      source: 'shohon',
-      target: passage.url,
-      href: passage.url,
-      isInternal: false,
-      label: shohonLabel,
-      relations: ['url'],
-      status: 'verified',
-    });
+  // Optional external page link from passage.url (skip self-hosted hub URLs)
+  if (passage.url && passage.urlSource) {
+    const urlSrcInfo = sourceById.get(passage.urlSource);
+    if (urlSrcInfo && !urlSrcInfo.self) {
+      ring1Map.set(`${urlSrcInfo.id}|${passage.url}`, {
+        source: urlSrcInfo.id,
+        target: passage.url,
+        href: passage.url,
+        isInternal: false,
+        label: {
+          ja: urlSrcInfo.name.ja,
+          en: urlSrcInfo.name.en,
+        },
+        relations: ['url'],
+        status: 'verified',
+      });
+    }
   }
 
   for (const link of passage.links) {
@@ -477,14 +483,9 @@ export function egoGraph(
     list.sort((a, b) => a.target.localeCompare(b.target, 'en'));
   }
 
-  const orderedSourceIds = [...bySource.keys()].sort((a, b) => {
-    const ia = SOURCE_ORDER.indexOf(a as (typeof SOURCE_ORDER)[number]);
-    const ib = SOURCE_ORDER.indexOf(b as (typeof SOURCE_ORDER)[number]);
-    if (ia !== -1 && ib !== -1) return ia - ib;
-    if (ia !== -1) return -1;
-    if (ib !== -1) return 1;
-    return a.localeCompare(b, 'en');
-  });
+  const orderedSourceIds = [...bySource.keys()].sort((a, b) =>
+    compareSourceOrder(a, b, sourceById)
+  );
 
   const ring1Count = [...ring1Map.values()].length;
   const hasRing2 = ring2Map.size > 0;
@@ -868,14 +869,9 @@ export function egoGraph(
     if (n.ring === 0) continue;
     sourceCounts.set(n.source, (sourceCounts.get(n.source) ?? 0) + 1);
   }
-  const legendSourceIds = [...sourceCounts.keys()].sort((a, b) => {
-    const ia = SOURCE_ORDER.indexOf(a as (typeof SOURCE_ORDER)[number]);
-    const ib = SOURCE_ORDER.indexOf(b as (typeof SOURCE_ORDER)[number]);
-    if (ia !== -1 && ib !== -1) return ia - ib;
-    if (ia !== -1) return -1;
-    if (ib !== -1) return 1;
-    return a.localeCompare(b, 'en');
-  });
+  const legendSourceIds = [...sourceCounts.keys()].sort((a, b) =>
+    compareSourceOrder(a, b, sourceById)
+  );
 
   const legendSources: EgoLegendSource[] = legendSourceIds.map((id) => {
     const src = sourceById.get(id);

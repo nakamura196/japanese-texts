@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Parser, Store } from 'n3';
@@ -6,6 +6,7 @@ import { Parser, Store } from 'n3';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 const PLACE_LABELS_PATH = join(ROOT, 'data', 'place-labels.json');
+const TTL_PATH = join(ROOT, 'public', 'japanese-texts.ttl');
 const TEXTS_DIR = join(ROOT, 'data', 'texts');
 const PLACES_OUT = join(ROOT, 'data', 'places.json');
 
@@ -22,6 +23,7 @@ function writeWorkTexts(workSlug, payload) {
 
 const NS = {
   rdf: 'http://www.w3.org/1999/02/22-rdf-syntax-ns#',
+  rdfs: 'http://www.w3.org/2000/01/rdf-schema#',
   schema: 'http://schema.org/',
   geo: 'http://www.w3.org/2003/01/geo/wgs84_pos#',
   dlmv: 'https://digital-literary-map-of-japan.github.io/downloads/dlm-dataset.ttl#',
@@ -221,9 +223,80 @@ function extractPlaces(ttlPath) {
   };
 }
 
+function extractGenji(xmlDir) {
+  const ttl = readFileSync(TTL_PATH, 'utf8');
+  const parser = new Parser({ blankNodePrefix: '' });
+  const store = new Store(parser.parse(ttl));
+
+  const xmlFiles = readdirSync(xmlDir)
+    .filter((f) => /^\d+\.xml$/.test(f))
+    .sort((a, b) => Number(a.replace('.xml', '')) - Number(b.replace('.xml', '')));
+
+  if (xmlFiles.length === 0) {
+    throw new Error(`No NN.xml files found in ${xmlDir}`);
+  }
+
+  let licenceUrl = 'https://creativecommons.org/licenses/by/4.0/';
+  const chapters = {};
+  const poems = {};
+
+  for (const file of xmlFiles) {
+    const chNum = String(Number(file.replace('.xml', '')));
+    const xml = readFileSync(join(xmlDir, file), 'utf8');
+
+    const licenceMatch = xml.match(/<licence\b[^>]*target="([^"]+)"/);
+    if (licenceMatch) {
+      licenceUrl = licenceMatch[1].trim();
+    }
+
+    const chUri = `https://w3id.org/japanese-texts/genji/chapter/${chNum}`;
+    const name = {};
+    for (const q of store.getQuads(chUri, NS.rdfs + 'label', null, null)) {
+      const lang = q.object.language || 'und';
+      name[lang] = q.object.value;
+    }
+
+    let chapterPoemCount = 0;
+    const lgRegex = /<lg\b([^>]*)>([\s\S]*?)<\/lg>/g;
+    for (const match of xml.matchAll(lgRegex)) {
+      const attrs = match[1];
+      if (!/\btype="waka"/.test(attrs)) continue;
+      const idMatch = attrs.match(/\bxml:id="waka-(\d+)"/);
+      if (!idMatch) continue;
+
+      const poemNum = String(Number(idMatch[1]));
+      const body = match[2];
+      const lMatches = [...body.matchAll(/<l\b[^>]*>([\s\S]*?)<\/l>/g)];
+      const lines = lMatches.map((lm) => cleanTeiSegment(lm[1])).filter(Boolean);
+      poems[poemNum] = { lines, author: null };
+      chapterPoemCount++;
+    }
+
+    chapters[chNum] = {
+      name,
+      poemCount: chapterPoemCount,
+    };
+  }
+
+  return {
+    source: {
+      name: {
+        ja: '校異源氏物語 (kouigenjimonogatari)',
+        en: 'Kōi Genji Monogatari (kouigenjimonogatari)',
+      },
+      url: 'https://kouigenjimonogatari.github.io/',
+      licence: 'CC BY 4.0',
+      licenceUrl,
+    },
+    chapters,
+    poems,
+  };
+}
+
 const WORK_EXTRACTORS = [
-  { slug: 'kokin', flag: '--kokin', extract: extractKokin },
-  { slug: 'ogura-hyakunin', flag: '--hyakunin', extract: extractHyakunin },
+  { slug: 'kokin', flag: '--kokin', required: true, extract: extractKokin },
+  { slug: 'ogura-hyakunin', flag: '--hyakunin', required: true, extract: extractHyakunin },
+  { slug: 'genji', flag: '--genji', required: false, extract: extractGenji },
 ];
 
 function parseArgs(argv) {
@@ -246,17 +319,21 @@ function parseArgs(argv) {
   }
 
   let posIdx = 0;
-  for (const { slug } of WORK_EXTRACTORS) {
-    if (!workInputs.has(slug) && positional[posIdx]) {
+  for (const { slug, required } of WORK_EXTRACTORS) {
+    if (required && !workInputs.has(slug) && positional[posIdx]) {
       workInputs.set(slug, positional[posIdx++]);
     }
   }
   dlmPath = dlmPath ?? positional[posIdx];
 
-  const missingWork = WORK_EXTRACTORS.some(({ slug }) => !workInputs.get(slug));
-  if (missingWork || !dlmPath) {
+  const hasAnyFlaggedInput = workInputs.size > 0 || Boolean(dlmPath);
+  const hasPositional = positional.length > 0;
+  const missingRequiredForFullRun =
+    hasPositional && (WORK_EXTRACTORS.some(({ slug, required }) => required && !workInputs.get(slug)) || !dlmPath);
+
+  if (!hasAnyFlaggedInput || missingRequiredForFullRun) {
     console.error(
-      'Usage: node scripts/extract-texts.mjs <kokin-tei.xml> <hyakunin-poems.tsv> <dlm-dataset.ttl>'
+      'Usage: node scripts/extract-texts.mjs <kokin-tei.xml> <hyakunin-poems.tsv> <dlm-dataset.ttl> [--genji <dir>]'
     );
     process.exit(1);
   }
@@ -269,20 +346,23 @@ function main() {
 
   const summaryParts = [];
   for (const { slug, extract } of WORK_EXTRACTORS) {
-    const result = extract(workInputs.get(slug));
+    const input = workInputs.get(slug);
+    if (!input) continue;
+    const result = extract(input);
     writeWorkTexts(slug, result);
     const count = Object.keys(result.poems ?? result.passages ?? {}).length;
     summaryParts.push(`${count} ${slug} passages`);
   }
 
-  const { data: placesData, totalSpotsInDataset } = extractPlaces(dlmPath);
-  mkdirSync(dirname(PLACES_OUT), { recursive: true });
-  writeFileSync(PLACES_OUT, JSON.stringify(placesData, null, 2) + '\n', 'utf8');
+  if (dlmPath) {
+    const { data: placesData, totalSpotsInDataset } = extractPlaces(dlmPath);
+    mkdirSync(dirname(PLACES_OUT), { recursive: true });
+    writeFileSync(PLACES_OUT, JSON.stringify(placesData, null, 2) + '\n', 'utf8');
+    const placesCount = Object.keys(placesData.places).length;
+    summaryParts.push(`${placesCount} places (from ${totalSpotsInDataset} spots in dataset)`);
+  }
 
-  const placesCount = Object.keys(placesData.places).length;
-  console.log(
-    `Extracted ${summaryParts.join(', ')}, ${placesCount} places (from ${totalSpotsInDataset} spots in dataset).`
-  );
+  console.log(`Extracted ${summaryParts.join(', ')}.`);
 }
 
 main();

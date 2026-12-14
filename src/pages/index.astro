@@ -125,20 +125,27 @@ const newsEntries = (await getCollection('news'))
     </div>
   </section>
 
-  <section class="jt-bleed jt-section jt-section--white" aria-labelledby="news-heading">
+  <section class="jt-bleed jt-section jt-section--white" aria-labelledby="works-heading">
     <div class="ds-container">
-      <h2 id="news-heading" class="ds-section-title">お知らせ</h2>
-      <ul class="jt-news">
-        {newsEntries.map((entry) => (
-          <li class="jt-news__item">
-            <time class="jt-news__date" datetime={entry.data.date}>{entry.data.date}</time>
-            <div class="jt-news__body">
-              <span class="jt-news__title">{entry.data.title.ja}</span>
-              <p class="jt-news__summary">{entry.data.summary.ja}</p>
+      <h2 id="works-heading" class="ds-section-title">収録作品</h2>
+      <div class="jt-card-grid">
+        {works.map((work) => (
+          <a id={work.slug} class="ds-card jt-work-index-card" href={`${base}/${work.slug}/`}>
+            <div class="jt-work-index-card__head">
+              <h3 class="jt-work-index-card__title">{work.name.ja}</h3>
+              {work.name.en !== work.name.ja && (
+                <span class="jt-work-index-card__alt" lang="en">{work.name.en}</span>
+              )}
             </div>
-          </li>
+            <p class="jt-work-index-card__stats">
+              <span>{formatWorkCounts(work, 'ja')}</span>
+            </p>
+            {work.sampleLines && work.sampleLines.length > 0 && (
+              <p class="jt-work-index-card__sample">{work.sampleLines[0]}</p>
+            )}
+          </a>
         ))}
-      </ul>
+      </div>
     </div>
   </section>
 
@@ -178,18 +185,6 @@ const newsEntries = (await getCollection('news'))
           </p>
         </a>
       </div>
-
-      <ul class="jt-work-anchors" aria-label="各作品への直接リンク">
-        <li class="jt-work-anchors__label">収録作品:</li>
-        {works.map((work) => (
-          <li>
-            <a id={work.slug} href={`${base}/${work.slug}/`}>
-              {work.name.ja}
-            </a>{' '}
-            <span class="jt-work-anchors__meta">（{formatWorkCounts(work, 'ja')}）</span>
-          </li>
-        ))}
-      </ul>
     </div>
   </section>
 
@@ -200,30 +195,35 @@ const newsEntries = (await getCollection('news'))
         <Fragment set:html={mapSvg} />
       </figure>
 
-      <div class="jt-table-wrap">
-        <table class="map-table">
-          <thead>
-            <tr>
-              <th scope="col">主語（出典）</th>
-              <th scope="col">関係</th>
-              <th scope="col">目的語（対象）</th>
-              <th scope="col" class="num">件数</th>
-              <th scope="col" class="status">状態</th>
-            </tr>
-          </thead>
-          <tbody>
-            {tableRows.map((row) => (
-              <tr class={row.isProposed ? 'is-proposed' : undefined}>
-                <td class="col-from">{row.from}</td>
-                <td class="col-relation">{row.relation}</td>
-                <td class="col-to">{row.to}</td>
-                <td class="num">{row.count}</td>
-                <td class="status">{row.status}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <details class="jt-details jt-map-table-details">
+        <summary>関係の一覧（{formatCount(tableRows.length)} 行）</summary>
+        <div class="jt-details__body">
+          <div class="jt-table-wrap">
+            <table class="map-table">
+              <thead>
+                <tr>
+                  <th scope="col">主語（出典）</th>
+                  <th scope="col">関係</th>
+                  <th scope="col">目的語（対象）</th>
+                  <th scope="col" class="num">件数</th>
+                  <th scope="col" class="status">状態</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tableRows.map((row) => (
+                  <tr class={row.isProposed ? 'is-proposed' : undefined}>
+                    <td class="col-from">{row.from}</td>
+                    <td class="col-relation">{row.relation}</td>
+                    <td class="col-to">{row.to}</td>
+                    <td class="num">{row.count}</td>
+                    <td class="status">{row.status}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -287,6 +287,23 @@ const newsEntries = (await getCollection('news'))
           </div>
         </details>
       </div>
+    </div>
+  </section>
+
+  <section class="jt-bleed jt-section jt-section--white" aria-labelledby="news-heading">
+    <div class="ds-container">
+      <h2 id="news-heading" class="ds-section-title">お知らせ</h2>
+      <ul class="jt-news">
+        {newsEntries.map((entry) => (
+          <li class="jt-news__item">
+            <time class="jt-news__date" datetime={entry.data.date}>{entry.data.date}</time>
+            <div class="jt-news__body">
+              <span class="jt-news__title">{entry.data.title.ja}</span>
+              <p class="jt-news__summary">{entry.data.summary.ja}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 </Base>

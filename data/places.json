@@ -29,6 +29,11 @@
       "lon": 135.806234,
       "iri": "https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef05/"
     },
+    "dlm-spot:567554d2f61afaaed2aaef06": {
+      "lat": 35.031491,
+      "lon": 135.565066,
+      "iri": "https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef06/"
+    },
     "dlm-spot:567554d2f61afaaed2aaef08": {
       "lat": 34.697679,
       "lon": 135.829153,
@@ -63,6 +68,11 @@
       "lat": 34.535966,
       "lon": 135.906778,
       "iri": "https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef14/"
+    },
+    "dlm-spot:567554d2f61afaaed2aaef15": {
+      "lat": 33.429459,
+      "lon": 130.024042,
+      "iri": "https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef15/"
     },
     "dlm-spot:567554d2f61afaaed2aaef16": {
       "lat": 34.690611,
@@ -114,6 +124,11 @@
       "lon": 135.752519,
       "iri": "https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef31/"
     },
+    "dlm-spot:567554d2f61afaaed2aaef32": {
+      "lat": 35.023581,
+      "lon": 135.67431,
+      "iri": "https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef32/"
+    },
     "dlm-spot:567554d2f61afaaed2aaef33": {
       "lat": 37.770781,
       "lon": 140.461507,
@@ -149,6 +164,16 @@
       "lon": 135.676843,
       "iri": "https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef41/"
     },
+    "dlm-spot:567554d2f61afaaed2aaef44": {
+      "lat": 34.991352,
+      "lon": 135.638056,
+      "iri": "https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef44/"
+    },
+    "dlm-spot:567554d2f61afaaed2aaef45": {
+      "lat": 34.9393447,
+      "lon": 135.7769312,
+      "iri": "https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef45/"
+    },
     "dlm-spot:567554d2f61afaaed2aaef53": {
       "lat": 34.431728,
       "lon": 135.470091,
@@ -158,6 +183,11 @@
       "lat": 34.682861,
       "lon": 135.847694,
       "iri": "https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef57/"
+    },
+    "dlm-spot:567554d2f61afaaed2aaef60": {
+      "lat": 34.994839,
+      "lon": 135.785048,
+      "iri": "https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef60/"
     },
     "dlm-spot:567554d2f61afaaed2aaef62": {
       "lat": 36.630332,
@@ -178,6 +208,11 @@
       "lat": 34.968637,
       "lon": 135.767199,
       "iri": "https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef68/"
+    },
+    "dlm-spot:567554d2f61afaaed2aaef70": {
+      "lat": 38.39684,
+      "lon": 141.070937,
+      "iri": "https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef70/"
     },
     "dlm-spot:567554d2f61afaaed2aaef73": {
       "lat": 36.468902,
@@ -213,6 +248,11 @@
       "lat": 35.68036,
       "lon": 138.23723,
       "iri": "https://digital-literary-map-of-japan.github.io/spots/63f2fc569192d80cc0677161/"
+    },
+    "dlm-spot:63f2fd2d9192d80cc0677162": {
+      "lat": 36.30312,
+      "lon": 139.01786,
+      "iri": "https://digital-literary-map-of-japan.github.io/spots/63f2fd2d9192d80cc0677162/"
     },
     "dlm-spot:63f2fdb79192d80cc0677163": {
       "lat": 34.59773,

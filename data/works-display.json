@@ -57,6 +57,12 @@
         "ja": "小倉百人一首の歌順（1〜100）",
         "en": "Ogura hyakunin isshu, poem order 1–100 (as in the Wikisource yardstick)"
       }
+    },
+    "genji": {
+      "numbering": {
+        "ja": "源氏物語 54帖（巻 1〜54）・校異源氏物語 和歌番号（1〜795）",
+        "en": "The Tale of Genji, 54 chapters (1–54) and Kōi Genji waka numbering (1–795)"
+      }
     }
   },
   "graphGroups": {
@@ -83,6 +89,18 @@
     "kochu": {
       "ja": "百人一首 古注釈 TEI（未公開）",
       "en": "Premodern commentaries (unpublished)"
+    },
+    "kouigenji": {
+      "ja": "校異源氏物語（TEI）",
+      "en": "Kōi Genji (TEI)"
+    },
+    "digital-genji": {
+      "ja": "デジタル源氏物語",
+      "en": "Digital Genji"
+    },
+    "genji-textbook": {
+      "ja": "教科書の中の源氏物語 LOD",
+      "en": "Genji in Textbooks LOD"
     }
   }
 }

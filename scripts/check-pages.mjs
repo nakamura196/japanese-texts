@@ -7,7 +7,106 @@ import { Parser } from 'n3';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 const INDEX_PATH = join(ROOT, 'data', 'build', 'index.json');
+const GRAPH_PATH = join(ROOT, 'data', 'build', 'graph.json');
 const DIST_DIR = join(ROOT, 'dist');
+
+function expectedExternalSides(graph) {
+  const isHub = (id) => id.startsWith('japanese-texts:');
+  const connected = new Set();
+  const intoHub = new Map();
+  const fromHub = new Map();
+  const extIn = new Map();
+  const extOut = new Map();
+
+  for (const e of graph.edges) {
+    connected.add(e.from);
+    connected.add(e.to);
+    const fHub = isHub(e.from);
+    const tHub = isHub(e.to);
+    if (!fHub && tHub) {
+      intoHub.set(e.from, (intoHub.get(e.from) ?? 0) + 1);
+    } else if (fHub && !tHub) {
+      fromHub.set(e.to, (fromHub.get(e.to) ?? 0) + 1);
+    } else if (!fHub && !tHub) {
+      extOut.set(e.from, (extOut.get(e.from) ?? 0) + 1);
+      extIn.set(e.to, (extIn.get(e.to) ?? 0) + 1);
+    }
+  }
+
+  const sides = new Map();
+  for (const id of connected) {
+    if (isHub(id)) continue;
+    const into = intoHub.get(id) ?? 0;
+    const from = fromHub.get(id) ?? 0;
+    if (into > 0 || from > 0) {
+      sides.set(id, into > from ? 'left' : 'right');
+    } else {
+      const eIn = extIn.get(id) ?? 0;
+      const eOut = extOut.get(id) ?? 0;
+      sides.set(id, eOut > eIn ? 'left' : 'right');
+    }
+  }
+  return sides;
+}
+
+function assertTopPageMapSvg(html, pageLabel, headings, graph) {
+  const svgMatch = html.match(/<svg\b[^>]*\bclass="hub-map"[^>]*>[\s\S]*?<\/svg>/i);
+  assert.ok(svgMatch, `${pageLabel} must contain an <svg class="hub-map"> diagram`);
+  const svg = svgMatch[0];
+
+  for (const heading of headings) {
+    assert.ok(
+      svg.includes(heading),
+      `${pageLabel} map SVG must contain column heading "${heading}"`
+    );
+  }
+
+  const rects = new Map();
+  const rectRe = /<rect\b([^>]*)\/>/g;
+  for (const m of svg.matchAll(rectRe)) {
+    const attrs = m[1];
+    const idMatch = attrs.match(/\bdata-node-id="([^"]+)"/);
+    if (!idMatch) continue;
+    const xMatch = attrs.match(/\bx="([0-9.]+)"/);
+    const wMatch = attrs.match(/\bwidth="([0-9.]+)"/);
+    const sideMatch = attrs.match(/\bdata-side="([^"]+)"/);
+    assert.ok(xMatch && wMatch, `${pageLabel} map SVG rect for ${idMatch[1]} must have x and width`);
+    rects.set(idMatch[1], {
+      x: Number.parseFloat(xMatch[1]),
+      w: Number.parseFloat(wMatch[1]),
+      side: sideMatch ? sideMatch[1] : null,
+    });
+  }
+
+  const hubRects = [...rects.entries()]
+    .filter(([id]) => id.startsWith('japanese-texts:'))
+    .map(([, r]) => r);
+  assert.ok(hubRects.length > 0, `${pageLabel} map SVG must contain hub work boxes`);
+  const hubMinX = Math.min(...hubRects.map((r) => r.x));
+  const hubMaxX = Math.max(...hubRects.map((r) => r.x + r.w));
+
+  const expectedSides = expectedExternalSides(graph);
+  for (const [id, expectedSide] of expectedSides.entries()) {
+    const rect = rects.get(id);
+    assert.ok(rect, `${pageLabel} map SVG missing box for external source "${id}"`);
+    assert.equal(
+      rect.side,
+      expectedSide,
+      `${pageLabel} map SVG external source "${id}" data-side should be "${expectedSide}", got "${rect.side}"`
+    );
+    if (expectedSide === 'left') {
+      assert.ok(
+        rect.x + rect.w < hubMinX,
+        `${pageLabel} map SVG external source "${id}" should be left of hub (${rect.x + rect.w} < ${hubMinX})`
+      );
+    } else {
+      assert.ok(
+        rect.x > hubMaxX,
+        `${pageLabel} map SVG external source "${id}" should be right of hub (${rect.x} > ${hubMaxX})`
+      );
+    }
+  }
+}
 
 function assertNoHtmlShadowingDir(dir) {
   const entries = readdirSync(dir, { withFileTypes: true });
@@ -69,6 +168,53 @@ function main() {
     'dist/kokin/poem/406.html footer must contain endings_logo_badge_white.svg'
   );
 
+  // Fixture spot-check: genji/chapter/12 (須磨)
+  const gCh12Path = join(DIST_DIR, 'genji', 'chapter', '12.html');
+  if (existsSync(gCh12Path)) {
+    const gCh12Html = readFileSync(gCh12Path, 'utf8');
+    assert.ok(gCh12Html.includes('須磨'), 'dist/genji/chapter/12.html must contain 須磨');
+    assert.ok(
+      gCh12Html.includes('parallel_text_viewer'),
+      'dist/genji/chapter/12.html must link to Digital Genji viewer'
+    );
+    assert.ok(
+      gCh12Html.includes('rdf1s10294i'),
+      'dist/genji/chapter/12.html must link to textbook LOD'
+    );
+    assert.ok(
+      gCh12Html.includes('digital-literary-map-of-japan.github.io/spots/'),
+      'dist/genji/chapter/12.html must contain at least one dlm place link'
+    );
+    const chScripts = gCh12Html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? [];
+    assert.ok(
+      chScripts.length === 1 && /^<script\s+src="[^"]*\/theme\.js"><\/script>$/i.test(chScripts[0]),
+      `dist/genji/chapter/12.html may only contain theme.js, found: ${chScripts.join(', ')}`
+    );
+  }
+
+  // Fixture spot-check: genji/poem/1
+  const gPoem1Path = join(DIST_DIR, 'genji', 'poem', '1.html');
+  if (existsSync(gPoem1Path)) {
+    const gPoem1Html = readFileSync(gPoem1Path, 'utf8');
+    assert.ok(
+      gPoem1Html.includes('かきりとて'),
+      'dist/genji/poem/1.html must contain the verse text'
+    );
+    assert.ok(
+      gPoem1Html.includes('genji/chapter/1'),
+      'dist/genji/poem/1.html must link to genji/chapter/1'
+    );
+    assert.ok(
+      gPoem1Html.includes('kouigenjimonogatari.github.io/html/01.html#waka-001'),
+      'dist/genji/poem/1.html must link to kouigenjimonogatari HTML anchor'
+    );
+    const pScripts = gPoem1Html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? [];
+    assert.ok(
+      pScripts.length === 1 && /^<script\s+src="[^"]*\/theme\.js"><\/script>$/i.test(pScripts[0]),
+      `dist/genji/poem/1.html may only contain theme.js, found: ${pScripts.join(', ')}`
+    );
+  }
+
   // Japanese-first root and English /en/ pages
   const jaIndexPath = join(DIST_DIR, 'index.html');
   const enIndexPath = join(DIST_DIR, 'en', 'index.html');
@@ -78,6 +224,20 @@ function main() {
   const enIndexHtml = readFileSync(enIndexPath, 'utf8');
   assert.ok(/<html\b[^>]*\blang="ja"/i.test(jaIndexHtml), 'dist/index.html must have lang="ja"');
   assert.ok(/<html\b[^>]*\blang="en"/i.test(enIndexHtml), 'dist/en/index.html must have lang="en"');
+
+  const graph = JSON.parse(readFileSync(GRAPH_PATH, 'utf8'));
+  assertTopPageMapSvg(
+    jaIndexHtml,
+    'dist/index.html',
+    ['この箇所を指すデータ', 'japanese-texts', 'この箇所から参照するデータ'],
+    graph
+  );
+  assertTopPageMapSvg(
+    enIndexHtml,
+    'dist/en/index.html',
+    ['Data that points to these passages', 'japanese-texts', 'Data these passages point to'],
+    graph
+  );
 
   const workSlugs = [...new Set(index.map((e) => e.work))].sort((a, b) => a.localeCompare(b, 'en'));
   for (const slug of workSlugs) {

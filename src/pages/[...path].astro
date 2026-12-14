@@ -6,7 +6,7 @@ import PassageGraph from '../components/PassageGraph.astro';
 import { egoGraph, type PlacesInput } from '../lib/ego-graph';
 import { buildJapanMiniMap, type GeoJsonMultiPolygon } from '../lib/geo';
 import { musubiForPath } from '../lib/musubi';
-import { formatKindBilingual } from '../lib/works';
+import { formatKindBilingual, getKindConfig } from '../lib/works';
 
 interface BilingualText {
   ja: string;
@@ -16,8 +16,12 @@ interface BilingualText {
 interface SourceInfo {
   id: string;
   name: { ja: string; en: string };
+  shortLabel?: { ja: string; en: string };
   home: string | null;
   licence: string | null;
+  order?: number;
+  self?: boolean;
+  unpublished?: boolean;
 }
 
 interface RawLink {
@@ -46,6 +50,14 @@ interface PassageText {
   source: TextSource;
 }
 
+interface RelatedPassageSummary {
+  path: string;
+  kind: string;
+  number: string;
+  label: BilingualText;
+  firstLine?: string | null;
+}
+
 interface PassageData {
   uri: string;
   path: string;
@@ -56,9 +68,13 @@ interface PassageData {
   };
   kind: string;
   number: string;
+  parent?: string;
+  parentInfo?: RelatedPassageSummary;
+  children?: RelatedPassageSummary[];
   label: BilingualText;
   numbering: string | null;
   url: string | null;
+  urlSource?: string | null;
   text: PassageText | null;
   prev: string | null;
   next: string | null;
@@ -89,24 +105,13 @@ interface SourceSection {
 
 const BASE_URI = 'https://w3id.org/japanese-texts/';
 
-const SOURCE_ORDER = [
-  'wakatext',
-  'jpsearch',
-  'shohon',
-  'dlm-poem',
-  'dlm-spot',
-  'linkdata',
-  'kochu',
-  'japanese-texts',
-] as const;
-
 const RELATION_LABELS: Record<string, { ja: string; en: string }> = {
   textOf: { ja: '翻刻の本文', en: 'text of' },
   identifies: { ja: '同じ箇所を指す', en: 'identifies' },
   commentaryOn: { ja: '注釈', en: 'commentary' },
   mentionsPlace: { ja: '結ばれた場所', en: 'linked place' },
   samePoem: { ja: '同じ歌', en: 'same poem' },
-  sameAs: { ja: '同じ歌（別のデータ）', en: 'same as' },
+  sameAs: { ja: '同一の箇所（別のデータ）', en: 'same as' },
   seeAlso: { ja: '参考', en: 'see also' },
   url: { ja: 'この箇所のページ', en: 'passage page' },
 };
@@ -145,49 +150,63 @@ const ttlHref = `${base}/${passage.path}.ttl`;
 const musubiUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, `${passage.path}.ttl`);
 
 const labelJa = passage.label.ja ?? `${passage.work.name.ja} ${passage.number}`;
+const labelEn =
+  passage.label.en && passage.label.en !== labelJa ? passage.label.en : null;
 const kindDisplay = formatKindBilingual(passage.kind);
 const uriSegments = passage.uri.match(/[^/]+\/*|\/+/g) ?? [passage.uri];
+
+const parentLabel = passage.parentInfo
+  ? passage.parentInfo.label.en &&
+    passage.parentInfo.label.en !== passage.parentInfo.label.ja
+    ? `${passage.parentInfo.label.ja} / ${passage.parentInfo.label.en}`
+    : passage.parentInfo.label.ja ?? passage.parentInfo.path
+  : null;
+
+const children = passage.children ?? [];
+const childKindCfg = children.length > 0 ? getKindConfig(children[0].kind) : undefined;
+const childrenHeading = childKindCfg
+  ? `${childKindCfg.jaSection ?? childKindCfg.ja} / ${childKindCfg.enSection ?? childKindCfg.enPlural}`
+  : '収録箇所 / Contained passages';
 
 function formatRelation(rel: string): string {
   const info = RELATION_LABELS[rel];
   return info ? `${info.ja} / ${info.en}` : rel;
 }
 
+const orderedSources = [...sources].sort(
+  (a, b) => (a.order ?? 50) - (b.order ?? 50) || a.id.localeCompare(b.id, 'en')
+);
+
 function buildSections(p: PassageData): SourceSection[] {
   const sections: SourceSection[] = [];
 
-  for (const sourceId of SOURCE_ORDER) {
-    const source = SOURCE_MAP.get(sourceId);
-    if (!source) continue;
-
-    if (sourceId === 'shohon') {
-      if (!p.url) continue;
-      sections.push({
-        source,
-        items: [
-          {
-            target: p.url,
-            href: p.url,
-            label: {
-              ja: p.label.ja ?? `${p.work.name.ja} ${p.number}`,
-              en: `${p.work.name.en} ${p.number}`,
-            },
-            relations: ['url'],
-            status: 'verified',
-            method: null,
-            score: null,
-            via: null,
-            isInternal: false,
-          },
-        ],
-      });
-      continue;
-    }
-
+  for (const source of orderedSources) {
+    const sourceId = source.id;
     const rawLinks = p.links.filter((l) => l.source === sourceId);
-    if (rawLinks.length === 0) continue;
+    const hasExternalUrl =
+      Boolean(p.url) && p.urlSource === sourceId && !source.self;
+
+    if (rawLinks.length === 0 && !hasExternalUrl) continue;
 
     const grouped = new Map<string, GroupedLink>();
+
+    if (hasExternalUrl && p.url) {
+      grouped.set(`${p.url}|`, {
+        target: p.url,
+        href: p.url,
+        label: {
+          ja: p.label.ja ?? `${p.work.name.ja} ${p.number}`,
+          en: p.label.en ?? `${p.work.name.en} ${p.number}`,
+        },
+        relations: ['url'],
+        status: 'verified',
+        method: null,
+        score: null,
+        via: null,
+        isInternal: false,
+      });
+    }
+
     for (const link of rawLinks) {
       const key = `${link.target}|${link.via ?? ''}`;
       const existing = grouped.get(key);
@@ -204,7 +223,7 @@ function buildSections(p: PassageData): SourceSection[] {
       }
 
       const isInternal =
-        sourceId === 'japanese-texts' && link.target.startsWith(BASE_URI);
+        Boolean(source.self) && link.target.startsWith(BASE_URI);
       const href = isInternal
         ? `${base}/${link.target.slice(BASE_URI.length)}`
         : link.open;
@@ -263,9 +282,18 @@ const mapDesc = `関連する文学地図の場所（${placeNamesText}）の位�
   <header class="ds-title-band jt-title-band">
     <div class="ds-container">
       <h1 class="ds-page-title">{labelJa}</h1>
+      {labelEn && (
+        <p class="ds-page-meta jt-title-band__en" lang="en">{labelEn}</p>
+      )}
       <p class="ds-page-meta">
         {passage.work.name.ja} / {passage.work.name.en} · {kindDisplay} · {passage.number}
       </p>
+      {passage.parentInfo && parentLabel && (
+        <p class="ds-page-meta jt-parent-link">
+          収録 / Part of:{' '}
+          <a href={`${base}/${passage.parentInfo.path}`}>{parentLabel}</a>
+        </p>
+      )}
       <p class="ds-page-meta jt-title-band__uri">
         <code>{uriSegments.map((seg, idx) => (idx < uriSegments.length - 1 ? <>{seg}<wbr /></> : seg))}</code>
       </p>
@@ -296,6 +324,27 @@ const mapDesc = `関連する文学地図の場所（${placeNamesText}）の位�
         </div>
       )}
     </div>
+  )}
+
+  {children.length > 0 && (
+    <section class="ds-block jt-children-section" aria-labelledby="children-heading">
+      <div class="ds-block-head">
+        <h2 id="children-heading" class="ds-block-title">{childrenHeading}</h2>
+        <span class="ds-count">{children.length} 件 / {children.length}</span>
+      </div>
+      <ol class="jt-children-list">
+        {children.map((child) => (
+          <li>
+            <a class="jt-child-link" href={`${base}/${child.path}`}>
+              <span class="jt-child-num">{child.number}</span>
+              <span class="jt-child-text">
+                {child.firstLine ?? child.label.ja ?? child.path}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
   )}
 
   {sections.length > 0 && (

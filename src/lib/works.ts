@@ -10,6 +10,7 @@ export interface IndexEntry {
   kind: string;
   number: string;
   parent?: string;
+  firstLine?: string;
   linkCount: number;
 }
 
@@ -77,6 +78,7 @@ export interface WorkSummary {
 export interface PassageGroup {
   id: string;
   label: string;
+  parentPath?: string;
   items: IndexEntry[];
 }
 
@@ -84,8 +86,9 @@ export interface WorkSection {
   id: string;
   label: string;
   jumpLabel: string;
-  style: 'list' | 'grid';
+  style: 'list' | 'grid' | 'lines';
   ariaLabel: string;
+  parentPath?: string;
   items: IndexEntry[];
 }
 
@@ -302,10 +305,17 @@ function groupPassagesByParent(
     }
   }
 
-  // Order groups by the parent passage's position in the work index
+  // Order groups by the parent passage's position in the work index.
+  // Include all passages of the parent kind so parent passages with 0 children stay reachable.
+  const parentKinds = new Set<string>();
+  for (const parentPath of byParent.keys()) {
+    const parentEntry = allByPath.get(parentPath);
+    if (parentEntry) parentKinds.add(parentEntry.kind);
+  }
+
   const orderedParents: string[] = [];
-  for (const path of allByPath.keys()) {
-    if (byParent.has(path)) orderedParents.push(path);
+  for (const [path, entry] of allByPath.entries()) {
+    if (byParent.has(path) || parentKinds.has(entry.kind)) orderedParents.push(path);
   }
   for (const parentPath of byParent.keys()) {
     if (!allByPath.has(parentPath)) orderedParents.push(parentPath);
@@ -320,6 +330,7 @@ function groupPassagesByParent(
     return {
       id: safeId,
       label,
+      parentPath: parentEntry?.path,
       items: byParent.get(parentPath) ?? [],
     };
   });
@@ -339,10 +350,17 @@ export function buildWorkSections(work: WorkSummary, lang: Lang): WorkSection[] 
   const display = loadWorksDisplay();
   const allItems = work.kinds.flatMap((k) => k.items);
   const allByPath = new Map<string, IndexEntry>(allItems.map((e) => [e.path, e]));
+  const parentPaths = new Set<string>(
+    allItems.map((e) => e.parent).filter((p): p is string => Boolean(p))
+  );
   const sections: WorkSection[] = [];
 
   for (const { kind, items } of work.kinds) {
     if (items.length === 0) continue;
+    // Skip emitting a standalone list section for a parent kind whose items already
+    // form the per-parent jump nav and section headings below.
+    if (items.some((e) => parentPaths.has(e.path))) continue;
+
     const cfg = display.kinds?.[kind];
     const hasParent = items.some((e) => Boolean(e.parent));
 
@@ -353,11 +371,12 @@ export function buildWorkSections(work: WorkSummary, lang: Lang): WorkSection[] 
           id: group.id,
           label: group.label,
           jumpLabel: group.label,
-          style: 'grid',
+          style: 'lines',
           ariaLabel:
             lang === 'ja'
               ? `${work.name.ja} ${group.label}`
               : `${work.name.en} passages ${group.label}`,
+          parentPath: group.parentPath,
           items: group.items,
         });
       }
@@ -456,8 +475,27 @@ export function buildWorks(
       if (p.linkCount > 0) linkedPassageCount++;
     }
 
-    const firstForSnippet = poems[0] ?? prefaces[0] ?? others[0];
-    const snippet = firstForSnippet && readSnippet ? readSnippet(firstForSnippet.path) : null;
+    const orderedItems = kinds.flatMap((k) => k.items);
+    let sampleLines: string[] | null = null;
+    let numbering: string | null = null;
+    const firstWithText = orderedItems.find((p) => Boolean(p.firstLine));
+    if (firstWithText) {
+      const snippet = readSnippet ? readSnippet(firstWithText.path) : null;
+      sampleLines = snippet?.text?.lines?.length ? snippet.text.lines : [firstWithText.firstLine!];
+      numbering = snippet?.numbering ?? null;
+    } else if (readSnippet) {
+      for (const p of orderedItems) {
+        const snippet = readSnippet(p.path);
+        if (!numbering && snippet?.numbering) numbering = snippet.numbering;
+        if (snippet?.text?.lines?.length) {
+          sampleLines = snippet.text.lines;
+          break;
+        }
+      }
+    }
+    if (!numbering && readSnippet && orderedItems[0]) {
+      numbering = readSnippet(orderedItems[0].path)?.numbering ?? null;
+    }
 
     const examplePassages: IndexEntry[] = [];
     if (prefaces.length > 0 || poems.length > 0) {
@@ -483,8 +521,8 @@ export function buildWorks(
       otherCount: others.length,
       linkCount,
       linkedPassageCount,
-      numbering: snippet?.numbering ?? null,
-      sampleLines: snippet?.text?.lines ?? null,
+      numbering,
+      sampleLines,
       examplePassages,
       kinds,
       prefaces,

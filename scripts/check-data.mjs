@@ -1,14 +1,35 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Parser, Store } from 'n3';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
+const TTL_PATH = join(ROOT, 'public', 'japanese-texts.ttl');
 const BUILD_DIR = join(ROOT, 'data', 'build');
 const PASSAGES_DIR = join(BUILD_DIR, 'passages');
 const PLACE_LABELS_PATH = join(ROOT, 'data', 'place-labels.json');
 const PLACES_PATH = join(ROOT, 'data', 'places.json');
+
+const NS = {
+  rdf: 'http://www.w3.org/1999/02/22-rdf-syntax-ns#',
+  rdfs: 'http://www.w3.org/2000/01/rdf-schema#',
+  schema: 'http://schema.org/',
+  jtv: 'https://w3id.org/japanese-texts/vocab#',
+};
+
+const BASE_URI = 'https://w3id.org/japanese-texts/';
+
+const RELATION_PREDICATES = new Map([
+  [NS.jtv + 'samePoem', 'samePoem'],
+  [NS.jtv + 'textOf', 'textOf'],
+  [NS.jtv + 'identifies', 'identifies'],
+  [NS.jtv + 'commentaryOn', 'commentaryOn'],
+  [NS.jtv + 'mentionsPlace', 'mentionsPlace'],
+  [NS.schema + 'sameAs', 'sameAs'],
+  [NS.rdfs + 'seeAlso', 'seeAlso'],
+]);
 
 function walkJsonFiles(dir) {
   const results = [];
@@ -27,33 +48,165 @@ function readJson(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
 }
 
+function termId(term) {
+  return term.termType === 'BlankNode' ? `_:${term.value}` : term.value;
+}
+
+function classifyGraphNode(term) {
+  if (term.termType === 'BlankNode') {
+    if (term.value.startsWith('kochu_')) return 'kochu';
+    throw new Error(`Unrecognized blank node in Turtle: _:${term.value}`);
+  }
+  const uri = term.value;
+  if (uri.startsWith(BASE_URI)) {
+    const workSlug = uri.slice(BASE_URI.length).split('/')[0];
+    return `japanese-texts:${workSlug}`;
+  }
+  if (uri.startsWith('https://wakatext.org/')) return 'wakatext';
+  if (uri.startsWith('https://jpsearch.go.jp/data/')) return 'jpsearch';
+  if (uri.startsWith('https://digital-literary-map-of-japan.github.io/poems/')) return 'dlm-poem';
+  if (uri.startsWith('https://digital-literary-map-of-japan.github.io/spots/')) return 'dlm-spot';
+  if (uri.startsWith('http://linkdata.org/resource/rdf1s6834i')) return 'linkdata';
+  if (uri.startsWith('https://ab.ldas.jp/na-kamura-1263/shohon/')) return 'shohon';
+  throw new Error(`Unrecognized URI in Turtle: ${uri}`);
+}
+
+function computeExpectationsFromTurtle() {
+  const ttl = readFileSync(TTL_PATH, 'utf8');
+  const parser = new Parser({ blankNodePrefix: '' });
+  const store = new Store(parser.parse(ttl));
+
+  const passageUris = new Set(
+    store.getQuads(null, NS.rdf + 'type', NS.jtv + 'Passage', null).map((q) => q.subject.value)
+  );
+
+  const byWork = new Map();
+  const byWorkKind = new Map();
+  const passagePaths = new Set();
+
+  for (const uri of passageUris) {
+    assert.ok(uri.startsWith(BASE_URI), `Unexpected passage URI in Turtle: ${uri}`);
+    const path = uri.slice(BASE_URI.length);
+    const parts = path.split('/');
+    assert.equal(parts.length, 3, `Unexpected passage path in Turtle: ${path}`);
+    const [workSlug, kind] = parts;
+    passagePaths.add(path);
+    byWork.set(workSlug, (byWork.get(workSlug) ?? 0) + 1);
+    const wk = `${workSlug}/${kind}`;
+    byWorkKind.set(wk, (byWorkKind.get(wk) ?? 0) + 1);
+  }
+
+  const seenKeys = new Set();
+  const expectedEdges = new Map();
+  const expectedProposedByRelation = new Map();
+  let assertionCount = 0;
+  let proposedCount = 0;
+
+  const assertionNodes = store
+    .getQuads(null, NS.rdf + 'type', NS.jtv + 'Assertion', null)
+    .map((q) => q.subject);
+
+  for (const node of assertionNodes) {
+    const subj = store.getQuads(node, NS.rdf + 'subject', null, null)[0]?.object;
+    const pred = store.getQuads(node, NS.rdf + 'predicate', null, null)[0]?.object;
+    const obj = store.getQuads(node, NS.rdf + 'object', null, null)[0]?.object;
+    if (!subj || !pred || !obj) continue;
+    const relation = RELATION_PREDICATES.get(pred.value);
+    if (!relation) continue;
+
+    const key = `${termId(subj)}|${pred.value}|${termId(obj)}`;
+    if (seenKeys.has(key)) continue;
+    seenKeys.add(key);
+
+    const status = store.getQuads(node, NS.jtv + 'status', null, null)[0]?.object.value ?? 'verified';
+    assertionCount++;
+    if (status === 'proposed') {
+      proposedCount++;
+      expectedProposedByRelation.set(
+        relation,
+        (expectedProposedByRelation.get(relation) ?? 0) + 1
+      );
+    }
+
+    const edgeKey = `${classifyGraphNode(subj)} ${relation} ${classifyGraphNode(obj)}`;
+    expectedEdges.set(edgeKey, (expectedEdges.get(edgeKey) ?? 0) + 1);
+  }
+
+  for (const [predUri, relation] of RELATION_PREDICATES.entries()) {
+    for (const q of store.getQuads(null, predUri, null, null)) {
+      const key = `${termId(q.subject)}|${predUri}|${termId(q.object)}`;
+      if (seenKeys.has(key)) continue;
+      seenKeys.add(key);
+
+      const edgeKey = `${classifyGraphNode(q.subject)} ${relation} ${classifyGraphNode(q.object)}`;
+      expectedEdges.set(edgeKey, (expectedEdges.get(edgeKey) ?? 0) + 1);
+    }
+  }
+
+  return {
+    totalPassages: passageUris.size,
+    passagePaths,
+    byWork,
+    byWorkKind,
+    assertionCount,
+    proposedCount,
+    expectedEdges,
+    expectedProposedByRelation,
+  };
+}
+
 function main() {
-  // 1. Check passage file counts
+  const expected = computeExpectationsFromTurtle();
+
+  // 1. Check passage file counts against Turtle
   const passageFiles = walkJsonFiles(PASSAGES_DIR);
-  assert.equal(passageFiles.length, 1213, `Expected 1,213 passage files, got ${passageFiles.length}`);
+  assert.equal(
+    passageFiles.length,
+    expected.totalPassages,
+    `Expected ${expected.totalPassages} passage files (from Turtle), got ${passageFiles.length}`
+  );
 
   const relPaths = passageFiles.map((f) => relative(PASSAGES_DIR, f).replace(/\\/g, '/'));
-  const kokinPoems = relPaths.filter((p) => p.startsWith('kokin/poem/'));
-  const kokinPrefaces = relPaths.filter((p) => p.startsWith('kokin/preface/'));
-  const kokinAll = relPaths.filter((p) => p.startsWith('kokin/'));
-  const hyakuninPoems = relPaths.filter((p) => p.startsWith('ogura-hyakunin/poem/'));
-
-  assert.equal(kokinPoems.length, 1111, `Expected 1,111 kokin/poem files, got ${kokinPoems.length}`);
-  assert.equal(kokinPrefaces.length, 2, `Expected 2 kokin/preface files, got ${kokinPrefaces.length}`);
-  assert.equal(kokinAll.length, 1113, `Expected 1,113 kokin files, got ${kokinAll.length}`);
-  assert.equal(hyakuninPoems.length, 100, `Expected 100 ogura-hyakunin/poem files, got ${hyakuninPoems.length}`);
+  for (const [workKind, count] of expected.byWorkKind.entries()) {
+    const matched = relPaths.filter((p) => p.startsWith(`${workKind}/`));
+    assert.equal(
+      matched.length,
+      count,
+      `Expected ${count} ${workKind} files (from Turtle), got ${matched.length}`
+    );
+  }
+  for (const [workSlug, count] of expected.byWork.entries()) {
+    const matched = relPaths.filter((p) => p.startsWith(`${workSlug}/`));
+    assert.equal(
+      matched.length,
+      count,
+      `Expected ${count} ${workSlug} files (from Turtle), got ${matched.length}`
+    );
+  }
 
   // 2. Check index.json & sources.json
   const index = readJson(join(BUILD_DIR, 'index.json'));
-  assert.equal(index.length, 1213, `Expected 1,213 entries in index.json, got ${index.length}`);
+  assert.equal(
+    index.length,
+    expected.totalPassages,
+    `Expected ${expected.totalPassages} entries in index.json, got ${index.length}`
+  );
 
   const sources = readJson(join(BUILD_DIR, 'sources.json'));
   assert.ok(Array.isArray(sources) && sources.length >= 8, 'Expected at least 8 sources in sources.json');
 
-  // 3. Check graph.json edges and assertion stats
+  // 3. Check graph.json edges and assertion stats against Turtle
   const graph = readJson(join(BUILD_DIR, 'graph.json'));
-  assert.equal(graph.stats?.assertions, 1673, `Expected 1,673 assertions, got ${graph.stats?.assertions}`);
-  assert.equal(graph.stats?.proposed, 24, `Expected 24 proposed assertions, got ${graph.stats?.proposed}`);
+  assert.equal(
+    graph.stats?.assertions,
+    expected.assertionCount,
+    `Expected ${expected.assertionCount} assertions (from Turtle), got ${graph.stats?.assertions}`
+  );
+  assert.equal(
+    graph.stats?.proposed,
+    expected.proposedCount,
+    `Expected ${expected.proposedCount} proposed assertions (from Turtle), got ${graph.stats?.proposed}`
+  );
 
   const edgeTotals = new Map();
   for (const e of graph.edges) {
@@ -61,93 +214,102 @@ function main() {
     edgeTotals.set(key, (edgeTotals.get(key) ?? 0) + e.count);
   }
 
-  const expectedEdges = new Map([
-    ['wakatext textOf japanese-texts:kokin', 1111],
-    ['jpsearch textOf japanese-texts:kokin', 1111],
-    ['japanese-texts:kokin seeAlso jpsearch', 1111],
-    ['japanese-texts:ogura-hyakunin sameAs linkdata', 100],
-    ['dlm-poem identifies japanese-texts:kokin', 169],
-    ['dlm-poem mentionsPlace dlm-spot', 169],
-    ['kochu commentaryOn japanese-texts:ogura-hyakunin', 200],
-    ['japanese-texts:ogura-hyakunin samePoem japanese-texts:kokin', 24],
-  ]);
-
   assert.equal(
     edgeTotals.size,
-    expectedEdges.size,
-    `Expected ${expectedEdges.size} distinct edge types, got ${edgeTotals.size}`
+    expected.expectedEdges.size,
+    `Expected ${expected.expectedEdges.size} distinct edge types (from Turtle), got ${edgeTotals.size}`
   );
-  for (const [key, expectedCount] of expectedEdges.entries()) {
-    assert.equal(edgeTotals.get(key), expectedCount, `Edge "${key}" expected ${expectedCount}, got ${edgeTotals.get(key)}`);
+  for (const [key, expectedCount] of expected.expectedEdges.entries()) {
+    assert.equal(
+      edgeTotals.get(key),
+      expectedCount,
+      `Edge "${key}" expected ${expectedCount}, got ${edgeTotals.get(key)}`
+    );
   }
 
-  // Ensure all samePoem edges are "proposed"
-  const samePoemEdges = graph.edges.filter((e) => e.relation === 'samePoem');
-  assert.equal(samePoemEdges.length, 1, `Expected 1 samePoem edge entry, got ${samePoemEdges.length}`);
-  assert.equal(samePoemEdges[0].status, 'proposed', `Expected samePoem status "proposed", got ${samePoemEdges[0].status}`);
-  assert.equal(samePoemEdges[0].count, 24, `Expected 24 proposed samePoem edges, got ${samePoemEdges[0].count}`);
+  // Ensure proposed counts by relation match Turtle
+  const expectedSamePoemProposed = expected.expectedProposedByRelation.get('samePoem') ?? 0;
+  if (expectedSamePoemProposed > 0) {
+    const samePoemProposedEdges = graph.edges.filter(
+      (e) => e.relation === 'samePoem' && e.status === 'proposed'
+    );
+    const samePoemProposedSum = samePoemProposedEdges.reduce((sum, e) => sum + e.count, 0);
+    assert.equal(
+      samePoemProposedSum,
+      expectedSamePoemProposed,
+      `Expected ${expectedSamePoemProposed} proposed samePoem edges, got ${samePoemProposedSum}`
+    );
+  }
 
-  // 4. Spot-check kokin/poem/406.json
-  const k406 = readJson(join(PASSAGES_DIR, 'kokin', 'poem', '406.json'));
-  const samePoemOn406 = k406.links.filter(
-    (l) =>
-      l.relation === 'samePoem' &&
-      l.target === 'https://w3id.org/japanese-texts/ogura-hyakunin/poem/7' &&
-      l.status === 'proposed'
-  );
-  assert.equal(samePoemOn406.length, 1, 'kokin/poem/406.json must have proposed samePoem link to ogura-hyakunin/poem/7');
+  // 4. Fixture spot-check: kokin/poem/406.json (when present in dataset)
+  if (expected.passagePaths.has('kokin/poem/406')) {
+    const k406 = readJson(join(PASSAGES_DIR, 'kokin', 'poem', '406.json'));
+    const samePoemOn406 = k406.links.filter(
+      (l) =>
+        l.relation === 'samePoem' &&
+        l.target === 'https://w3id.org/japanese-texts/ogura-hyakunin/poem/7' &&
+        l.status === 'proposed'
+    );
+    assert.equal(samePoemOn406.length, 1, 'kokin/poem/406.json must have proposed samePoem link to ogura-hyakunin/poem/7');
 
-  const dlmIdentifiesOn406 = k406.links.filter((l) => l.relation === 'identifies' && l.source === 'dlm-poem');
-  assert.equal(
-    dlmIdentifiesOn406.length,
-    2,
-    `kokin/poem/406.json expected 2 identifies links from dlm-poem, got ${dlmIdentifiesOn406.length}`
-  );
+    const dlmIdentifiesOn406 = k406.links.filter((l) => l.relation === 'identifies' && l.source === 'dlm-poem');
+    assert.equal(
+      dlmIdentifiesOn406.length,
+      2,
+      `kokin/poem/406.json expected 2 identifies links from dlm-poem, got ${dlmIdentifiesOn406.length}`
+    );
 
-  const derivedPlacesOn406 = k406.links.filter(
-    (l) => l.relation === 'mentionsPlace' && l.source === 'dlm-spot' && typeof l.via === 'string'
-  );
-  const placeJaLabels = derivedPlacesOn406.map((l) => l.label?.ja ?? '');
-  assert.ok(
-    placeJaLabels.some((s) => s.includes('三笠')),
-    `kokin/poem/406.json derived mentionsPlace labels must include 三笠 (got ${JSON.stringify(placeJaLabels)})`
-  );
-  assert.ok(
-    placeJaLabels.some((s) => s.includes('春日')),
-    `kokin/poem/406.json derived mentionsPlace labels must include 春日 (got ${JSON.stringify(placeJaLabels)})`
-  );
+    const derivedPlacesOn406 = k406.links.filter(
+      (l) => l.relation === 'mentionsPlace' && l.source === 'dlm-spot' && typeof l.via === 'string'
+    );
+    const placeJaLabels = derivedPlacesOn406.map((l) => l.label?.ja ?? '');
+    assert.ok(
+      placeJaLabels.some((s) => s.includes('三笠')),
+      `kokin/poem/406.json derived mentionsPlace labels must include 三笠 (got ${JSON.stringify(placeJaLabels)})`
+    );
+    assert.ok(
+      placeJaLabels.some((s) => s.includes('春日')),
+      `kokin/poem/406.json derived mentionsPlace labels must include 春日 (got ${JSON.stringify(placeJaLabels)})`
+    );
+  }
 
-  // 5. Spot-check ogura-hyakunin/poem/7.json
-  const h7 = readJson(join(PASSAGES_DIR, 'ogura-hyakunin', 'poem', '7.json'));
-  const samePoemOn7 = h7.links.filter(
-    (l) =>
-      l.relation === 'samePoem' &&
-      l.target === 'https://w3id.org/japanese-texts/kokin/poem/406' &&
-      l.status === 'proposed'
-  );
-  assert.equal(samePoemOn7.length, 1, 'ogura-hyakunin/poem/7.json must have samePoem link back to kokin/poem/406');
+  // 5. Fixture spot-check: ogura-hyakunin/poem/7.json
+  if (expected.passagePaths.has('ogura-hyakunin/poem/7')) {
+    const h7 = readJson(join(PASSAGES_DIR, 'ogura-hyakunin', 'poem', '7.json'));
+    const samePoemOn7 = h7.links.filter(
+      (l) =>
+        l.relation === 'samePoem' &&
+        l.target === 'https://w3id.org/japanese-texts/kokin/poem/406' &&
+        l.status === 'proposed'
+    );
+    assert.equal(samePoemOn7.length, 1, 'ogura-hyakunin/poem/7.json must have samePoem link back to kokin/poem/406');
+  }
 
-  // 6. Check poem texts and place coordinates
-  const k3 = readJson(join(PASSAGES_DIR, 'kokin', 'poem', '3.json'));
-  assert.ok(k3.text && typeof k3.text === 'object', 'kokin/poem/3.json must have text');
-  assert.ok(Array.isArray(k3.text.lines), 'kokin/poem/3.json text.lines must be an array');
-  assert.equal(k3.text.lines.length, 5, `kokin/poem/3.json text.lines expected 5 lines, got ${k3.text.lines.length}`);
-  assert.ok(
-    k3.text.lines[0].startsWith('春霞'),
-    `kokin/poem/3.json first line must start with 春霞 (got ${JSON.stringify(k3.text.lines[0])})`
-  );
-  assert.ok(k3.text.source?.licence, 'kokin/poem/3.json text.source must include licence');
+  // 6. Fixture spot-checks: poem texts and place coordinates
+  if (expected.passagePaths.has('kokin/poem/3')) {
+    const k3 = readJson(join(PASSAGES_DIR, 'kokin', 'poem', '3.json'));
+    assert.ok(k3.text && typeof k3.text === 'object', 'kokin/poem/3.json must have text');
+    assert.ok(Array.isArray(k3.text.lines), 'kokin/poem/3.json text.lines must be an array');
+    assert.equal(k3.text.lines.length, 5, `kokin/poem/3.json text.lines expected 5 lines, got ${k3.text.lines.length}`);
+    assert.ok(
+      k3.text.lines[0].startsWith('春霞'),
+      `kokin/poem/3.json first line must start with 春霞 (got ${JSON.stringify(k3.text.lines[0])})`
+    );
+    assert.ok(k3.text.source?.licence, 'kokin/poem/3.json text.source must include licence');
+  }
 
-  const h1 = readJson(join(PASSAGES_DIR, 'ogura-hyakunin', 'poem', '1.json'));
-  assert.ok(h1.text && typeof h1.text === 'object', 'ogura-hyakunin/poem/1.json must have text');
-  assert.ok(
-    Array.isArray(h1.text.lines) && h1.text.lines.length > 0,
-    'ogura-hyakunin/poem/1.json text.lines must be a non-empty array'
-  );
-  assert.ok(h1.text.source?.licence, 'ogura-hyakunin/poem/1.json text.source must include licence');
+  if (expected.passagePaths.has('ogura-hyakunin/poem/1')) {
+    const h1 = readJson(join(PASSAGES_DIR, 'ogura-hyakunin', 'poem', '1.json'));
+    assert.ok(h1.text && typeof h1.text === 'object', 'ogura-hyakunin/poem/1.json must have text');
+    assert.ok(
+      Array.isArray(h1.text.lines) && h1.text.lines.length > 0,
+      'ogura-hyakunin/poem/1.json text.lines must be a non-empty array'
+    );
+    assert.ok(h1.text.source?.licence, 'ogura-hyakunin/poem/1.json text.source must include licence');
+  }
 
   const placeLabels = readJson(PLACE_LABELS_PATH);
-  const placesFile = readJson(PLACES_PATH);
+  const placesFile = existsSync(PLACES_PATH) ? readJson(PLACES_PATH) : { places: {} };
   const placesMap = placesFile.places ?? {};
   const labelKeys = Object.keys(placeLabels);
   const missingCoords = labelKeys.filter((key) => {

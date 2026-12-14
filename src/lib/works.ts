@@ -9,6 +9,7 @@ export interface IndexEntry {
   work: string;
   kind: string;
   number: string;
+  parent?: string;
   linkCount: number;
 }
 
@@ -18,6 +19,40 @@ export interface PassageSnippet {
     lines?: string[];
     author?: string | null;
   } | null;
+}
+
+export interface KindDisplayConfig {
+  ja: string;
+  en: string;
+  enPlural: string;
+  jaSection?: string;
+  enSection?: string;
+  enShort?: string;
+  order?: number;
+  style?: 'list' | 'grid';
+  labels?: Record<string, BilingualText>;
+}
+
+export interface WorkKindDisplayOverride {
+  labels?: Record<string, BilingualText>;
+}
+
+export interface WorkDisplayConfig {
+  numbering?: BilingualText;
+  kinds?: Record<string, WorkKindDisplayOverride>;
+}
+
+export interface WorksDisplayConfig {
+  featuredPassage?: string;
+  examplePassage?: string;
+  kinds?: Record<string, KindDisplayConfig>;
+  works?: Record<string, WorkDisplayConfig>;
+  graphGroups?: Record<string, BilingualText>;
+}
+
+export interface WorkKindSummary {
+  kind: string;
+  items: IndexEntry[];
 }
 
 export interface WorkSummary {
@@ -33,6 +68,7 @@ export interface WorkSummary {
   numbering: string | null;
   sampleLines: string[] | null;
   examplePassages: IndexEntry[];
+  kinds: WorkKindSummary[];
   prefaces: IndexEntry[];
   poems: IndexEntry[];
   others: IndexEntry[];
@@ -44,26 +80,66 @@ export interface PassageGroup {
   items: IndexEntry[];
 }
 
+export interface WorkSection {
+  id: string;
+  label: string;
+  jumpLabel: string;
+  style: 'list' | 'grid';
+  ariaLabel: string;
+  items: IndexEntry[];
+}
+
 const BASE_URI = 'https://w3id.org/japanese-texts/';
 
-const PREFACE_LABELS: Record<string, BilingualText> = {
-  kana: { en: 'Kana preface', ja: '仮名序' },
-  mana: { en: 'Mana preface', ja: '真名序' },
-};
+let cachedDisplay: WorksDisplayConfig | null = null;
 
-const NUMBERING_LABELS: Record<string, BilingualText> = {
-  kokin: {
-    ja: '新編国歌大観（第1巻）古今和歌集の歌番号',
-    en: 'Shinpen Kokka Taikan (vol. 1) number of the Kokinshū',
-  },
-  'ogura-hyakunin': {
-    ja: '小倉百人一首の歌順（1〜100）',
-    en: 'Ogura hyakunin isshu, poem order 1–100 (as in the Wikisource yardstick)',
-  },
-};
+export function loadWorksDisplay(): WorksDisplayConfig {
+  if (cachedDisplay) return cachedDisplay;
+  const displayPath = join(process.cwd(), 'data', 'works-display.json');
+  if (existsSync(displayPath)) {
+    try {
+      cachedDisplay = JSON.parse(readFileSync(displayPath, 'utf8')) as WorksDisplayConfig;
+      return cachedDisplay;
+    } catch {
+      cachedDisplay = {};
+      return cachedDisplay;
+    }
+  }
+  cachedDisplay = {};
+  return cachedDisplay;
+}
+
+export function getFeaturedPassagePath(passages: IndexEntry[]): string | null {
+  const configured = loadWorksDisplay().featuredPassage;
+  if (configured && passages.some((p) => p.path === configured)) {
+    return configured;
+  }
+  return passages[0]?.path ?? null;
+}
+
+export function getExamplePassagePath(passages: IndexEntry[]): string {
+  const configured = loadWorksDisplay().examplePassage;
+  if (configured && passages.some((p) => p.path === configured)) {
+    return configured;
+  }
+  return passages[0]?.path ?? '';
+}
+
+export function getGraphGroupLabel(groupId: string, lang: Lang, fallback?: string): string {
+  return loadWorksDisplay().graphGroups?.[groupId]?.[lang] ?? fallback ?? groupId;
+}
+
+export function getKindConfig(kind: string): KindDisplayConfig | undefined {
+  return loadWorksDisplay().kinds?.[kind];
+}
+
+export function formatKindBilingual(kind: string): string {
+  const cfg = getKindConfig(kind);
+  return cfg ? `${cfg.ja} / ${cfg.en}` : kind;
+}
 
 export function formatWorkNumbering(work: WorkSummary, lang: Lang): string | null {
-  const localized = NUMBERING_LABELS[work.slug]?.[lang];
+  const localized = loadWorksDisplay().works?.[work.slug]?.numbering?.[lang];
   if (localized) return localized;
   return work.numbering;
 }
@@ -72,8 +148,30 @@ export function splitUriSegments(uri: string): string[] {
   return uri.match(/[^/]+\/*|\/+/g) ?? [uri];
 }
 
-export function formatPrefaceLabel(number: string, lang: Lang, fallback?: string): string {
-  return PREFACE_LABELS[number]?.[lang] ?? fallback ?? number;
+export function formatItemLabel(
+  entry: IndexEntry,
+  lang: Lang
+): string {
+  const display = loadWorksDisplay();
+  const workOverride = display.works?.[entry.work]?.kinds?.[entry.kind]?.labels?.[entry.number]?.[lang];
+  if (workOverride) return workOverride;
+  const kindOverride = display.kinds?.[entry.kind]?.labels?.[entry.number]?.[lang];
+  if (kindOverride) return kindOverride;
+  return entry.label[lang] ?? entry.number;
+}
+
+export function formatPrefaceLabel(
+  number: string,
+  lang: Lang,
+  fallback?: string,
+  workSlug?: string
+): string {
+  const display = loadWorksDisplay();
+  const workOverride = workSlug
+    ? display.works?.[workSlug]?.kinds?.preface?.labels?.[number]?.[lang]
+    : undefined;
+  const kindOverride = display.kinds?.preface?.labels?.[number]?.[lang];
+  return workOverride ?? kindOverride ?? fallback ?? number;
 }
 
 export function formatPassageLabel(
@@ -81,57 +179,66 @@ export function formatPassageLabel(
   workName: BilingualText,
   lang: Lang
 ): string {
-  if (entry.kind === 'preface') {
-    const pref = formatPrefaceLabel(entry.number, lang, entry.label[lang]);
-    return lang === 'ja' ? `${workName.ja} ${pref}` : `${workName.en} — ${pref}`;
+  const display = loadWorksDisplay();
+  const customItem =
+    display.works?.[entry.work]?.kinds?.[entry.kind]?.labels?.[entry.number]?.[lang] ??
+    display.kinds?.[entry.kind]?.labels?.[entry.number]?.[lang];
+  if (customItem) {
+    return lang === 'ja' ? `${workName.ja} ${customItem}` : `${workName.en} — ${customItem}`;
   }
-  if (entry.kind === 'poem') {
-    if (lang === 'ja') {
-      return entry.label.ja ?? `${workName.ja} ${entry.number}`;
-    }
-    return entry.label.en ?? `${workName.en} — Poem ${entry.number}`;
+  if (entry.label[lang]) {
+    return entry.label[lang]!;
   }
-  return entry.label[lang] ?? `${workName[lang]} ${entry.number}`;
+  const kindCfg = display.kinds?.[entry.kind];
+  if (lang === 'en' && kindCfg?.enShort) {
+    return `${workName.en} — ${kindCfg.enShort} ${entry.number}`;
+  }
+  return `${workName[lang]} ${entry.number}`;
 }
 
 export function formatPassageShortLabel(entry: IndexEntry, lang: Lang): string {
-  if (entry.kind === 'preface') {
-    return formatPrefaceLabel(entry.number, lang, entry.label[lang]);
+  const display = loadWorksDisplay();
+  const customItem =
+    display.works?.[entry.work]?.kinds?.[entry.kind]?.labels?.[entry.number]?.[lang] ??
+    display.kinds?.[entry.kind]?.labels?.[entry.number]?.[lang];
+  if (customItem) return customItem;
+
+  const kindCfg = display.kinds?.[entry.kind];
+  if (kindCfg) {
+    if (lang === 'ja') {
+      return `${kindCfg.ja} ${entry.number}`;
+    }
+    return `${kindCfg.enShort ?? kindCfg.en} ${entry.number}`;
   }
-  if (entry.kind === 'poem') {
-    return lang === 'ja' ? `歌 ${entry.number}` : `Poem ${entry.number}`;
-  }
-  return entry.number;
+  return entry.label[lang] ?? entry.number;
 }
 
 export function formatWorkCounts(work: WorkSummary, lang: Lang): string {
+  const display = loadWorksDisplay();
   const parts: string[] = [];
-  if (work.prefaceCount > 0) {
-    parts.push(
-      lang === 'ja'
-        ? `序 ${formatCount(work.prefaceCount)}`
-        : `${formatCount(work.prefaceCount)} ${work.prefaceCount === 1 ? 'preface' : 'prefaces'}`
-    );
-  }
-  if (work.poemCount > 0) {
-    parts.push(
-      lang === 'ja'
-        ? `歌 ${formatCount(work.poemCount)}`
-        : `${formatCount(work.poemCount)} ${work.poemCount === 1 ? 'poem' : 'poems'}`
-    );
-  }
-  if (work.otherCount > 0) {
-    parts.push(
-      lang === 'ja'
-        ? `その他 ${formatCount(work.otherCount)}`
-        : `${formatCount(work.otherCount)} ${work.otherCount === 1 ? 'passage' : 'passages'}`
-    );
+  for (const { kind, items } of work.kinds) {
+    if (items.length === 0) continue;
+    const cfg = display.kinds?.[kind];
+    if (cfg) {
+      parts.push(
+        lang === 'ja'
+          ? `${cfg.ja} ${formatCount(items.length)}`
+          : `${formatCount(items.length)} ${items.length === 1 ? cfg.en : cfg.enPlural}`
+      );
+    } else {
+      parts.push(
+        lang === 'ja'
+          ? `${kind} ${formatCount(items.length)}`
+          : `${formatCount(items.length)} ${kind}`
+      );
+    }
   }
   return parts.join(lang === 'ja' ? '・' : ', ');
 }
 
-export function defaultGroupSize(work: WorkSummary): number {
-  return work.poems.length > 200 ? 100 : 20;
+export function defaultGroupSize(countOrWork: number | WorkSummary): number {
+  const count = typeof countOrWork === 'number' ? countOrWork : countOrWork.poems.length;
+  return count > 200 ? 100 : 20;
 }
 
 export function groupPassages(entries: IndexEntry[], groupSize: number): PassageGroup[] {
@@ -176,11 +283,134 @@ export function groupPassages(entries: IndexEntry[], groupSize: number): Passage
   return groups;
 }
 
+function groupPassagesByParent(
+  entries: IndexEntry[],
+  allByPath: Map<string, IndexEntry>,
+  workName: BilingualText,
+  lang: Lang
+): PassageGroup[] {
+  const byParent = new Map<string, IndexEntry[]>();
+  const orphan: IndexEntry[] = [];
+
+  for (const entry of entries) {
+    if (entry.parent) {
+      const list = byParent.get(entry.parent);
+      if (list) list.push(entry);
+      else byParent.set(entry.parent, [entry]);
+    } else {
+      orphan.push(entry);
+    }
+  }
+
+  // Order groups by the parent passage's position in the work index
+  const orderedParents: string[] = [];
+  for (const path of allByPath.keys()) {
+    if (byParent.has(path)) orderedParents.push(path);
+  }
+  for (const parentPath of byParent.keys()) {
+    if (!allByPath.has(parentPath)) orderedParents.push(parentPath);
+  }
+
+  const groups: PassageGroup[] = orderedParents.map((parentPath) => {
+    const parentEntry = allByPath.get(parentPath);
+    const safeId = `parent-${parentPath.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+    const label = parentEntry
+      ? parentEntry.label[lang] ?? formatPassageLabel(parentEntry, workName, lang)
+      : parentPath;
+    return {
+      id: safeId,
+      label,
+      items: byParent.get(parentPath) ?? [],
+    };
+  });
+
+  if (orphan.length > 0) {
+    groups.push({
+      id: 'parent-other',
+      label: lang === 'ja' ? 'その他' : 'Other',
+      items: orphan,
+    });
+  }
+
+  return groups;
+}
+
+export function buildWorkSections(work: WorkSummary, lang: Lang): WorkSection[] {
+  const display = loadWorksDisplay();
+  const allItems = work.kinds.flatMap((k) => k.items);
+  const allByPath = new Map<string, IndexEntry>(allItems.map((e) => [e.path, e]));
+  const sections: WorkSection[] = [];
+
+  for (const { kind, items } of work.kinds) {
+    if (items.length === 0) continue;
+    const cfg = display.kinds?.[kind];
+    const hasParent = items.some((e) => Boolean(e.parent));
+
+    if (hasParent) {
+      const groups = groupPassagesByParent(items, allByPath, work.name, lang);
+      for (const group of groups) {
+        sections.push({
+          id: group.id,
+          label: group.label,
+          jumpLabel: group.label,
+          style: 'grid',
+          ariaLabel:
+            lang === 'ja'
+              ? `${work.name.ja} ${group.label}`
+              : `${work.name.en} passages ${group.label}`,
+          items: group.items,
+        });
+      }
+      continue;
+    }
+
+    const allNumeric = items.every((e) => {
+      const n = Number.parseInt(e.number, 10);
+      return Number.isFinite(n) && n > 0 && String(n) === e.number;
+    });
+    const style: 'list' | 'grid' = cfg?.style ?? (allNumeric ? 'grid' : 'list');
+
+    if (style === 'list') {
+      const sectionId = kind === 'preface' ? 'prefaces' : `kind-${kind}`;
+      const label =
+        lang === 'ja'
+          ? cfg?.jaSection ?? cfg?.ja ?? kind
+          : cfg?.enSection ?? cfg?.enPlural ?? kind;
+      sections.push({
+        id: sectionId,
+        label,
+        jumpLabel: label,
+        style: 'list',
+        ariaLabel: lang === 'ja' ? `${work.name.ja} ${label}` : `${work.name.en} ${label}`,
+        items,
+      });
+    } else {
+      const groups = groupPassages(items, defaultGroupSize(items.length));
+      for (const group of groups) {
+        sections.push({
+          id: kind === 'poem' ? group.id : `${kind}-${group.id}`,
+          label: group.label,
+          jumpLabel: group.label,
+          style: 'grid',
+          ariaLabel:
+            lang === 'ja'
+              ? `${work.name.ja} ${group.label}`
+              : `${work.name.en} passages ${group.label}`,
+          items: group.items,
+        });
+      }
+    }
+  }
+
+  return sections;
+}
+
 export function buildWorks(
   passages: IndexEntry[],
   graph: GraphData,
   readSnippet?: (path: string) => PassageSnippet | null
 ): WorkSummary[] {
+  const display = loadWorksDisplay();
   const workNameBySlug = new Map<string, BilingualText>();
   for (const node of graph.nodes) {
     if (node.id.startsWith('japanese-texts:')) {
@@ -200,8 +430,23 @@ export function buildWorks(
 
   return slugs.map((slug) => {
     const items = grouped.get(slug) ?? [];
-    const prefaces = items.filter((p) => p.kind === 'preface');
-    const poems = items.filter((p) => p.kind === 'poem');
+    const byKindMap = new Map<string, IndexEntry[]>();
+    for (const item of items) {
+      const list = byKindMap.get(item.kind);
+      if (list) list.push(item);
+      else byKindMap.set(item.kind, [item]);
+    }
+
+    const kinds: WorkKindSummary[] = [...byKindMap.entries()]
+      .sort(([ka], [kb]) => {
+        const oa = display.kinds?.[ka]?.order ?? 99;
+        const ob = display.kinds?.[kb]?.order ?? 99;
+        return oa !== ob ? oa - ob : ka.localeCompare(kb, 'en');
+      })
+      .map(([kind, kindItems]) => ({ kind, items: kindItems }));
+
+    const prefaces = byKindMap.get('preface') ?? [];
+    const poems = byKindMap.get('poem') ?? [];
     const others = items.filter((p) => p.kind !== 'preface' && p.kind !== 'poem');
 
     let linkCount = 0;
@@ -214,12 +459,18 @@ export function buildWorks(
     const firstForSnippet = poems[0] ?? prefaces[0] ?? others[0];
     const snippet = firstForSnippet && readSnippet ? readSnippet(firstForSnippet.path) : null;
 
-    const examplePassages: IndexEntry[] = [
-      ...prefaces.slice(0, 2),
-      ...poems.slice(0, prefaces.length > 0 ? 2 : 3),
-    ];
+    const examplePassages: IndexEntry[] = [];
+    if (prefaces.length > 0 || poems.length > 0) {
+      examplePassages.push(...prefaces.slice(0, 2));
+      examplePassages.push(...poems.slice(0, prefaces.length > 0 ? 2 : 3));
+    }
     if (examplePassages.length === 0) {
-      examplePassages.push(...others.slice(0, 3));
+      for (const k of kinds) {
+        for (const item of k.items.slice(0, 3 - examplePassages.length)) {
+          examplePassages.push(item);
+        }
+        if (examplePassages.length >= 3) break;
+      }
     }
 
     return {
@@ -235,6 +486,7 @@ export function buildWorks(
       numbering: snippet?.numbering ?? null,
       sampleLines: snippet?.text?.lines ?? null,
       examplePassages,
+      kinds,
       prefaces,
       poems,
       others,

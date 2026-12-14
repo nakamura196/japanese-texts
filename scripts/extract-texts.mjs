@@ -6,9 +6,19 @@ import { Parser, Store } from 'n3';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 const PLACE_LABELS_PATH = join(ROOT, 'data', 'place-labels.json');
-const KOKIN_OUT = join(ROOT, 'data', 'texts', 'kokin.json');
-const HYAKUNIN_OUT = join(ROOT, 'data', 'texts', 'ogura-hyakunin.json');
+const TEXTS_DIR = join(ROOT, 'data', 'texts');
 const PLACES_OUT = join(ROOT, 'data', 'places.json');
+
+function workTextOutPath(workSlug) {
+  return join(TEXTS_DIR, `${workSlug}.json`);
+}
+
+function writeWorkTexts(workSlug, payload) {
+  const outPath = workTextOutPath(workSlug);
+  mkdirSync(dirname(outPath), { recursive: true });
+  writeFileSync(outPath, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+  return outPath;
+}
 
 const NS = {
   rdf: 'http://www.w3.org/1999/02/22-rdf-syntax-ns#',
@@ -211,19 +221,23 @@ function extractPlaces(ttlPath) {
   };
 }
 
+const WORK_EXTRACTORS = [
+  { slug: 'kokin', flag: '--kokin', extract: extractKokin },
+  { slug: 'ogura-hyakunin', flag: '--hyakunin', extract: extractHyakunin },
+];
+
 function parseArgs(argv) {
   const args = argv.slice(2);
-  let kokinPath = null;
-  let hyakuninPath = null;
+  const workInputs = new Map();
   let dlmPath = null;
   const positional = [];
 
+  const flagToSlug = new Map(WORK_EXTRACTORS.map((w) => [w.flag, w.slug]));
+
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
-    if (arg === '--kokin') {
-      kokinPath = args[++i];
-    } else if (arg === '--hyakunin') {
-      hyakuninPath = args[++i];
+    if (flagToSlug.has(arg)) {
+      workInputs.set(flagToSlug.get(arg), args[++i]);
     } else if (arg === '--dlm') {
       dlmPath = args[++i];
     } else {
@@ -231,38 +245,43 @@ function parseArgs(argv) {
     }
   }
 
-  kokinPath = kokinPath ?? positional[0];
-  hyakuninPath = hyakuninPath ?? positional[1];
-  dlmPath = dlmPath ?? positional[2];
+  let posIdx = 0;
+  for (const { slug } of WORK_EXTRACTORS) {
+    if (!workInputs.has(slug) && positional[posIdx]) {
+      workInputs.set(slug, positional[posIdx++]);
+    }
+  }
+  dlmPath = dlmPath ?? positional[posIdx];
 
-  if (!kokinPath || !hyakuninPath || !dlmPath) {
+  const missingWork = WORK_EXTRACTORS.some(({ slug }) => !workInputs.get(slug));
+  if (missingWork || !dlmPath) {
     console.error(
       'Usage: node scripts/extract-texts.mjs <kokin-tei.xml> <hyakunin-poems.tsv> <dlm-dataset.ttl>'
     );
     process.exit(1);
   }
 
-  return { kokinPath, hyakuninPath, dlmPath };
+  return { workInputs, dlmPath };
 }
 
 function main() {
-  const { kokinPath, hyakuninPath, dlmPath } = parseArgs(process.argv);
+  const { workInputs, dlmPath } = parseArgs(process.argv);
 
-  const kokin = extractKokin(kokinPath);
-  const hyakunin = extractHyakunin(hyakuninPath);
+  const summaryParts = [];
+  for (const { slug, extract } of WORK_EXTRACTORS) {
+    const result = extract(workInputs.get(slug));
+    writeWorkTexts(slug, result);
+    const count = Object.keys(result.poems ?? result.passages ?? {}).length;
+    summaryParts.push(`${count} ${slug} passages`);
+  }
+
   const { data: placesData, totalSpotsInDataset } = extractPlaces(dlmPath);
-
-  mkdirSync(dirname(KOKIN_OUT), { recursive: true });
-  writeFileSync(KOKIN_OUT, JSON.stringify(kokin, null, 2) + '\n', 'utf8');
-  writeFileSync(HYAKUNIN_OUT, JSON.stringify(hyakunin, null, 2) + '\n', 'utf8');
+  mkdirSync(dirname(PLACES_OUT), { recursive: true });
   writeFileSync(PLACES_OUT, JSON.stringify(placesData, null, 2) + '\n', 'utf8');
 
-  const kokinCount = Object.keys(kokin.poems).length;
-  const hyakuninCount = Object.keys(hyakunin.poems).length;
   const placesCount = Object.keys(placesData.places).length;
-
   console.log(
-    `Extracted ${kokinCount} Kokinshū poems, ${hyakuninCount} Hyakunin isshu poems, ${placesCount} places (from ${totalSpotsInDataset} spots in dataset).`
+    `Extracted ${summaryParts.join(', ')}, ${placesCount} places (from ${totalSpotsInDataset} spots in dataset).`
   );
 }
 

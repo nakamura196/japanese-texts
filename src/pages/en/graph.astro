@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import layoutRaw from '../../../data/build/graph-layout.json';
+import sourcesRaw from '../../../data/build/sources.json';
+import { getGraphGroupLabel, loadWorksFromDisk } from '../../lib/works';
 
 interface LayoutNode {
   i: number;
@@ -62,18 +64,41 @@ function escapeXml(text: string): string {
     .replace(/'/g, '&#39;');
 }
 
+const { works } = loadWorksFromDisk();
+const sources = sourcesRaw as Array<{ id: string; name: { ja: string; en: string } }>;
+const sourceById = new Map(sources.map((s) => [s.id, s]));
+const workSlugSet = new Set(works.map((w) => w.slug));
+const workColorClass = new Map(works.map((w, idx) => [w.slug, `jt-work-${idx % 6}`]));
+
+const externalGroupIds: string[] = [];
+for (const s of sources) {
+  if (s.id !== 'japanese-texts' && layout.stats.groups[s.id] !== undefined) {
+    externalGroupIds.push(s.id);
+  }
+}
+for (const gid of Object.keys(layout.stats.groups)) {
+  if (!workSlugSet.has(gid) && !externalGroupIds.includes(gid)) {
+    externalGroupIds.push(gid);
+  }
+}
+
 const GROUP_META = [
-  { id: 'kokin', label: 'Kokin wakashū (passages)', kind: 'passage' },
-  { id: 'ogura-hyakunin', label: 'Ogura hyakunin isshu (passages)', kind: 'passage' },
-  { id: 'wakatext', label: 'wakatext (TEI)', kind: 'external' },
-  { id: 'jpsearch', label: 'Japan Search (NIJL)', kind: 'external' },
-  { id: 'dlm-poem', label: 'Digital Literary Map (poems)', kind: 'external' },
-  { id: 'dlm-spot', label: 'Digital Literary Map (places)', kind: 'external' },
-  { id: 'linkdata', label: 'LinkData (karuta)', kind: 'external' },
-  { id: 'kochu', label: 'Premodern commentaries (unpublished)', kind: 'external' },
-] as const;
+  ...works.map((w) => ({
+    id: w.slug,
+    label: `${w.name.en} (passages)`,
+    kind: 'passage' as const,
+    swatchClass: `g-${w.slug} ${workColorClass.get(w.slug) ?? 'jt-work-0'}`,
+  })),
+  ...externalGroupIds.map((id) => ({
+    id,
+    label: getGraphGroupLabel(id, 'en', sourceById.get(id)?.name.en ?? id),
+    kind: 'external' as const,
+    swatchClass: `g-${id}`,
+  })),
+];
 
 const GROUP_LABEL_MAP = new Map<string, string>(GROUP_META.map((g) => [g.id, g.label]));
+const externalSourceCount = externalGroupIds.length;
 
 const edgeMarkup = layout.edges
   .map((e) => {
@@ -103,7 +128,8 @@ const nodeMarkup = orderedNodes
           : n.en;
     const numAttr = n.num !== undefined ? ` data-p="${escapeXml(n.num)}"` : '';
     const relAttr = isExternal ? ' rel="noopener"' : '';
-    return `<a href="${escapeXml(href)}"${relAttr} class="n g-${n.g}" data-i="${n.i}"${numAttr}><circle cx="${n.x}" cy="${n.y}" r="${n.r}"/><title>${escapeXml(titleText)}</title></a>`;
+    const workCls = n.kind === 'passage' ? ` ${workColorClass.get(n.g) ?? 'jt-work-0'}` : '';
+    return `<a href="${escapeXml(href)}"${relAttr} class="n g-${n.g}${workCls}" data-i="${n.i}"${numAttr}><circle cx="${n.x}" cy="${n.y}" r="${n.r}"/><title>${escapeXml(titleText)}</title></a>`;
   })
   .join('');
 
@@ -120,13 +146,17 @@ const svgAriaLabel = `Force-directed network graph of ${formatCount(layout.stats
     <h1 class="ds-h1">Network of passages and linked resources</h1>
     <p class="jt-graph-intro">
       This diagram plots all {formatCount(layout.stats.passages)} passages in japanese-texts
-      ({formatCount(layout.stats.groups['kokin'] ?? 0)} from <em>Kokin wakashū</em> and{' '}
-      {formatCount(layout.stats.groups['ogura-hyakunin'] ?? 0)} from <em>Ogura hyakunin isshu</em>)
-      together with {formatCount(layout.stats.external)} linked external resources across 6 sources,
+      ({works.map((w, idx) => (
+        <>
+          {idx > 0 && (works.length === 2 ? ' and ' : idx === works.length - 1 ? ', and ' : ', ')}
+          {formatCount(layout.stats.groups[w.slug] ?? 0)} from <em>{w.name.en}</em>
+        </>
+      ))})
+      together with {formatCount(layout.stats.external)} linked external resources across {formatCount(externalSourceCount)} sources,
       connected by {formatCount(layout.stats.edges)} edges. Node positions are computed at build time
       with a deterministic force-directed layout. Every node is a link to its passage page or external
       resource (unpublished commentary nodes link to the passage they comment on); dashed edges mark{' '}
-      {formatCount(proposedCount)} proposed same-poem links between the two anthologies.
+      {formatCount(proposedCount)} proposed same-poem links {works.length === 2 ? 'between the two anthologies' : 'across the works'}.
     </p>
 
     <noscript>
@@ -200,7 +230,7 @@ const svgAriaLabel = `Force-directed network graph of ${formatCount(layout.stats
       <ul class="jt-legend-list">
         {GROUP_META.map((item) => (
           <li class="jt-legend-item">
-            <span class={`jt-legend-swatch g-${item.id}`} aria-hidden="true"></span>
+            <span class={`jt-legend-swatch ${item.swatchClass}`} aria-hidden="true"></span>
             <span class="jt-legend-label">{item.label}</span>
             <span class="jt-legend-count">{formatCount(layout.stats.groups[item.id] ?? 0)}</span>
           </li>
@@ -352,8 +382,12 @@ const svgAriaLabel = `Force-directed network graph of ${formatCount(layout.stats
     stroke-width: 2.5;
   }
 
-  :global(.jt-graph-nodes a.g-kokin circle) { fill: var(--g-kokin); }
-  :global(.jt-graph-nodes a.g-ogura-hyakunin circle) { fill: var(--g-ogura); }
+  :global(.jt-graph-nodes a.jt-work-0 circle) { fill: var(--g-work-0); }
+  :global(.jt-graph-nodes a.jt-work-1 circle) { fill: var(--g-work-1); }
+  :global(.jt-graph-nodes a.jt-work-2 circle) { fill: var(--g-work-2); }
+  :global(.jt-graph-nodes a.jt-work-3 circle) { fill: var(--g-work-3); }
+  :global(.jt-graph-nodes a.jt-work-4 circle) { fill: var(--g-work-4); }
+  :global(.jt-graph-nodes a.jt-work-5 circle) { fill: var(--g-work-5); }
   :global(.jt-graph-nodes a.g-wakatext circle) { fill: var(--g-wakatext); }
   :global(.jt-graph-nodes a.g-jpsearch circle) { fill: var(--g-jpsearch); }
   :global(.jt-graph-nodes a.g-dlm-poem circle) { fill: var(--g-dlm-poem); }
@@ -437,8 +471,12 @@ const svgAriaLabel = `Force-directed network graph of ${formatCount(layout.stats
     border: 1px solid var(--ds-border-strong);
   }
 
-  .jt-legend-swatch.g-kokin { background: var(--g-kokin); }
-  .jt-legend-swatch.g-ogura-hyakunin { background: var(--g-ogura); }
+  .jt-legend-swatch.jt-work-0 { background: var(--g-work-0); }
+  .jt-legend-swatch.jt-work-1 { background: var(--g-work-1); }
+  .jt-legend-swatch.jt-work-2 { background: var(--g-work-2); }
+  .jt-legend-swatch.jt-work-3 { background: var(--g-work-3); }
+  .jt-legend-swatch.jt-work-4 { background: var(--g-work-4); }
+  .jt-legend-swatch.jt-work-5 { background: var(--g-work-5); }
   .jt-legend-swatch.g-wakatext { background: var(--g-wakatext); }
   .jt-legend-swatch.g-jpsearch { background: var(--g-jpsearch); }
   .jt-legend-swatch.g-dlm-poem { background: var(--g-dlm-poem); }

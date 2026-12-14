@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "data": "node scripts/build-data.mjs",
+    "data": "node scripts/build-data.mjs && node scripts/build-graph-layout.mjs",
     "build": "npm run data && astro build",
     "dev": "npm run data && astro dev",
     "preview": "astro preview",
@@ -13,5 +13,8 @@
   "dependencies": {
     "astro": "7.5.1",
     "n3": "2.13.12"
+  },
+  "devDependencies": {
+    "d3-force": "3.0.1"
   }
 }

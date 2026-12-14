@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Base from '../layouts/Base.astro';
+import PassageGraph from '../components/PassageGraph.astro';
 
 interface BilingualText {
   ja: string;
@@ -28,6 +29,19 @@ interface RawLink {
   via: string | null;
 }
 
+interface TextSource {
+  name: { ja: string; en: string };
+  url: string;
+  licence: string;
+  licenceUrl: string;
+}
+
+interface PassageText {
+  lines: string[];
+  author: string | null;
+  source: TextSource;
+}
+
 interface PassageData {
   uri: string;
   path: string;
@@ -41,6 +55,7 @@ interface PassageData {
   label: BilingualText;
   numbering: string | null;
   url: string | null;
+  text: PassageText | null;
   prev: string | null;
   next: string | null;
   links: RawLink[];
@@ -127,7 +142,6 @@ const { passage, sources, prevLabel, nextLabel } = Astro.props as {
 const SOURCE_MAP = new Map<string, SourceInfo>(sources.map((s) => [s.id, s]));
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const topHref = `${base}/`;
 const ttlHref = `${base}/${passage.path}.ttl`;
 
 const labelJa = passage.label.ja ?? `${passage.work.name.ja} ${passage.number}`;
@@ -221,198 +235,144 @@ const sections = buildSections(passage);
 ---
 
 <Base title={`${labelJa} — japanese-texts`} lang="ja" alternate={ttlHref} path={passage.path}>
-  <header class="passage-header">
-    <h1>{labelJa}</h1>
-    <p class="cite-uri">
-      <span class="cite-label">この箇所を引用するときの URI / Cite this passage as:</span><br />
-      <code>{passage.uri}</code>
+  <header class="ds-title-band jt-title-band">
+    <h1 class="ds-page-title">{labelJa}</h1>
+    <p class="ds-page-meta">
+      {passage.work.name.ja} / {passage.work.name.en} · {kindDisplay} · {passage.number}
     </p>
   </header>
 
-  <section class="meta" aria-label="基本情報 / Metadata">
-    <dl>
-      <dt>作品 / Work</dt>
-      <dd>{passage.work.name.ja} / {passage.work.name.en}</dd>
-      <dt>種別 / Kind</dt>
-      <dd>{kindDisplay}</dd>
-      <dt>番号 / Number</dt>
-      <dd>{passage.number}</dd>
-      {passage.numbering && (
-        <>
-          <dt>番号の体系 / Numbering scheme</dt>
-          <dd>{passage.numbering}</dd>
-        </>
+  {passage.text && (
+    <section class="jt-poem-section" aria-label="本文 / Poem text">
+      <blockquote class="jt-poem">{passage.text.lines.map((line) => <span class="jt-poem__ku">{line}</span>)}</blockquote>
+      {passage.text.author && (
+        <p class="jt-poem-author">{passage.text.author}</p>
       )}
-    </dl>
-  </section>
-
-  {sections.length > 0 && (
-    <div class="links-group">
-      <h2>関連リソース / Linked resources</h2>
-      {sections.map(({ source, items }) => (
-        <section class="source-section">
-          <h3>
-            {source.name.ja}
-            <span class="en-sub"> / {source.name.en}</span>
-          </h3>
-          <ul>
-            {items.map((item) => (
-              <li>
-                <span class="item-main">
-                  {item.href ? (
-                    <a href={item.href}>
-                      {item.label.ja}
-                      {item.label.en && item.label.en !== item.label.ja && ` / ${item.label.en}`}
-                    </a>
-                  ) : (
-                    <span>
-                      {item.label.ja}
-                      {item.label.en && item.label.en !== item.label.ja && ` / ${item.label.en}`}
-                      <span class="unpublished">（未公開 / not published yet）</span>
-                    </span>
-                  )}
-                </span>
-                <span class="relation">
-                  [{item.relations.map(formatRelation).join(' ・ ')}]
-                </span>
-                {item.via && (
-                  <span class="via">
-                    （<a href={item.via}>文学地図の歌を経由 / via the Literary Map poem</a>）
-                  </span>
-                )}
-                {item.status === 'proposed' && (
-                  <span class="proposed">
-                    候補（未確認） / proposed, not checked
-                    {(item.method !== null || item.score !== null) && (
-                      <>
-                        {' '}
-                        ({[
-                          item.method !== null ? `method: ${item.method}` : null,
-                          item.score !== null ? `score: ${item.score}` : null,
-                        ]
-                          .filter(Boolean)
-                          .join(', ')})
-                      </>
-                    )}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
+      <p class="jt-poem-attribution">
+        出典 / Source:{' '}
+        <a href={passage.text.source.url}>
+          {passage.text.source.name.ja} / {passage.text.source.name.en}
+        </a>
+        {' · '}
+        <a href={passage.text.source.licenceUrl}>{passage.text.source.licence}</a>
+      </p>
+    </section>
   )}
 
-  <nav class="pager" aria-label="前後の箇所 / Adjacent passages">
-    <div class="pager-prev">
-      {passage.prev && (
-        <a href={`${base}/${passage.prev}`}>← 前 / Prev: {prevLabel}</a>
-      )}
-    </div>
-    <div class="pager-next">
-      {passage.next && (
-        <a href={`${base}/${passage.next}`}>次 / Next: {nextLabel} →</a>
-      )}
-    </div>
-  </nav>
+  <PassageGraph passage={passage} sources={sources} lang="ja" />
 
-  <footer class="page-footer">
-    <a href={topHref}>トップページ / Top</a>
-    <span class="sep" aria-hidden="true">·</span>
-    <a href={ttlHref}>この箇所の Turtle / Turtle for this passage</a>
-  </footer>
+  {sections.length > 0 && (
+    <section class="ds-block jt-links-section" aria-labelledby="linked-resources-heading">
+      <div class="ds-block-head">
+        <h2 id="linked-resources-heading" class="ds-block-title">
+          関連リソース / Linked resources
+        </h2>
+      </div>
+      <div class="jt-card-grid">
+        {sections.map(({ source, items }) => (
+          <section class="ds-card">
+            <h3 class="ds-card__title">
+              {source.name.ja}
+              <span class="jt-en-sub"> / {source.name.en}</span>
+            </h3>
+            <ul class="jt-resource-list">
+              {items.map((item) => (
+                <li>
+                  <div class="jt-resource-main">
+                    {item.href ? (
+                      <a href={item.href}>
+                        {item.label.ja}
+                        {item.label.en && item.label.en !== item.label.ja && ` / ${item.label.en}`}
+                      </a>
+                    ) : (
+                      <span>
+                        {item.label.ja}
+                        {item.label.en && item.label.en !== item.label.ja && ` / ${item.label.en}`}
+                        <span class="jt-unpublished">（未公開 / not published yet）</span>
+                      </span>
+                    )}
+                  </div>
+                  <div class="jt-resource-meta">
+                    <span class="jt-relation">
+                      [{item.relations.map(formatRelation).join(' ・ ')}]
+                    </span>
+                    {item.via && (
+                      <span class="jt-via">
+                        （<a href={item.via}>文学地図の歌を経由 / via the Literary Map poem</a>）
+                      </span>
+                    )}
+                    {item.status === 'proposed' && (
+                      <span class="jt-badge jt-badge--proposed">
+                        候補（未確認） / proposed, not checked
+                        {(item.method !== null || item.score !== null) && (
+                          <>
+                            {' '}
+                            ({[
+                              item.method !== null ? `method: ${item.method}` : null,
+                              item.score !== null ? `score: ${item.score}` : null,
+                            ]
+                              .filter(Boolean)
+                              .join(', ')})
+                          </>
+                        )}
+                      </span>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="jt-cite-box" aria-label="引用 URI / Cite URI">
+    <p class="jt-cite-box__label">この箇所を引用するときの URI / Cite this passage as:</p>
+    <p class="jt-cite-box__uri">
+      <code>{passage.uri}</code>
+    </p>
+  </section>
+
+  {(passage.prev || passage.next) && (
+    <nav class="jt-pager" aria-label="前後の箇所 / Adjacent passages">
+      <div class="jt-pager__prev">
+        {passage.prev && (
+          <a class="ds-btn ds-btn--secondary" href={`${base}/${passage.prev}`}>
+            ← 前 / Prev: {prevLabel}
+          </a>
+        )}
+      </div>
+      <div class="jt-pager__next">
+        {passage.next && (
+          <a class="ds-btn ds-btn--secondary" href={`${base}/${passage.next}`}>
+            次 / Next: {nextLabel} →
+          </a>
+        )}
+      </div>
+    </nav>
+  )}
+
+  <details class="jt-data-details">
+    <summary class="jt-data-details__summary">Data / データ</summary>
+    <div class="jt-data-details__body">
+      <dl class="jt-meta-dl">
+        <dt>作品 / Work</dt>
+        <dd>{passage.work.name.ja} / {passage.work.name.en}</dd>
+        <dt>種別 / Kind</dt>
+        <dd>{kindDisplay}</dd>
+        <dt>番号 / Number</dt>
+        <dd>{passage.number}</dd>
+        {passage.numbering && (
+          <>
+            <dt>番号の体系 / Numbering scheme</dt>
+            <dd>{passage.numbering}</dd>
+          </>
+        )}
+      </dl>
+      <p class="jt-data-details__links">
+        <a href={ttlHref}>この箇所の Turtle / Turtle for this passage</a>
+      </p>
+    </div>
+  </details>
 </Base>
-
-<style>
-  .sep {
-    margin: 0 0.5rem;
-    color: #777;
-  }
-  .passage-header h1 {
-    margin: 0 0 0.5rem;
-  }
-  .cite-uri {
-    margin: 0 0 1.5rem;
-    padding: 0.75rem 1rem;
-    background: #f9f6f0;
-    border-left: 3px solid #9a3a22;
-    font-size: 0.95rem;
-  }
-  .cite-uri code {
-    word-break: break-all;
-  }
-  .meta dl {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 0.3rem 1.2rem;
-    margin: 0 0 2rem;
-  }
-  .meta dt {
-    font-weight: 600;
-    color: #4a5568;
-  }
-  .meta dd {
-    margin: 0;
-  }
-  .links-group h2 {
-    margin: 2rem 0 1rem;
-    border-bottom: 1px solid #ddd6ca;
-    padding-bottom: 0.25rem;
-  }
-  .source-section {
-    margin: 1.25rem 0;
-  }
-  .source-section h3 {
-    font-size: 1.05rem;
-    margin: 0 0 0.4rem;
-  }
-  .en-sub {
-    font-weight: 400;
-    color: #4a5568;
-  }
-  .source-section ul {
-    margin: 0;
-    padding-left: 1.3rem;
-  }
-  .source-section li {
-    margin: 0.4rem 0;
-  }
-  .relation {
-    margin-left: 0.4rem;
-    font-size: 0.9rem;
-    color: #4a5568;
-  }
-  .unpublished {
-    color: #6b7280;
-    font-size: 0.9rem;
-  }
-  .via {
-    margin-left: 0.3rem;
-    font-size: 0.9rem;
-    color: #4a5568;
-  }
-  .proposed {
-    display: inline-block;
-    margin-left: 0.4rem;
-    padding: 0.1rem 0.45rem;
-    background: #fef3c7;
-    border: 1px solid #d97706;
-    border-radius: 4px;
-    color: #92400e;
-    font-size: 0.85rem;
-  }
-  .pager {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-top: 2.5rem;
-    padding-top: 1rem;
-    border-top: 1px solid #ddd6ca;
-  }
-  .page-footer {
-    margin-top: 1.5rem;
-    font-size: 0.9rem;
-    color: #4a5568;
-  }
-</style>

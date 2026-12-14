@@ -1,0 +1,17 @@
+{
+  "name": "japanese-texts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "build": "npm run data && astro build",
+    "dev": "npm run data && astro dev",
+    "preview": "astro preview",
+    "check": "node scripts/check-data.mjs",
+    "check:pages": "node scripts/check-pages.mjs"
+  },
+  "dependencies": {
+    "astro": "7.5.1",
+    "n3": "2.13.12"
+  }
+}

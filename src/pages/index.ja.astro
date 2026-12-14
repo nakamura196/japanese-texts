@@ -2,28 +2,17 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import '../styles/top.css';
-import graphRaw from '../../data/build/graph.json';
 import sourcesRaw from '../../data/build/sources.json';
-import indexRaw from '../../data/build/index.json';
 import kokinPoem1Raw from '../../data/build/passages/kokin/poem/1.json';
-import oguraPoem1Raw from '../../data/build/passages/ogura-hyakunin/poem/1.json';
 import placesRaw from '../../data/places.json';
-import { buildTableRows, formatCount, renderMapSvg, type GraphData } from '../lib/map';
+import { buildTableRows, formatCount, renderMapSvg } from '../lib/map';
+import { formatWorkCounts, loadWorksFromDisk } from '../lib/works';
 
 interface SourceItem {
   id: string;
   name: { ja: string; en: string };
   home: string | null;
   licence: string | null;
-}
-
-interface IndexEntry {
-  path: string;
-  label: { ja?: string; en?: string };
-  work: string;
-  kind: string;
-  number: string;
-  linkCount: number;
 }
 
 interface FeaturedPassage {
@@ -38,26 +27,15 @@ interface FeaturedPassage {
   };
 }
 
-const graph = graphRaw as GraphData;
+const { works, passages, graph } = loadWorksFromDisk();
 const sources = (sourcesRaw as SourceItem[]).filter((s) => s.id !== 'japanese-texts');
-const passages = indexRaw as IndexEntry[];
 const kokinPoem1 = kokinPoem1Raw as FeaturedPassage;
-const oguraPoem1 = oguraPoem1Raw as FeaturedPassage;
 const placeCount = Object.keys(placesRaw.places).length;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 const mapSvg = renderMapSvg(graph, 'ja');
 const tableRows = buildTableRows(graph, 'ja');
-
-const kokinPrefaces = passages.filter((p) => p.work === 'kokin' && p.kind === 'preface');
-const kokinPoems = passages.filter((p) => p.work === 'kokin' && p.kind === 'poem');
-const oguraPoems = passages.filter((p) => p.work === 'ogura-hyakunin' && p.kind === 'poem');
-
-const PREFACE_JA: Record<string, string> = {
-  kana: '仮名序',
-  mana: '真名序',
-};
 
 const newsEntries = (await getCollection('news'))
   .sort((a, b) => {
@@ -133,7 +111,58 @@ const newsEntries = (await getCollection('news'))
     </div>
   </section>
 
-  <section class="ds-band jt-bleed jt-section" aria-labelledby="map-heading">
+  <section class="ds-band jt-bleed jt-section" aria-labelledby="explore-heading">
+    <div class="ds-container">
+      <h2 id="explore-heading" class="ds-section-title">探す</h2>
+      <div class="jt-entry-grid">
+        <a class="ds-card jt-entry-card" href={`${base}/works.ja`}>
+          <h3 class="jt-entry-card__title">作品</h3>
+          <p class="jt-entry-card__count">{formatCount(works.length)} 作品</p>
+          <p class="jt-entry-card__desc">
+            収録する全 {formatCount(passages.length)} 箇所を作品ごとにたどれます。
+          </p>
+        </a>
+
+        <a class="ds-card jt-entry-card" href={`${base}/graph.ja`}>
+          <h3 class="jt-entry-card__title">ネットワーク</h3>
+          <p class="jt-entry-card__count">{formatCount(graph.stats.assertions)} 件の関係</p>
+          <p class="jt-entry-card__desc">
+            作品・翻刻・注釈・外部データセットのつながりを表示します。
+          </p>
+        </a>
+
+        <a class="ds-card jt-entry-card" href={`${base}/places.ja`}>
+          <h3 class="jt-entry-card__title">場所</h3>
+          <p class="jt-entry-card__count">{formatCount(placeCount)} か所</p>
+          <p class="jt-entry-card__desc">
+            日本のデジタル文学地図と結ばれた場所を地図と一覧で探せます。
+          </p>
+        </a>
+
+        <a class="ds-card jt-entry-card" href={`${base}/japanese-texts.ttl`}>
+          <h3 class="jt-entry-card__title">データ</h3>
+          <p class="jt-entry-card__count">Turtle・CC BY 4.0</p>
+          <p class="jt-entry-card__desc">
+            全データの RDF ファイル（japanese-texts.ttl）を取得できます。
+          </p>
+        </a>
+      </div>
+
+      <ul class="jt-work-anchors" aria-label="各作品への直接リンク">
+        <li class="jt-work-anchors__label">収録作品:</li>
+        {works.map((work) => (
+          <li>
+            <a id={work.slug} href={`${base}/${work.slug}.ja`}>
+              {work.name.ja}
+            </a>{' '}
+            <span class="jt-work-anchors__meta">（{formatWorkCounts(work, 'ja')}）</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="jt-bleed jt-section jt-section--white" aria-labelledby="map-heading">
     <div class="ds-container">
       <h2 id="map-heading" class="ds-section-title">つながる資料の地図</h2>
       <figure class="jt-map-frame">
@@ -164,104 +193,6 @@ const newsEntries = (await getCollection('news'))
           </tbody>
         </table>
       </div>
-
-      <div class="jt-explore-grid">
-        <a class="ds-card jt-explore-card" href={`${base}/graph.ja`}>
-          <div>
-            <h3 class="jt-explore-card__title">ネットワーク</h3>
-            <p class="jt-explore-card__desc">
-              作品・翻刻・注釈・外部データセットがどのように結ばれているかを {formatCount(graph.stats.assertions)} 件の関係からたどれます。
-            </p>
-          </div>
-          <span class="jt-explore-card__meta">ネットワークを見る →</span>
-        </a>
-        <a class="ds-card jt-explore-card" href={`${base}/places.ja`}>
-          <div>
-            <h3 class="jt-explore-card__title">場所</h3>
-            <p class="jt-explore-card__desc">
-              日本のデジタル文学地図と結ばれた {formatCount(placeCount)} か所の場所を地図と一覧から探せます。
-            </p>
-          </div>
-          <span class="jt-explore-card__meta">場所の地図を見る →</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="jt-bleed jt-section jt-section--white" aria-labelledby="works-heading">
-    <div class="ds-container">
-      <h2 id="works-heading" class="ds-section-title">作品と箇所の一覧</h2>
-
-      <div class="jt-card-grid jt-work-cards">
-        <article class="ds-card jt-work-card">
-          <div class="jt-work-card__head">
-            <h3 class="jt-work-card__title">古今和歌集</h3>
-            <span class="jt-work-card__count">
-              序 {formatCount(kokinPrefaces.length)}・歌 {formatCount(kokinPoems.length)}
-            </span>
-          </div>
-          <p class="jt-work-card__sample">
-            {kokinPoem1.text.lines.slice(0, 3).join(' ')}…
-          </p>
-          <ul class="jt-work-card__links">
-            {kokinPrefaces.map((p) => (
-              <li><a href={`${base}/${p.path}`}>{PREFACE_JA[p.number] ?? p.label.ja ?? p.number}</a></li>
-            ))}
-            <li><a href={`${base}/kokin/poem/1`}>歌 1</a></li>
-            <li><a href={`${base}/kokin/poem/406`}>歌 406</a></li>
-          </ul>
-          <div class="jt-work-card__foot">
-            <a href="#kokin">番号一覧へ ↓</a>
-          </div>
-        </article>
-
-        <article class="ds-card jt-work-card">
-          <div class="jt-work-card__head">
-            <h3 class="jt-work-card__title">小倉百人一首</h3>
-            <span class="jt-work-card__count">
-              歌 {formatCount(oguraPoems.length)}
-            </span>
-          </div>
-          <p class="jt-work-card__sample">
-            {oguraPoem1.text.lines.slice(0, 3).join(' ')}…
-          </p>
-          <ul class="jt-work-card__links">
-            <li><a href={`${base}/ogura-hyakunin/poem/1`}>歌 1</a></li>
-            <li><a href={`${base}/ogura-hyakunin/poem/2`}>歌 2</a></li>
-            <li><a href={`${base}/ogura-hyakunin/poem/7`}>歌 7</a></li>
-          </ul>
-          <div class="jt-work-card__foot">
-            <a href="#ogura-hyakunin">番号一覧へ ↓</a>
-          </div>
-        </article>
-      </div>
-
-      <div class="jt-browse-group">
-        <h3 id="kokin" class="ds-subhead">
-          古今和歌集（序 {formatCount(kokinPrefaces.length)}・歌 {formatCount(kokinPoems.length)}）
-        </h3>
-        <ul class="preface-list">
-          {kokinPrefaces.map((p) => (
-            <li><a href={`${base}/${p.path}`}>{PREFACE_JA[p.number] ?? p.label.ja ?? p.number}</a></li>
-          ))}
-        </ul>
-        <div class="poem-grid" aria-label="古今和歌集の歌">
-          {kokinPoems.map((p) => (
-            <a href={`${base}/${p.path}`}>{p.number}</a>
-          ))}
-        </div>
-      </div>
-
-      <div class="jt-browse-group">
-        <h3 id="ogura-hyakunin" class="ds-subhead">
-          小倉百人一首（歌 {formatCount(oguraPoems.length)}）
-        </h3>
-        <div class="poem-grid" aria-label="小倉百人一首の歌">
-          {oguraPoems.map((p) => (
-            <a href={`${base}/${p.path}`}>{p.number}</a>
-          ))}
-        </div>
-      </div>
     </div>
   </section>
 
@@ -271,16 +202,23 @@ const newsEntries = (await getCollection('news'))
 
       <h3 class="ds-subhead">出典・クレジット</h3>
       <div class="jt-card-grid">
-        {sources.map((s) => (
-          <article class="ds-card jt-source-card">
-            <p class="jt-source-card__title">
-              {s.home ? <a href={s.home}>{s.name.ja}</a> : s.name.ja}
-            </p>
-            <p class="jt-source-card__meta">
-              {s.licence ? `ライセンス: ${s.licence}` : 'URI 参照または未公開資料'}
-            </p>
-          </article>
-        ))}
+        {sources.map((s) =>
+          s.home ? (
+            <a class="ds-card jt-source-card" href={s.home}>
+              <p class="jt-source-card__title">{s.name.ja}</p>
+              <p class="jt-source-card__meta">
+                {s.licence ? `ライセンス: ${s.licence}` : 'URI 参照または未公開資料'}
+              </p>
+            </a>
+          ) : (
+            <article class="ds-card jt-source-card">
+              <p class="jt-source-card__title">{s.name.ja}</p>
+              <p class="jt-source-card__meta">
+                {s.licence ? `ライセンス: ${s.licence}` : 'URI 参照または未公開資料'}
+              </p>
+            </article>
+          )
+        )}
       </div>
 
       <div class="jt-subsection">

@@ -394,6 +394,13 @@ function main() {
     );
   }
 
+  // Graph pages must include the right-side focus panel and zoomed local SVG
+  for (const rel of ['graph.html', join('en', 'graph.html')]) {
+    const html = readFileSync(join(DIST_DIR, rel), 'utf8');
+    assert.ok(html.includes('id="graph-focus-panel"'), `dist/${rel} must include graph-focus-panel`);
+    assert.ok(html.includes('id="graph-focus-svg"'), `dist/${rel} must include graph-focus-svg`);
+  }
+
   // SPARQL UI pages must reference the Dydra endpoint and sparql.js (plus theme.js only)
   assert.ok(existsSync(join(DIST_DIR, 'sparql.js')), 'Missing dist/sparql.js');
   for (const rel of ['sparql.html', join('en', 'sparql.html')]) {

@@ -14,6 +14,15 @@
   const zoomInBtn = document.getElementById('graph-zoom-in');
   const zoomOutBtn = document.getElementById('graph-zoom-out');
   const zoomResetBtn = document.getElementById('graph-zoom-reset');
+  const focusPanel = document.getElementById('graph-focus-panel');
+  const focusGroupEl = document.getElementById('graph-focus-group');
+  const focusTitleEl = document.getElementById('graph-focus-title');
+  const focusClearBtn = document.getElementById('graph-focus-clear');
+  const focusSvg = document.getElementById('graph-focus-svg');
+  const focusNoteEl = document.getElementById('graph-focus-note');
+  const focusActionsEl = document.getElementById('graph-focus-actions');
+  const focusListHeadingEl = document.getElementById('graph-focus-list-heading');
+  const focusListEl = document.getElementById('graph-focus-list');
 
   const baseW = Number(svg.dataset.width) || 1600;
   const baseH = Number(svg.dataset.height) || 1100;
@@ -28,6 +37,7 @@
   }
 
   if (controls) controls.hidden = false;
+  if (focusPanel) focusPanel.hidden = false;
   svg.classList.add('is-interactive');
 
   // Index nodes and adjacency lists once on load
@@ -301,8 +311,283 @@
     }
   }
 
+  let selectedId = null;
+
+  const REL_LABELS = {
+    samePoem: { ja: '同じ歌', en: 'samePoem' },
+    textOf: { ja: '翻刻', en: 'textOf' },
+    identifies: { ja: '同じ箇所', en: 'identifies' },
+    commentaryOn: { ja: '注釈', en: 'commentaryOn' },
+    mentionsPlace: { ja: '場所', en: 'mentionsPlace' },
+    sameAs: { ja: '同一', en: 'sameAs' },
+    seeAlso: { ja: '参照', en: 'seeAlso' },
+  };
+
+  function nodeName(el) {
+    const titleEl = el.querySelector('title');
+    return titleEl ? titleEl.textContent || '' : '';
+  }
+
+  function shortLabel(text, maxLen) {
+    const clean = text.replace(/\s*\([^)]*\)\s*$/, '').trim() || text.trim();
+    return clean.length > maxLen ? `${clean.slice(0, maxLen - 1)}…` : clean;
+  }
+
+  function nodeFill(el) {
+    const c = el.querySelector('circle');
+    return c ? window.getComputedStyle(c).fill || '#2563eb' : '#2563eb';
+  }
+
+  function edgeBetween(idA, idB) {
+    const list = adjEdges.get(idA) || [];
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i].getAttribute('data-a');
+      const b = list[i].getAttribute('data-b');
+      if ((a === idA && b === idB) || (a === idB && b === idA)) return list[i];
+    }
+    return null;
+  }
+
+  function renderFocusPanel(id) {
+    if (!focusPanel || !focusSvg) return;
+    const el = nodeById.get(id);
+    if (!el) return;
+
+    const name = nodeName(el);
+    const groupName = groupLabels[groupIdOf(el)] || '';
+    const href = el.getAttribute('href') || '';
+    const path = el.getAttribute('data-path') || '';
+    const neighbours = [...(adjNodes.get(id) || [])]
+      .map((nid) => {
+        const nel = nodeById.get(nid);
+        if (!nel) return null;
+        const edge = edgeBetween(id, nid);
+        const rel = edge ? edge.getAttribute('data-rel') || '' : '';
+        const proposed = edge ? edge.classList.contains('p') : false;
+        return { id: nid, el: nel, name: nodeName(nel), group: groupLabels[groupIdOf(nel)] || '', rel, proposed };
+      })
+      .filter(Boolean);
+
+    if (focusGroupEl) focusGroupEl.textContent = groupName;
+    if (focusTitleEl) focusTitleEl.textContent = name;
+    if (focusClearBtn) focusClearBtn.hidden = false;
+
+    // Build zoomed 1-hop ego SVG
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    focusSvg.innerHTML = '';
+    const W = 420;
+    const H = 300;
+    const cx = W / 2;
+    const cy = H / 2;
+    const MAX_RING = 14;
+    const shown = neighbours.slice(0, MAX_RING);
+    const radius = shown.length <= 6 ? 95 : 108;
+
+    const gEdges = document.createElementNS(SVG_NS, 'g');
+    const gNodes = document.createElementNS(SVG_NS, 'g');
+    focusSvg.appendChild(gEdges);
+    focusSvg.appendChild(gNodes);
+
+    shown.forEach((nb, idx) => {
+      const angle = (2 * Math.PI * idx) / Math.max(shown.length, 1) - Math.PI / 2;
+      const nx = cx + radius * Math.cos(angle);
+      const ny = cy + radius * Math.sin(angle);
+
+      const line = document.createElementNS(SVG_NS, 'line');
+      line.setAttribute('x1', cx.toFixed(1));
+      line.setAttribute('y1', cy.toFixed(1));
+      line.setAttribute('x2', nx.toFixed(1));
+      line.setAttribute('y2', ny.toFixed(1));
+      line.setAttribute('class', nb.proposed ? 'jt-focus-edge p' : 'jt-focus-edge');
+      gEdges.appendChild(line);
+
+      const grp = document.createElementNS(SVG_NS, 'g');
+      grp.setAttribute('class', 'jt-focus-node');
+      grp.setAttribute('tabindex', '0');
+      grp.setAttribute('role', 'button');
+      grp.setAttribute('aria-label', nb.name);
+      grp.addEventListener('click', () => selectNode(nb.id, true));
+      grp.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          selectNode(nb.id, true);
+        }
+      });
+
+      const circle = document.createElementNS(SVG_NS, 'circle');
+      circle.setAttribute('cx', nx.toFixed(1));
+      circle.setAttribute('cy', ny.toFixed(1));
+      circle.setAttribute('r', '8');
+      circle.setAttribute('fill', nodeFill(nb.el));
+      circle.setAttribute('stroke', '#fff');
+      circle.setAttribute('stroke-width', '1.5');
+      grp.appendChild(circle);
+
+      const label = document.createElementNS(SVG_NS, 'text');
+      const onRight = Math.cos(angle) >= 0.25;
+      const onLeft = Math.cos(angle) <= -0.25;
+      const lx = nx + (onRight ? 12 : onLeft ? -12 : 0);
+      const ly = ny + (onRight || onLeft ? 3.5 : Math.sin(angle) < 0 ? -12 : 18);
+      label.setAttribute('x', lx.toFixed(1));
+      label.setAttribute('y', ly.toFixed(1));
+      label.setAttribute('text-anchor', onRight ? 'start' : onLeft ? 'end' : 'middle');
+      label.setAttribute('class', 'jt-focus-label');
+      label.textContent = shortLabel(nb.name, 14);
+      grp.appendChild(label);
+
+      const title = document.createElementNS(SVG_NS, 'title');
+      title.textContent = nb.name;
+      grp.appendChild(title);
+      gNodes.appendChild(grp);
+    });
+
+    // Center node
+    const centerCircle = document.createElementNS(SVG_NS, 'circle');
+    centerCircle.setAttribute('cx', String(cx));
+    centerCircle.setAttribute('cy', String(cy));
+    centerCircle.setAttribute('r', '13');
+    centerCircle.setAttribute('fill', nodeFill(el));
+    centerCircle.setAttribute('stroke', '#fff');
+    centerCircle.setAttribute('stroke-width', '2.5');
+    gNodes.appendChild(centerCircle);
+
+    const centerText = document.createElementNS(SVG_NS, 'text');
+    centerText.setAttribute('x', String(cx));
+    centerText.setAttribute('y', String(cy + 28));
+    centerText.setAttribute('text-anchor', 'middle');
+    centerText.setAttribute('class', 'jt-focus-label jt-focus-label--center');
+    centerText.textContent = shortLabel(name, 20);
+    gNodes.appendChild(centerText);
+
+    if (focusNoteEl) {
+      if (neighbours.length > MAX_RING) {
+        focusNoteEl.textContent =
+          lang === 'ja'
+            ? `図には先頭 ${MAX_RING} 件を表示しています（全 ${neighbours.length} 件は下の一覧から辿れます）。`
+            : `Showing first ${MAX_RING} of ${neighbours.length} neighbours in the diagram (all listed below).`;
+      } else {
+        focusNoteEl.textContent =
+          lang === 'ja'
+            ? '図または一覧のノードを押すと、そのノードを中心に拡大表示します。'
+            : 'Click any neighbour in the diagram or list below to refocus.';
+      }
+    }
+
+    if (focusActionsEl) {
+      focusActionsEl.innerHTML = '';
+      if (href) {
+        const a = document.createElement('a');
+        a.href = href;
+        a.className = 'ds-btn ds-btn--primary ds-btn--sm';
+        a.textContent = lang === 'ja' ? '詳細ページを開く →' : 'Open page →';
+        if (href.startsWith('http')) {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        }
+        focusActionsEl.appendChild(a);
+      }
+      if (path) {
+        const m = document.createElement('a');
+        const w3id = `https://w3id.org/japanese-texts/${path}`;
+        m.href = `https://musubi.ldas.jp/?u=${encodeURIComponent(w3id)}`;
+        m.className = 'ds-btn ds-btn--secondary ds-btn--sm';
+        m.textContent = lang === 'ja' ? 'Musubi で開く' : 'Open in Musubi';
+        m.target = '_blank';
+        m.rel = 'noopener noreferrer';
+        focusActionsEl.appendChild(m);
+      }
+    }
+
+    if (focusListHeadingEl) {
+      focusListHeadingEl.textContent =
+        lang === 'ja'
+          ? `つながるノード（${neighbours.length} 件）`
+          : `Connected nodes (${neighbours.length})`;
+    }
+
+    if (focusListEl) {
+      focusListEl.innerHTML = '';
+      for (const nb of neighbours) {
+        const li = document.createElement('li');
+        li.className = 'jt-focus-item';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'jt-focus-item-btn';
+        btn.addEventListener('click', () => selectNode(nb.id, true));
+
+        const dot = document.createElement('span');
+        dot.className = 'jt-focus-dot';
+        dot.style.background = nodeFill(nb.el);
+        btn.appendChild(dot);
+
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = shortLabel(nb.name, 30);
+        btn.appendChild(labelSpan);
+
+        if (nb.rel) {
+          const relSpan = document.createElement('span');
+          relSpan.className = 'jt-focus-rel';
+          const rl = REL_LABELS[nb.rel];
+          const text = rl ? rl[lang] : nb.rel;
+          relSpan.textContent = nb.proposed ? `${text} (${lang === 'ja' ? '候補' : 'proposed'})` : text;
+          btn.appendChild(relSpan);
+        }
+
+        li.appendChild(btn);
+        focusListEl.appendChild(li);
+      }
+    }
+  }
+
+  function selectNode(id, centerOnMain = false) {
+    const el = nodeById.get(id);
+    if (!el) return;
+    selectedId = id;
+    highlightNode(el);
+    renderFocusPanel(id);
+    if (centerOnMain) {
+      const c = el.querySelector('circle');
+      if (c) {
+        const cx = Number(c.getAttribute('cx'));
+        const cy = Number(c.getAttribute('cy'));
+        fitPoints([{ cx, cy }]);
+      }
+    }
+  }
+
+  function clearSelection() {
+    selectedId = null;
+    clearHover();
+    if (focusGroupEl) focusGroupEl.textContent = '';
+    if (focusTitleEl) focusTitleEl.textContent = lang === 'ja' ? 'ノードを選択してください' : 'Select a node';
+    if (focusClearBtn) focusClearBtn.hidden = true;
+    if (focusSvg) focusSvg.innerHTML = '';
+    if (focusNoteEl) {
+      focusNoteEl.textContent =
+        lang === 'ja'
+          ? '左のネットワーク図から節点をクリックすると、ここに 1 ホップの拡大図が表示されます。'
+          : 'Click any node in the graph on the left to inspect its local network here.';
+    }
+    if (focusActionsEl) focusActionsEl.innerHTML = '';
+    if (focusListHeadingEl) focusListHeadingEl.textContent = lang === 'ja' ? 'つながるノード' : 'Connected nodes';
+    if (focusListEl) focusListEl.innerHTML = '';
+  }
+
+  if (focusClearBtn) {
+    focusClearBtn.addEventListener('click', clearSelection);
+  }
+
   const nodesGroup = svg.querySelector('.jt-graph-nodes');
   if (nodesGroup) {
+    nodesGroup.addEventListener('click', (e) => {
+      if (suppressClick || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const target = e.target && e.target.closest ? e.target.closest('a.n') : null;
+      if (!target) return;
+      const id = target.getAttribute('data-i');
+      if (id === null) return;
+      e.preventDefault();
+      selectNode(id, false);
+    });
     nodesGroup.addEventListener('pointerover', (e) => {
       const target = e.target && e.target.closest ? e.target.closest('a.n') : null;
       if (target) highlightNode(target);
@@ -311,7 +596,13 @@
       const target = e.target && e.target.closest ? e.target.closest('a.n') : null;
       if (!target) return;
       const next = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('a.n') : null;
-      if (next !== target) clearHover();
+      if (next !== target) {
+        if (selectedId !== null && nodeById.has(selectedId)) {
+          highlightNode(nodeById.get(selectedId));
+        } else {
+          clearHover();
+        }
+      }
     });
     nodesGroup.addEventListener('focusin', (e) => {
       const target = e.target && e.target.closest ? e.target.closest('a.n') : null;
@@ -319,7 +610,13 @@
     });
     nodesGroup.addEventListener('focusout', (e) => {
       const next = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('a.n') : null;
-      if (!next) clearHover();
+      if (!next) {
+        if (selectedId !== null && nodeById.has(selectedId)) {
+          highlightNode(nodeById.get(selectedId));
+        } else {
+          clearHover();
+        }
+      }
     });
   }
 
@@ -382,11 +679,23 @@
       if (e.key === 'Enter' && matchedPassages.length > 0) {
         e.preventDefault();
         fitPoints(matchedPassages);
+        selectNode(matchedPassages[0].id, false);
       } else if (e.key === 'Escape') {
         searchInput.value = '';
         runSearch('');
       }
     });
+  }
+
+  // Initial showcase selection: Kokin 406 (connected to multiple sources) or first passage
+  const defaultEl =
+    svg.querySelector('.jt-graph-nodes a.n[data-path="kokin/poem/406"]') ||
+    (passages.length > 0 ? passages[0].el : null);
+  if (defaultEl) {
+    const defId = defaultEl.getAttribute('data-i');
+    if (defId !== null) selectNode(defId, false);
+  } else {
+    clearSelection();
   }
 
   if (searchClear) {

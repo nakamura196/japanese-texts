@@ -539,12 +539,38 @@
     }
   }
 
-  function selectNode(id, centerOnMain = false) {
+  function updateFocusUrl(el) {
+    if (!window.history || typeof window.history.replaceState !== 'function') return;
+    const url = new URL(window.location.href);
+    if (!el) {
+      url.searchParams.delete('focus');
+    } else {
+      const path = el.getAttribute('data-path');
+      const id = el.getAttribute('data-i');
+      if (path) url.searchParams.set('focus', path);
+      else if (id !== null) url.searchParams.set('focus', id);
+    }
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+  }
+
+  function findNodeByFocusParam(raw) {
+    if (!raw) return null;
+    const q = raw.trim().replace(/^\/+|\/+$/g, '');
+    if (!q) return null;
+    if (nodeById.has(q)) return nodeById.get(q);
+    for (const el of nodeById.values()) {
+      if (el.getAttribute('data-path') === q) return el;
+    }
+    return null;
+  }
+
+  function selectNode(id, centerOnMain = false, syncUrl = true) {
     const el = nodeById.get(id);
     if (!el) return;
     selectedId = id;
     highlightNode(el);
     renderFocusPanel(id);
+    if (syncUrl) updateFocusUrl(el);
     if (centerOnMain) {
       const c = el.querySelector('circle');
       if (c) {
@@ -558,6 +584,7 @@
   function clearSelection() {
     selectedId = null;
     clearHover();
+    updateFocusUrl(null);
     if (focusGroupEl) focusGroupEl.textContent = '';
     if (focusTitleEl) focusTitleEl.textContent = lang === 'ja' ? 'ノードを選択してください' : 'Select a node';
     if (focusClearBtn) focusClearBtn.hidden = true;
@@ -687,15 +714,22 @@
     });
   }
 
-  // Initial showcase selection: Kokin 406 (connected to multiple sources) or first passage
-  const defaultEl =
-    svg.querySelector('.jt-graph-nodes a.n[data-path="kokin/poem/406"]') ||
-    (passages.length > 0 ? passages[0].el : null);
-  if (defaultEl) {
-    const defId = defaultEl.getAttribute('data-i');
-    if (defId !== null) selectNode(defId, false);
+  // Initial selection: honour ?focus=<path|nodeId>, otherwise showcase Kokin 406
+  const focusParam = new URLSearchParams(window.location.search).get('focus');
+  const paramEl = findNodeByFocusParam(focusParam);
+  if (paramEl) {
+    const pid = paramEl.getAttribute('data-i');
+    if (pid !== null) selectNode(pid, true, false);
   } else {
-    clearSelection();
+    const defaultEl =
+      svg.querySelector('.jt-graph-nodes a.n[data-path="kokin/poem/406"]') ||
+      (passages.length > 0 ? passages[0].el : null);
+    if (defaultEl) {
+      const defId = defaultEl.getAttribute('data-i');
+      if (defId !== null) selectNode(defId, false, false);
+    } else {
+      clearSelection();
+    }
   }
 
   if (searchClear) {

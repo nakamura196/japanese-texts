@@ -49,7 +49,9 @@
   {
     "id": "digital-genji",
     "prefixes": [
-      "https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/"
+      "https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/",
+      "https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/",
+      "https://genji.lib.u-tokyo.ac.jp/"
     ],
     "name": {
       "ja": "デジタル源氏物語",
@@ -59,7 +61,7 @@
       "ja": "デジタル源氏物語",
       "en": "Digital Genji"
     },
-    "home": "https://genji.dl.itc.u-tokyo.ac.jp/",
+    "home": "https://genji.lib.u-tokyo.ac.jp/",
     "licence": null,
     "order": 12,
     "itemLabel": [
@@ -67,6 +69,16 @@
         "match": "/vol/0*([1-9]\\d*)/config\\.json$",
         "ja": "デジタル源氏物語 巻$1 ビューア",
         "en": "Digital Genji ch. $1 viewer"
+      },
+      {
+        "match": "/vol/0*([1-9]\\d*)/curation\\.json$",
+        "ja": "デジタル源氏物語 巻$1 IIIF Curation",
+        "en": "Digital Genji ch. $1 IIIF Curation"
+      },
+      {
+        "match": "/tei/yosano/0*([1-9]\\d*)\\.xml$",
+        "ja": "デジタル源氏物語 巻$1 与謝野晶子訳 TEI",
+        "en": "Digital Genji ch. $1 Yosano TEI"
       }
     ]
   },

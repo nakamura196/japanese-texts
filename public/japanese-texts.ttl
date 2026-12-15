@@ -24,7 +24,7 @@
   void:entities 2065 ;
   dcat:distribution <https://w3id.org/japanese-texts/#dist-turtle>, <https://w3id.org/japanese-texts/#dist-vocab>, <https://w3id.org/japanese-texts/#dist-shapes> ;
   void:subset <https://w3id.org/japanese-texts/#linkset-jpsearch>, <https://w3id.org/japanese-texts/#linkset-wakatext>, <https://w3id.org/japanese-texts/#linkset-dlm>, <https://w3id.org/japanese-texts/#linkset-kouigenji>, <https://w3id.org/japanese-texts/#linkset-digital-genji>, <https://w3id.org/japanese-texts/#linkset-linkdata-ogura>, <https://w3id.org/japanese-texts/#linkset-linkdata-genjitext>, <https://w3id.org/japanese-texts/#linkset-wikidata> ;
-  void:triples 38567 .
+  void:triples 38725 .
 
 <https://w3id.org/japanese-texts/#dist-turtle> a dcat:Distribution ;
   dcterms:title "Full RDF dump (Turtle)"@en, "全データ RDF ダンプ (Turtle)"@ja ;
@@ -58,8 +58,8 @@
   dcterms:title "japanese-texts to Digital Literary Map of Japan"@en, "japanese-texts から 日本のデジタル文学地図 へのリンクセット"@ja ;
   void:subjectsTarget <https://w3id.org/japanese-texts/> ;
   void:objectsTarget <https://digital-literary-map-of-japan.github.io/> ;
-  void:linkPredicate jtv:identifies, jtv:mentionsPlace ;
-  void:triples 451 .
+  void:linkPredicate jtv:identifies, jtv:mentionsPlace, rdfs:seeAlso ;
+  void:triples 500 .
 <https://w3id.org/japanese-texts/#linkset-kouigenji> a void:Linkset ;
   dcterms:title "japanese-texts to Kōi Genji Monogatari Text Database (TEI)"@en, "japanese-texts から 校異源氏物語テキストデータベース（TEI） へのリンクセット"@ja ;
   void:subjectsTarget <https://w3id.org/japanese-texts/> ;
@@ -69,9 +69,9 @@
 <https://w3id.org/japanese-texts/#linkset-digital-genji> a void:Linkset ;
   dcterms:title "japanese-texts to Digital Genji"@en, "japanese-texts から デジタル源氏物語 へのリンクセット"@ja ;
   void:subjectsTarget <https://w3id.org/japanese-texts/> ;
-  void:objectsTarget <https://genji.dl.itc.u-tokyo.ac.jp/> ;
+  void:objectsTarget <https://genji.lib.u-tokyo.ac.jp/> ;
   void:linkPredicate rdfs:seeAlso ;
-  void:triples 54 .
+  void:triples 162 .
 <https://w3id.org/japanese-texts/#linkset-linkdata-ogura> a void:Linkset ;
   dcterms:title "japanese-texts to LinkData Ogura Hyakunin Isshu Karuta"@en, "japanese-texts から LinkData 小倉百人一首かるたデータ へのリンクセット"@ja ;
   void:subjectsTarget <https://w3id.org/japanese-texts/> ;
@@ -89,7 +89,7 @@
   void:subjectsTarget <https://w3id.org/japanese-texts/> ;
   void:objectsTarget <http://www.wikidata.org/> ;
   void:linkPredicate rdfs:seeAlso, schema:sameAs ;
-  void:triples 57 .
+  void:triples 106 .
 
 <https://w3id.org/japanese-texts/kokin> a schema:CreativeWork ; schema:name "古今和歌集"@ja, "Kokin wakashū"@en ; schema:sameAs <http://www.wikidata.org/entity/Q1047167> .
 <https://w3id.org/japanese-texts/ogura-hyakunin> a schema:CreativeWork ; schema:name "小倉百人一首"@ja, "Ogura hyakunin isshu"@en ; schema:sameAs <http://www.wikidata.org/entity/Q1145042> .
@@ -100,7 +100,9 @@
   schema:position 1 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/1> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/01/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/01/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/01/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/01.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_01> ;
   schema:sameAs <http://www.wikidata.org/entity/Q6535316> .
 <https://w3id.org/japanese-texts/genji/chapter/2> a jtv:Passage, schema:CreativeWork ;
@@ -109,7 +111,9 @@
   schema:position 2 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/2> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/02/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/02/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/02/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/02.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_02> ;
   schema:sameAs <http://www.wikidata.org/entity/Q6654195> .
 <https://w3id.org/japanese-texts/genji/chapter/3> a jtv:Passage, schema:CreativeWork ;
@@ -118,7 +122,9 @@
   schema:position 3 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/3> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/03/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/03/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/03/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/03.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_03> ;
   schema:sameAs <http://www.wikidata.org/entity/Q6653262> .
 <https://w3id.org/japanese-texts/genji/chapter/4> a jtv:Passage, schema:CreativeWork ;
@@ -127,7 +133,9 @@
   schema:position 4 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/4> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/04/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/04/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/04/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/04.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_04> ;
   schema:sameAs <http://www.wikidata.org/entity/Q10932251> .
 <https://w3id.org/japanese-texts/genji/chapter/5> a jtv:Passage, schema:CreativeWork ;
@@ -136,7 +144,9 @@
   schema:position 5 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/5> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/05/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/05/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/05/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/05.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_05> ;
   schema:sameAs <http://www.wikidata.org/entity/Q6630136> .
 <https://w3id.org/japanese-texts/genji/chapter/6> a jtv:Passage, schema:CreativeWork ;
@@ -145,7 +155,9 @@
   schema:position 6 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/6> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/06/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/06/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/06/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/06.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_06> ;
   schema:sameAs <http://www.wikidata.org/entity/Q985686> .
 <https://w3id.org/japanese-texts/genji/chapter/7> a jtv:Passage, schema:CreativeWork ;
@@ -154,7 +166,9 @@
   schema:position 7 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/7> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/07/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/07/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/07/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/07.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_07> ;
   schema:sameAs <http://www.wikidata.org/entity/Q6903130> .
 <https://w3id.org/japanese-texts/genji/chapter/8> a jtv:Passage, schema:CreativeWork ;
@@ -163,7 +177,9 @@
   schema:position 8 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/8> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/08/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/08/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/08/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/08.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_08> ;
   schema:sameAs <http://www.wikidata.org/entity/Q6654215> .
 <https://w3id.org/japanese-texts/genji/chapter/9> a jtv:Passage, schema:CreativeWork ;
@@ -172,7 +188,9 @@
   schema:position 9 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/9> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/09/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/09/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/09/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/09.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_09> ;
   schema:sameAs <http://www.wikidata.org/entity/Q6643664> .
 <https://w3id.org/japanese-texts/genji/chapter/10> a jtv:Passage, schema:CreativeWork ;
@@ -181,7 +199,9 @@
   schema:position 10 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/10> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/10/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/10/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/10/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/10.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_10> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11635088> .
 <https://w3id.org/japanese-texts/genji/chapter/11> a jtv:Passage, schema:CreativeWork ;
@@ -190,7 +210,9 @@
   schema:position 11 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/11> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/11/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/11/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/11/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/11.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_11> ;
   schema:sameAs <http://www.wikidata.org/entity/Q4919499> .
 <https://w3id.org/japanese-texts/genji/chapter/12> a jtv:Passage, schema:CreativeWork ;
@@ -199,7 +221,9 @@
   schema:position 12 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/12> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/12/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/12/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/12/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/12.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_12> ;
   schema:sameAs <http://www.wikidata.org/entity/Q6577774> .
 <https://w3id.org/japanese-texts/genji/chapter/13> a jtv:Passage, schema:CreativeWork ;
@@ -208,7 +232,9 @@
   schema:position 13 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/13> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/13/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/13/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/13/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/13.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_13> ;
   schema:sameAs <http://www.wikidata.org/entity/Q6643415> .
 <https://w3id.org/japanese-texts/genji/chapter/14> a jtv:Passage, schema:CreativeWork ;
@@ -217,7 +243,9 @@
   schema:position 14 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/14> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/14/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/14/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/14/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/14.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_14> ;
   schema:sameAs <http://www.wikidata.org/entity/Q6584193> .
 <https://w3id.org/japanese-texts/genji/chapter/15> a jtv:Passage, schema:CreativeWork ;
@@ -226,7 +254,9 @@
   schema:position 15 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/15> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/15/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/15/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/15/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/15.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_15> ;
   schema:sameAs <http://www.wikidata.org/entity/Q6672990> .
 <https://w3id.org/japanese-texts/genji/chapter/16> a jtv:Passage, schema:CreativeWork ;
@@ -235,7 +265,9 @@
   schema:position 16 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/16> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/16/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/16/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/16/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/16.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_16> ;
   schema:sameAs <http://www.wikidata.org/entity/Q6662797> .
 <https://w3id.org/japanese-texts/genji/chapter/17> a jtv:Passage, schema:CreativeWork ;
@@ -244,7 +276,9 @@
   schema:position 17 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/17> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/17/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/17/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/17/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/17.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_17> ;
   schema:sameAs <http://www.wikidata.org/entity/Q6901843> .
 <https://w3id.org/japanese-texts/genji/chapter/18> a jtv:Passage, schema:CreativeWork ;
@@ -253,7 +287,9 @@
   schema:position 18 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/18> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/18/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/18/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/18/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/18.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_18> ;
   schema:sameAs <http://www.wikidata.org/entity/Q6583955> .
 <https://w3id.org/japanese-texts/genji/chapter/19> a jtv:Passage, schema:CreativeWork ;
@@ -262,7 +298,9 @@
   schema:position 19 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/19> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/19/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/19/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/19/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/19.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_19> ;
   schema:sameAs <http://www.wikidata.org/entity/Q6652418> .
 <https://w3id.org/japanese-texts/genji/chapter/20> a jtv:Passage, schema:CreativeWork ;
@@ -271,7 +309,9 @@
   schema:position 20 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/20> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/20/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/20/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/20/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/20.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_20> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11517783> .
 <https://w3id.org/japanese-texts/genji/chapter/21> a jtv:Passage, schema:CreativeWork ;
@@ -280,7 +320,9 @@
   schema:position 21 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/21> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/21/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/21/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/21/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/21.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_21> ;
   schema:sameAs <http://www.wikidata.org/entity/Q6675242> .
 <https://w3id.org/japanese-texts/genji/chapter/22> a jtv:Passage, schema:CreativeWork ;
@@ -289,7 +331,9 @@
   schema:position 22 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/22> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/22/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/22/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/22/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/22.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_22> ;
   schema:sameAs <http://www.wikidata.org/entity/Q6578576> .
 <https://w3id.org/japanese-texts/genji/chapter/23> a jtv:Passage, schema:CreativeWork ;
@@ -298,7 +342,9 @@
   schema:position 23 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/23> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/23/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/23/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/23/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/23.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_23> ;
   schema:sameAs <http://www.wikidata.org/entity/Q6654204> .
 <https://w3id.org/japanese-texts/genji/chapter/24> a jtv:Passage, schema:CreativeWork ;
@@ -307,7 +353,9 @@
   schema:position 24 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/24> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/24/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/24/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/24/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/24.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_24> ;
   schema:sameAs <http://www.wikidata.org/entity/Q6671869> .
 <https://w3id.org/japanese-texts/genji/chapter/25> a jtv:Passage, schema:CreativeWork ;
@@ -316,7 +364,9 @@
   schema:position 25 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/25> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/25/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/25/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/25/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/25.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_25> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11625547> .
 <https://w3id.org/japanese-texts/genji/chapter/26> a jtv:Passage, schema:CreativeWork ;
@@ -325,7 +375,9 @@
   schema:position 26 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/26> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/26/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/26/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/26/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/26.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_26> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11481349> .
 <https://w3id.org/japanese-texts/genji/chapter/27> a jtv:Passage, schema:CreativeWork ;
@@ -334,7 +386,9 @@
   schema:position 27 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/27> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/27/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/27/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/27/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/27.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_27> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11603524> .
 <https://w3id.org/japanese-texts/genji/chapter/28> a jtv:Passage, schema:CreativeWork ;
@@ -343,7 +397,9 @@
   schema:position 28 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/28> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/28/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/28/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/28/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/28.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_28> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11645069> .
 <https://w3id.org/japanese-texts/genji/chapter/29> a jtv:Passage, schema:CreativeWork ;
@@ -352,7 +408,9 @@
   schema:position 29 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/29> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/29/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/29/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/29/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/29.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_29> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11626054> .
 <https://w3id.org/japanese-texts/genji/chapter/30> a jtv:Passage, schema:CreativeWork ;
@@ -361,7 +419,9 @@
   schema:position 30 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/30> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/30/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/30/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/30/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/30.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_30> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11624966> .
 <https://w3id.org/japanese-texts/genji/chapter/31> a jtv:Passage, schema:CreativeWork ;
@@ -370,7 +430,9 @@
   schema:position 31 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/31> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/31/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/31/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/31/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/31.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_31> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11583235> .
 <https://w3id.org/japanese-texts/genji/chapter/32> a jtv:Passage, schema:CreativeWork ;
@@ -379,7 +441,9 @@
   schema:position 32 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/32> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/32/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/32/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/32/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/32.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_32> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11538528> .
 <https://w3id.org/japanese-texts/genji/chapter/33> a jtv:Passage, schema:CreativeWork ;
@@ -388,7 +452,9 @@
   schema:position 33 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/33> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/33/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/33/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/33/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/33.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_33> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11624965> .
 <https://w3id.org/japanese-texts/genji/chapter/34> a jtv:Passage, schema:CreativeWork ;
@@ -397,7 +463,9 @@
   schema:position 34 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/34> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/34/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/34/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/34/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/34.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_34> ;
   rdfs:seeAlso <http://www.wikidata.org/entity/Q11616716> .
 <https://w3id.org/japanese-texts/genji/chapter/35> a jtv:Passage, schema:CreativeWork ;
@@ -406,7 +474,9 @@
   schema:position 35 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/35> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/35/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/35/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/35/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/35.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_35> ;
   rdfs:seeAlso <http://www.wikidata.org/entity/Q11616716> .
 <https://w3id.org/japanese-texts/genji/chapter/36> a jtv:Passage, schema:CreativeWork ;
@@ -415,7 +485,9 @@
   schema:position 36 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/36> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/36/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/36/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/36/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/36.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_36> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11533782> .
 <https://w3id.org/japanese-texts/genji/chapter/37> a jtv:Passage, schema:CreativeWork ;
@@ -424,7 +496,9 @@
   schema:position 37 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/37> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/37/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/37/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/37/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/37.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_37> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11543438> .
 <https://w3id.org/japanese-texts/genji/chapter/38> a jtv:Passage, schema:CreativeWork ;
@@ -433,7 +507,9 @@
   schema:position 38 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/38> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/38/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/38/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/38/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/38.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_38> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11649454> .
 <https://w3id.org/japanese-texts/genji/chapter/39> a jtv:Passage, schema:CreativeWork ;
@@ -442,7 +518,9 @@
   schema:position 39 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/39> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/39/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/39/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/39/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/39.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_39> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11430284> .
 <https://w3id.org/japanese-texts/genji/chapter/40> a jtv:Passage, schema:CreativeWork ;
@@ -451,7 +529,9 @@
   schema:position 40 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/40> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/40/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/40/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/40/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/40.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_40> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11489183> .
 <https://w3id.org/japanese-texts/genji/chapter/41> a jtv:Passage, schema:CreativeWork ;
@@ -460,7 +540,9 @@
   schema:position 41 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/41> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/41/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/41/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/41/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/41.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_41> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11484115> .
 <https://w3id.org/japanese-texts/genji/chapter/42> a jtv:Passage, schema:CreativeWork ;
@@ -469,7 +551,9 @@
   schema:position 42 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/42> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/42/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/42/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/42/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/42.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_42> ;
   schema:sameAs <http://www.wikidata.org/entity/Q18573752> .
 <https://w3id.org/japanese-texts/genji/chapter/43> a jtv:Passage, schema:CreativeWork ;
@@ -478,7 +562,9 @@
   schema:position 43 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/43> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/43/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/43/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/43/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/43.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_43> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11605223> .
 <https://w3id.org/japanese-texts/genji/chapter/44> a jtv:Passage, schema:CreativeWork ;
@@ -487,7 +573,9 @@
   schema:position 44 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/44> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/44/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/44/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/44/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/44.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_44> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11599278> .
 <https://w3id.org/japanese-texts/genji/chapter/45> a jtv:Passage, schema:CreativeWork ;
@@ -496,7 +584,9 @@
   schema:position 45 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/45> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/45/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/45/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/45/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/45.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_45> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11543775> .
 <https://w3id.org/japanese-texts/genji/chapter/46> a jtv:Passage, schema:CreativeWork ;
@@ -505,7 +595,9 @@
   schema:position 46 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/46> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/46/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/46/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/46/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/46.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_46> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11540843> .
 <https://w3id.org/japanese-texts/genji/chapter/47> a jtv:Passage, schema:CreativeWork ;
@@ -514,7 +606,9 @@
   schema:position 47 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/47> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/47/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/47/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/47/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/47.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_47> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11607710> .
 <https://w3id.org/japanese-texts/genji/chapter/48> a jtv:Passage, schema:CreativeWork ;
@@ -523,7 +617,9 @@
   schema:position 48 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/48> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/48/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/48/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/48/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/48.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_48> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11511557> .
 <https://w3id.org/japanese-texts/genji/chapter/49> a jtv:Passage, schema:CreativeWork ;
@@ -532,7 +628,9 @@
   schema:position 49 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/49> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/49/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/49/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/49/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/49.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_49> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11455625> .
 <https://w3id.org/japanese-texts/genji/chapter/50> a jtv:Passage, schema:CreativeWork ;
@@ -541,7 +639,9 @@
   schema:position 50 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/50> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/50/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/50/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/50/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/50.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_50> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11526668> .
 <https://w3id.org/japanese-texts/genji/chapter/51> a jtv:Passage, schema:CreativeWork ;
@@ -550,7 +650,9 @@
   schema:position 51 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/51> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/51/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/51/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/51/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/51.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_51> ;
   schema:sameAs <http://www.wikidata.org/entity/Q7878315> .
 <https://w3id.org/japanese-texts/genji/chapter/52> a jtv:Passage, schema:CreativeWork ;
@@ -559,7 +661,9 @@
   schema:position 52 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/52> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/52/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/52/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/52/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/52.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_52> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11625751> .
 <https://w3id.org/japanese-texts/genji/chapter/53> a jtv:Passage, schema:CreativeWork ;
@@ -568,7 +672,9 @@
   schema:position 53 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/53> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/53/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/53/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/53/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/53.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_53> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11497127> .
 <https://w3id.org/japanese-texts/genji/chapter/54> a jtv:Passage, schema:CreativeWork ;
@@ -577,7 +683,9 @@
   schema:position 54 ;
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/54> ;
-  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/54/config.json> ;
+  rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.lib.u-tokyo.ac.jp/data/vol/54/config.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/vol/54/curation.json> ;
+  rdfs:seeAlso <https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/54.xml> ;
   schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_54> ;
   schema:sameAs <http://www.wikidata.org/entity/Q11431649> .
 <https://w3id.org/japanese-texts/genji/poem/1> a jtv:Passage, schema:CreativeWork ;
@@ -25674,3 +25782,53 @@ _:kochu_100186020_k100186020_p100 jtv:commentaryOn <https://w3id.org/japanese-te
   rdf:subject <https://w3id.org/japanese-texts/genji/chapter/49> ; rdf:predicate jtv:mentionsPlace ; rdf:object <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef73> ;
   jtv:method "dlm-excerpt" ; jtv:status "verified" ; dcterms:source "dlm-dataset.xlsx" .
 <https://w3id.org/japanese-texts/genji/chapter/49> jtv:mentionsPlace <https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef73> .
+
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef01> rdfs:seeAlso <http://www.wikidata.org/entity/Q26406> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef02> rdfs:seeAlso <http://www.wikidata.org/entity/Q10551417> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef04> rdfs:seeAlso <http://www.wikidata.org/entity/Q864166> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef05> rdfs:seeAlso <http://www.wikidata.org/entity/Q326956> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef06> rdfs:seeAlso <http://www.wikidata.org/entity/Q2909307> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef08> rdfs:seeAlso <http://www.wikidata.org/entity/Q11382930> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef09> rdfs:seeAlso <http://www.wikidata.org/entity/Q7498246> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef10> rdfs:seeAlso <http://www.wikidata.org/entity/Q1155010> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef11> rdfs:seeAlso <http://www.wikidata.org/entity/Q705949> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef12> rdfs:seeAlso <http://www.wikidata.org/entity/Q64015943> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef14> rdfs:seeAlso <http://www.wikidata.org/entity/Q11396531> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef15> rdfs:seeAlso <http://www.wikidata.org/entity/Q11531799> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef16> rdfs:seeAlso <http://www.wikidata.org/entity/Q2428328> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef18> rdfs:seeAlso <http://www.wikidata.org/entity/Q907398> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef19> rdfs:seeAlso <http://www.wikidata.org/entity/Q596120> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef20> rdfs:seeAlso <http://www.wikidata.org/entity/Q1036938> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef21> rdfs:seeAlso <http://www.wikidata.org/entity/Q27921552> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef25> rdfs:seeAlso <http://www.wikidata.org/entity/Q335853> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef27> rdfs:seeAlso <http://www.wikidata.org/entity/Q11664332> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef30> rdfs:seeAlso <http://www.wikidata.org/entity/Q6378172> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef32> rdfs:seeAlso <http://www.wikidata.org/entity/Q11477322> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef33> rdfs:seeAlso <http://www.wikidata.org/entity/Q6923612> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef34> rdfs:seeAlso <http://www.wikidata.org/entity/Q11598373> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef35> rdfs:seeAlso <http://www.wikidata.org/entity/Q11414763> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef36> rdfs:seeAlso <http://www.wikidata.org/entity/Q1075406> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef37> rdfs:seeAlso <http://www.wikidata.org/entity/Q39231> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef39> rdfs:seeAlso <http://www.wikidata.org/entity/Q860627> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef41> rdfs:seeAlso <http://www.wikidata.org/entity/Q3572390> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef45> rdfs:seeAlso <http://www.wikidata.org/entity/Q1197771> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef53> rdfs:seeAlso <http://www.wikidata.org/entity/Q1047117> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef57> rdfs:seeAlso <http://www.wikidata.org/entity/Q11513602> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef60> rdfs:seeAlso <http://www.wikidata.org/entity/Q221716> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef63> rdfs:seeAlso <http://www.wikidata.org/entity/Q222149> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef64> rdfs:seeAlso <http://www.wikidata.org/entity/Q869037> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef70> rdfs:seeAlso <http://www.wikidata.org/entity/Q1144855> .
+<https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef73> rdfs:seeAlso <http://www.wikidata.org/entity/Q17351659> .
+<https://digital-literary-map-of-japan.github.io/spots/63ef01f39192d80cc067715c> rdfs:seeAlso <http://www.wikidata.org/entity/Q1082791> .
+<https://digital-literary-map-of-japan.github.io/spots/63f2f2369192d80cc067715d> rdfs:seeAlso <http://www.wikidata.org/entity/Q242730> .
+<https://digital-literary-map-of-japan.github.io/spots/63f2fb7d9192d80cc0677160> rdfs:seeAlso <http://www.wikidata.org/entity/Q11433560> .
+<https://digital-literary-map-of-japan.github.io/spots/63f2fc569192d80cc0677161> rdfs:seeAlso <http://www.wikidata.org/entity/Q858076> .
+<https://digital-literary-map-of-japan.github.io/spots/63f2ff439192d80cc0677166> rdfs:seeAlso <http://www.wikidata.org/entity/Q1203097> .
+<https://digital-literary-map-of-japan.github.io/spots/643d3dff9192d80cc0677201> rdfs:seeAlso <http://www.wikidata.org/entity/Q843882> .
+<https://digital-literary-map-of-japan.github.io/spots/664af96e9192d80cc0677300> rdfs:seeAlso <http://www.wikidata.org/entity/Q1351611> .
+<https://digital-literary-map-of-japan.github.io/spots/664afa119192d80cc0677301> rdfs:seeAlso <http://www.wikidata.org/entity/Q1206461> .
+<https://digital-literary-map-of-japan.github.io/spots/664afdd99192d80cc0677304> rdfs:seeAlso <http://www.wikidata.org/entity/Q2639098> .
+<https://digital-literary-map-of-japan.github.io/spots/664b00339192d80cc0677307> rdfs:seeAlso <http://www.wikidata.org/entity/Q11576466> .
+<https://digital-literary-map-of-japan.github.io/spots/664b03909192d80cc067730b> rdfs:seeAlso <http://www.wikidata.org/entity/Q11572702> .
+<https://digital-literary-map-of-japan.github.io/spots/664b046e9192d80cc067730d> rdfs:seeAlso <http://www.wikidata.org/entity/Q1754619> .
+<https://digital-literary-map-of-japan.github.io/spots/664b04ce9192d80cc067730e> rdfs:seeAlso <http://www.wikidata.org/entity/Q11371796> .

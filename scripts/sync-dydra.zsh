@@ -29,9 +29,10 @@ POST_CODE="$(curl -sS -o /dev/null -w '%{http_code}' -u "${TOKEN}:" -X POST "${S
 echo "POST status: ${POST_CODE}"
 [[ "${POST_CODE}" == 2* ]] || { echo "POST failed" >&2; exit 1; }
 
-echo "Ensuring public read access (privacySetting=5) on ${ACCOUNT}/${REPO}"
-PRIV_CODE="$(curl -sS -o /dev/null -w '%{http_code}' -u "${TOKEN}:" -X POST "https://dydra.com/${ACCOUNT}/system/sparql" -H 'Content-Type: application/sparql-update' --data-binary "DELETE { ?s <urn:dydra:privacySetting> \"3\" } INSERT { ?s <urn:dydra:privacySetting> \"5\" } WHERE { ?s <urn:dydra:privacySetting> \"3\" . FILTER(CONTAINS(STR(?s), \"/${REPO}\")) }")"
-echo "Privacy update status: ${PRIV_CODE}"
+echo "Ensuring public anonymous acl:Read on ${ACCOUNT}/${REPO}"
+ACL_TTL="@prefix acl: <http://www.w3.org/ns/auth/acl#> . @prefix foaf: <http://xmlns.com/foaf/0.1/> . [ acl:accessTo <http://dydra.com/accounts/${ACCOUNT}/repositories/${REPO}>, <http://dydra.com/${ACCOUNT}/${REPO}>, <http://dydra.com/${ACCOUNT}/repositories/${REPO}> ; acl:agent foaf:Agent ; acl:mode acl:Read ] ."
+ACL_CODE="$(curl -sS -o /dev/null -w '%{http_code}' -u "${TOKEN}:" -X POST "https://dydra.com/${ACCOUNT}/system/service" -H 'Content-Type: text/turtle' --data-raw "${ACL_TTL}")"
+echo "ACL update status: ${ACL_CODE}"
 
 unset TOKEN
 

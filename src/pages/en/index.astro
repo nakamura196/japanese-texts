@@ -280,6 +280,12 @@ const newsEntries = (await getCollection('news'))
           <li>
             <a href={`${base}/vocab.ttl`}>vocab.ttl</a> (<a href={musubiVocabUrl}>view in Musubi</a>) — the vocabulary (CC BY 4.0)
           </li>
+          <li>
+            <a href={`${base}/shapes.ttl`}>shapes.ttl</a> — SHACL application profile (validated against the full dump, CC BY 4.0)
+          </li>
+          <li>
+            <a href={`${base}/en/vocab`}>Vocabulary, SHACL &amp; verified SPARQL examples</a>
+          </li>
         </ul>
         <p class="ds-muted">
           Data licence: CC BY 4.0. Design notes and build scripts are in the{' '}

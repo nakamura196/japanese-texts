@@ -317,7 +317,7 @@ function main() {
   assertNoHtmlShadowingDir(DIST_DIR);
 
   // Top-level Turtle artifacts copied to dist/ must parse cleanly
-  for (const ttlFile of ['japanese-texts.ttl', 'vocab.ttl']) {
+  for (const ttlFile of ['japanese-texts.ttl', 'vocab.ttl', 'shapes.ttl']) {
     const full = join(DIST_DIR, ttlFile);
     assert.ok(existsSync(full), `Missing top-level Turtle file in dist/: ${full}`);
     const quads = new Parser({ blankNodePrefix: '' }).parse(readFileSync(full, 'utf8'));
@@ -362,15 +362,30 @@ function main() {
     ['works.html', 'ja'],
     ['graph.html', 'ja'],
     ['places.html', 'ja'],
+    ['vocab.html', 'ja'],
     [join('en', 'works.html'), 'en'],
     [join('en', 'graph.html'), 'en'],
     [join('en', 'places.html'), 'en'],
+    [join('en', 'vocab.html'), 'en'],
   ]) {
     const p = join(DIST_DIR, rel);
     assert.ok(existsSync(p), `Missing core page: ${p}`);
     const html = readFileSync(p, 'utf8');
     assert.ok(new RegExp(`<html\\b[^>]*\\blang="${lang}"`, 'i').test(html), `dist/${rel} must have lang="${lang}"`);
     assertNoExternalFonts(html, `dist/${rel}`);
+  }
+
+  // Vocabulary / SHACL / SPARQL pages must list terms, shapes, and queries with only theme.js
+  for (const rel of ['vocab.html', join('en', 'vocab.html')]) {
+    const html = readFileSync(join(DIST_DIR, rel), 'utf8');
+    for (const token of ['jtv:Passage', 'jtv:Assertion', 'jtv:samePoem', 'shapes.ttl', 'jts:PassageShape', 'SELECT ']) {
+      assert.ok(html.includes(token), `dist/${rel} must include "${token}"`);
+    }
+    const vScripts = html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? [];
+    assert.ok(
+      vScripts.length === 1 && /^<script\s+src="[^"]*\/theme\.js"><\/script>$/i.test(vScripts[0]),
+      `dist/${rel} may only contain theme.js, found: ${vScripts.join(', ')}`
+    );
   }
 
   // w3id/.htaccess work rules must cover every work slug in the dataset

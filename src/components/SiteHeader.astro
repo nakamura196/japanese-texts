@@ -12,7 +12,7 @@ const topHref = isJa ? `${base}/` : `${base}/en/`;
 const worksHref = isJa ? `${base}/works` : `${base}/en/works`;
 const graphHref = isJa ? `${base}/graph` : `${base}/en/graph`;
 const placesHref = isJa ? `${base}/places` : `${base}/en/places`;
-const dataHref = `${base}/japanese-texts.ttl`;
+const dataHref = isJa ? `${base}/vocab` : `${base}/en/vocab`;
 
 // Bilingual top-level paths:
 // - Japanese: 'index', 'works', 'graph', 'places', '<work-slug>'
@@ -22,7 +22,7 @@ const isEnTopLevel = Boolean(path && path.startsWith('en/') && !path.slice(3).in
 const isJaTopLevel = Boolean(path && !path.includes('/'));
 const pageKey = isEnTopLevel ? path!.slice(3) : isJaTopLevel ? path : undefined;
 
-const TOP_LEVEL_NON_WORK = new Set(['index', 'graph', 'places']);
+const TOP_LEVEL_NON_WORK = new Set(['index', 'graph', 'places', 'vocab']);
 
 const isWorksActive = Boolean(
   pageKey && (pageKey === 'works' || !TOP_LEVEL_NON_WORK.has(pageKey))
@@ -51,12 +51,12 @@ const navItems = [
   },
   {
     href: dataHref,
-    label: isJa ? 'データ (RDF)' : 'Data (RDF)',
-    active: false,
+    label: isJa ? 'データ・語彙' : 'Data & Vocab',
+    active: pageKey === 'vocab',
   },
 ];
 
-const FLAT_TOP_LEVEL = new Set(['works', 'graph', 'places']);
+const FLAT_TOP_LEVEL = new Set(['works', 'graph', 'places', 'vocab']);
 
 // Language switch is shown only on bilingual top-level pages (not on passage pages).
 const langSwitch: { href: string; label: string; shortLabel: string; hreflang: 'ja' | 'en' } | undefined = pageKey

@@ -106,6 +106,17 @@ body:has(.jt-bleed) > .ds-footer {
   max-width: 62ch;
 }
 
+.jt-hero__status a {
+  color: var(--ds-blue-50);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.jt-hero__status a:hover,
+.jt-hero__status a:focus-visible {
+  color: #fff;
+}
+
 .jt-hero__status code {
   background: var(--ds-blue-800);
   border-color: var(--ds-blue-700);

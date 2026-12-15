@@ -217,6 +217,15 @@ const pagePath = isJa ? 'vocab' : 'en/vocab';
                   </td>
                 </tr>
                 <tr>
+                  <td><code>jts:WorkShape</code></td>
+                  <td><code>schema:CreativeWork</code>（<code>jtv:Passage</code> 以外）</td>
+                  <td>
+                    {isJa
+                      ? '1 階層 URI パターン（w3id.org/japanese-texts/<work>）、schema:name（言語タグ付き文字列、1 件以上）'
+                      : '1-segment work URI pattern, schema:name (rdf:langString, min 1)'}
+                  </td>
+                </tr>
+                <tr>
                   <td><code>jts:PassageShape</code></td>
                   <td><code>jtv:Passage</code></td>
                   <td>
@@ -230,14 +239,14 @@ const pagePath = isJa ? 'vocab' : 'en/vocab';
                   <td><code>jtv:Assertion</code></td>
                   <td>
                     {isJa
-                      ? 'relation/r… URI パターン、rdf:subject / rdf:predicate（許可語彙 6 種のいずれか）/ rdf:object、jtv:method、jtv:status（"verified" または "proposed"）、dcterms:source、jtv:score（0.0〜1.0・任意）'
-                      : 'relation/r… URI pattern, rdf:subject / rdf:predicate (in allowed jtv: properties) / rdf:object, jtv:method, jtv:status ("verified" or "proposed"), dcterms:source, optional jtv:score in [0.0, 1.0]'}
+                      ? 'relation/r… URI パターン、rdf:subject / rdf:predicate（許可語彙 6 種）/ rdf:object、jtv:method、jtv:status（"verified" | "proposed"）、dcterms:source、jtv:score（0.0〜1.0）。SHACL-SPARQL 制約により proposed の平文トリプル混入禁止・verified の平文トリプル必須を保証'
+                      : 'relation/r… URI pattern, rdf:subject / rdf:predicate (6 allowed jtv: properties) / rdf:object, jtv:method, jtv:status ("verified" | "proposed"), dcterms:source, optional jtv:score in [0.0, 1.0], plus SHACL-SPARQL invariants forbidding plain triples for proposed assertions and requiring them for verified assertions'}
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <pre class="jt-code"><code>pyshacl -s shapes.ttl japanese-texts.ttl</code></pre>
+          <pre class="jt-code"><code>pyshacl -a -s shapes.ttl japanese-texts.ttl</code></pre>
         </div>
       </section>
 

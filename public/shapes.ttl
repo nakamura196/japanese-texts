@@ -1,17 +1,29 @@
 # SHACL Application Profile for https://w3id.org/japanese-texts/
-# Validates Dataset, Passage, and Assertion resources in japanese-texts.ttl.
+# Validates Dataset, Work, Passage, and Assertion resources in japanese-texts.ttl
+# and per-passage Turtle files, including SHACL-SPARQL invariants.
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix schema: <http://schema.org/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix jtv: <https://w3id.org/japanese-texts/vocab#> .
 @prefix jts: <https://w3id.org/japanese-texts/shapes#> .
 
-<https://w3id.org/japanese-texts/shapes> a sh:NodeShape ;
+<https://w3id.org/japanese-texts/shapes> a owl:Ontology ;
   rdfs:label "SHACL shapes for japanese-texts"@en, "japanese-texts SHACL シェイプ（アプリケーションプロファイル）"@ja ;
-  dcterms:license <https://creativecommons.org/licenses/by/4.0/> .
+  dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+  sh:declare [
+    sh:prefix "rdf" ;
+    sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ;
+  ] , [
+    sh:prefix "schema" ;
+    sh:namespace "http://schema.org/"^^xsd:anyURI ;
+  ] , [
+    sh:prefix "jtv" ;
+    sh:namespace "https://w3id.org/japanese-texts/vocab#"^^xsd:anyURI ;
+  ] .
 
 jts:DatasetShape a sh:NodeShape ;
   sh:targetClass schema:Dataset ;
@@ -28,6 +40,27 @@ jts:DatasetShape a sh:NodeShape ;
     sh:maxCount 1 ;
     sh:nodeKind sh:IRI ;
     sh:name "licence URI"@en ;
+  ] .
+
+jts:WorkShape a sh:NodeShape ;
+  rdfs:label "Work shape"@en, "作品（schema:CreativeWork）の制約"@ja ;
+  sh:target [
+    a sh:SPARQLTarget ;
+    sh:prefixes <https://w3id.org/japanese-texts/shapes> ;
+    sh:select """
+      SELECT ?this WHERE {
+        ?this a schema:CreativeWork .
+        FILTER NOT EXISTS { ?this a jtv:Passage }
+      }
+    """ ;
+  ] ;
+  sh:nodeKind sh:IRI ;
+  sh:pattern "^https://w3id\\.org/japanese-texts/[^/]+$" ;
+  sh:property [
+    sh:path schema:name ;
+    sh:minCount 1 ;
+    sh:datatype rdf:langString ;
+    sh:name "work title"@en ;
   ] .
 
 jts:PassageShape a sh:NodeShape ;
@@ -133,4 +166,30 @@ jts:AssertionShape a sh:NodeShape ;
     sh:datatype xsd:decimal ;
     sh:minInclusive 0.0 ;
     sh:maxInclusive 1.0 ;
+  ] ;
+  sh:sparql [
+    sh:message "A proposed Assertion must not also be emitted as a plain triple." ;
+    sh:prefixes <https://w3id.org/japanese-texts/shapes> ;
+    sh:select """
+      SELECT $this WHERE {
+        $this jtv:status "proposed" ;
+              rdf:subject ?s ;
+              rdf:predicate ?p ;
+              rdf:object ?o .
+        ?s ?p ?o .
+      }
+    """ ;
+  ] ;
+  sh:sparql [
+    sh:message "A verified Assertion must also be emitted as a plain triple." ;
+    sh:prefixes <https://w3id.org/japanese-texts/shapes> ;
+    sh:select """
+      SELECT $this WHERE {
+        $this jtv:status "verified" ;
+              rdf:subject ?s ;
+              rdf:predicate ?p ;
+              rdf:object ?o .
+        FILTER NOT EXISTS { ?s ?p ?o }
+      }
+    """ ;
   ] .

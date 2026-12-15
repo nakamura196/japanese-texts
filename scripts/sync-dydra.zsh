@@ -17,11 +17,7 @@ SERVICE_URL="https://dydra.com/${ACCOUNT}/${REPO}/service?default"
 SPARQL_URL="https://dydra.com/${ACCOUNT}/${REPO}/sparql"
 
 TOKEN="$(op item get 'Dydra API Key' --vault Personal --fields credential --reveal | tr -d '\n')"
-trap 'echo "Ensuring public read access (privacySetting=5) on ${ACCOUNT}/${REPO}"
-PRIV_CODE="$(curl -sS -o /dev/null -w '%{http_code}' -u "${TOKEN}:" -X POST "https://dydra.com/${ACCOUNT}/system/sparql" -H 'Content-Type: application/sparql-update' --data-binary "DELETE { ?s <urn:dydra:privacySetting> \"3\" } INSERT { ?s <urn:dydra:privacySetting> \"5\" } WHERE { ?s <urn:dydra:privacySetting> \"3\" . FILTER(CONTAINS(STR(?s), \"/${REPO}\")) }")"
-echo "Privacy update status: ${PRIV_CODE}"
-
-unset TOKEN' EXIT
+trap 'unset TOKEN' EXIT
 
 echo "Uploading public/japanese-texts.ttl (PUT replace) -> ${SERVICE_URL}"
 PUT_CODE="$(curl -sS -o /dev/null -w '%{http_code}' -u "${TOKEN}:" -X PUT "${SERVICE_URL}" -H 'Content-Type: text/turtle' --data-binary '@public/japanese-texts.ttl')"

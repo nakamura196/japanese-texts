@@ -8,6 +8,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 const INDEX_PATH = join(ROOT, 'data', 'build', 'index.json');
 const GRAPH_PATH = join(ROOT, 'data', 'build', 'graph.json');
+const HTACCESS_PATH = join(ROOT, 'w3id', '.htaccess');
 const DIST_DIR = join(ROOT, 'dist');
 
 function expectedExternalSides(graph) {
@@ -122,6 +123,49 @@ function assertNoHtmlShadowingDir(dir) {
       );
     }
   }
+}
+
+function assertW3idRulesCoverWorks(workSlugs) {
+  assert.ok(existsSync(HTACCESS_PATH), `Missing w3id .htaccess: ${HTACCESS_PATH}`);
+  const htaccess = readFileSync(HTACCESS_PATH, 'utf8');
+  const workRules = [];
+  let relationLine = -1;
+  let passageLine = -1;
+  const lines = htaccess.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+    if (trimmed.startsWith('#')) continue;
+    const m = trimmed.match(/^RewriteRule\s+(\S+)\s+https:\/\/jt\.ldas\.jp\/\$1\/\s+\[R=303,L\]$/);
+    if (m) workRules.push(new RegExp(m[1]));
+    if (relationLine === -1 && /^RewriteRule\s+\^relation\//.test(trimmed)) relationLine = i;
+    if (passageLine === -1 && /https:\/\/jt\.ldas\.jp\/\$1\.ttl\s+\[R=303,L\]$/.test(trimmed)) passageLine = i;
+  }
+  assert.ok(workRules.length > 0, 'w3id/.htaccess must contain a work-level HTML RewriteRule');
+  for (const slug of workSlugs) {
+    assert.ok(
+      workRules.some((re) => re.test(slug) && re.test(`${slug}/`)),
+      `w3id/.htaccess work-level RewriteRule does not match work slug "${slug}"`
+    );
+  }
+  assert.ok(relationLine >= 0, 'w3id/.htaccess must contain a relation/ RewriteRule');
+  assert.ok(
+    passageLine >= 0 && relationLine < passageLine,
+    'w3id/.htaccess relation/ rule must precede the generic passage .ttl rule'
+  );
+}
+
+function assertNoExternalFonts(html, label) {
+  assert.ok(
+    !/fonts\.googleapis\.com|fonts\.gstatic\.com/i.test(html),
+    `${label} must not reference external web fonts (Endings principle 4.3)`
+  );
+}
+
+function assertHasMusubiLink(html, label) {
+  assert.ok(
+    html.includes('https://musubi.ldas.jp/?u=https%3A%2F%2F'),
+    `${label} must include a valid Musubi viewer link`
+  );
 }
 
 function main() {
@@ -272,8 +316,68 @@ function main() {
   // No dist/X.html next to a folder dist/X/ (GitHub Pages 301-redirects /X to /X/)
   assertNoHtmlShadowingDir(DIST_DIR);
 
+  // Top-level Turtle artifacts copied to dist/ must parse cleanly
+  for (const ttlFile of ['japanese-texts.ttl', 'vocab.ttl']) {
+    const full = join(DIST_DIR, ttlFile);
+    assert.ok(existsSync(full), `Missing top-level Turtle file in dist/: ${full}`);
+    const quads = new Parser({ blankNodePrefix: '' }).parse(readFileSync(full, 'utf8'));
+    assert.ok(quads.length > 0, `Parsed 0 quads from ${full}`);
+  }
+
+  // No stale "w3id not registered" notices on top pages
+  for (const [label, html] of [
+    ['dist/index.html', jaIndexHtml],
+    ['dist/en/index.html', enIndexHtml],
+  ]) {
+    for (const stale of ['まだ済んでおらず', 'まだ開けません', 'not registered yet', 'do not resolve']) {
+      assert.ok(!html.includes(stale), `${label} still contains stale w3id status text: "${stale}"`);
+    }
+    assert.ok(
+      html.includes('https://w3id.org/japanese-texts/'),
+      `${label} must link to https://w3id.org/japanese-texts/`
+    );
+    assertHasMusubiLink(html, label);
+    assertNoExternalFonts(html, label);
+  }
+
+  // Passage pages must link Musubi to their persistent w3id URI (not .ttl) and have no external fonts
+  for (const [rel, w3idPath] of [
+    [join('kokin', 'poem', '406.html'), 'kokin/poem/406'],
+    [join('genji', 'chapter', '12.html'), 'genji/chapter/12'],
+    [join('genji', 'poem', '1.html'), 'genji/poem/1'],
+  ]) {
+    const p = join(DIST_DIR, rel);
+    if (!existsSync(p)) continue;
+    const html = readFileSync(p, 'utf8');
+    const expectedMusubi = `https://musubi.ldas.jp/?u=${encodeURIComponent(`https://w3id.org/japanese-texts/${w3idPath}`)}`;
+    assert.ok(
+      html.includes(expectedMusubi),
+      `dist/${rel} must link Musubi to persistent w3id URI (${expectedMusubi})`
+    );
+    assertNoExternalFonts(html, `dist/${rel}`);
+  }
+
+  // Core navigation pages (ja + en) exist with correct lang and no external fonts
+  for (const [rel, lang] of [
+    ['works.html', 'ja'],
+    ['graph.html', 'ja'],
+    ['places.html', 'ja'],
+    [join('en', 'works.html'), 'en'],
+    [join('en', 'graph.html'), 'en'],
+    [join('en', 'places.html'), 'en'],
+  ]) {
+    const p = join(DIST_DIR, rel);
+    assert.ok(existsSync(p), `Missing core page: ${p}`);
+    const html = readFileSync(p, 'utf8');
+    assert.ok(new RegExp(`<html\\b[^>]*\\blang="${lang}"`, 'i').test(html), `dist/${rel} must have lang="${lang}"`);
+    assertNoExternalFonts(html, `dist/${rel}`);
+  }
+
+  // w3id/.htaccess work rules must cover every work slug in the dataset
+  assertW3idRulesCoverWorks(workSlugs);
+
   console.log(
-    `All page checks passed: ${index.length} HTML pages and ${index.length} Turtle files verified (${totalQuads} total quads).`
+    `All page checks passed: ${index.length} HTML pages and ${index.length} Turtle files verified (${totalQuads} total quads, ${workSlugs.length} works covered by w3id/.htaccess).`
   );
 }
 

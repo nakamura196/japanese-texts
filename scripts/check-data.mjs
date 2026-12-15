@@ -7,6 +7,7 @@ import { Parser, Store } from 'n3';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 const TTL_PATH = join(ROOT, 'public', 'japanese-texts.ttl');
+const VOCAB_PATH = join(ROOT, 'public', 'vocab.ttl');
 const SOURCES_PATH = join(ROOT, 'data', 'sources.json');
 const BUILD_DIR = join(ROOT, 'data', 'build');
 const PASSAGES_DIR = join(BUILD_DIR, 'passages');
@@ -163,7 +164,57 @@ function computeExpectationsFromTurtle() {
   };
 }
 
+function checkVocabularyConsistency() {
+  assert.ok(existsSync(VOCAB_PATH), `Missing vocabulary file: ${VOCAB_PATH}`);
+  const vocabTtl = readFileSync(VOCAB_PATH, 'utf8');
+  const vocabQuads = new Parser({ blankNodePrefix: '' }).parse(vocabTtl);
+  assert.ok(vocabQuads.length > 0, 'public/vocab.ttl parsed 0 quads');
+  const vocabStore = new Store(vocabQuads);
+
+  const OWL_TRANSITIVE = 'http://www.w3.org/2002/07/owl#TransitiveProperty';
+  const transitiveQuads = vocabStore.getQuads(null, NS.rdf + 'type', OWL_TRANSITIVE, null);
+  assert.equal(
+    transitiveQuads.length,
+    0,
+    `No jtv: property may be owl:TransitiveProperty, found: ${transitiveQuads.map((q) => q.subject.value).join(', ')}`
+  );
+
+  const definedTerms = new Set(
+    vocabStore
+      .getQuads(null, NS.rdf + 'type', null, null)
+      .map((q) => q.subject.value)
+      .filter((uri) => uri.startsWith(NS.jtv))
+  );
+  assert.ok(definedTerms.size > 0, 'public/vocab.ttl must define at least one jtv: term');
+
+  for (const term of definedTerms) {
+    const labels = vocabStore.getQuads(term, NS.rdfs + 'label', null, null);
+    assert.ok(labels.length > 0, `Vocabulary term ${term} in public/vocab.ttl is missing rdfs:label`);
+  }
+
+  const dumpTtl = readFileSync(TTL_PATH, 'utf8');
+  const dumpQuads = new Parser({ blankNodePrefix: '' }).parse(dumpTtl);
+  const usedTerms = new Set();
+  for (const q of dumpQuads) {
+    for (const part of [q.subject, q.predicate, q.object]) {
+      if (part.termType === 'NamedNode' && part.value.startsWith(NS.jtv)) {
+        usedTerms.add(part.value);
+      }
+    }
+  }
+
+  const undefinedTerms = [...usedTerms].filter((t) => !definedTerms.has(t));
+  assert.equal(
+    undefinedTerms.length,
+    0,
+    `Terms used in public/japanese-texts.ttl but not defined in public/vocab.ttl: ${undefinedTerms.join(', ')}`
+  );
+
+  return { definedCount: definedTerms.size, usedCount: usedTerms.size };
+}
+
 function main() {
+  const vocabStats = checkVocabularyConsistency();
   const expected = computeExpectationsFromTurtle();
 
   // 1. Check passage file counts against Turtle
@@ -408,7 +459,7 @@ function main() {
   }
 
   console.log(
-    `All checks passed: ${passageFiles.length} passages (${passagesWithText} with text), ${graph.stats.assertions} assertions (${graph.stats.proposed} proposed), ${labelKeys.length}/${labelKeys.length} places with coordinates, ${totalLinksChecked} passage links verified (${placeLinksWithCoords} place links with coordinates).`
+    `All checks passed: ${passageFiles.length} passages (${passagesWithText} with text), ${graph.stats.assertions} assertions (${graph.stats.proposed} proposed), ${labelKeys.length}/${labelKeys.length} places with coordinates, ${totalLinksChecked} passage links verified (${placeLinksWithCoords} place links with coordinates), vocab ${vocabStats.usedCount}/${vocabStats.definedCount} terms verified.`
   );
 }
 

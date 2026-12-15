@@ -6,10 +6,12 @@ published scheme, whatever copy it is read in.
 ```
 https://w3id.org/japanese-texts/kokin/poem/406          Kokin wakashū 406 (新編国歌大観 numbering)
 https://w3id.org/japanese-texts/ogura-hyakunin/poem/7   Ogura hyakunin isshu 7
+https://w3id.org/japanese-texts/genji/chapter/12        The Tale of Genji, chapter 12 (Suma)
+https://w3id.org/japanese-texts/genji/poem/1            The Tale of Genji, poem 1
 https://w3id.org/japanese-texts/vocab#samePoem          a relation in the vocabulary
 ```
 
-**Status: trial (December 2026).** The w3id.org redirects are not registered yet; the URIs above do not resolve.
+**Status: live (December 2026).** The `https://w3id.org/japanese-texts/` namespace is registered at [perma-id/w3id.org](https://github.com/perma-id/w3id.org) and resolves to [https://jt.ldas.jp/](https://jt.ldas.jp/) with content negotiation (HTML by default, Turtle with `Accept: text/turtle`).
 
 ## Why
 

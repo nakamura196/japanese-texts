@@ -26,6 +26,7 @@ not the site that first published them.
 | `japanese-texts.ttl` | 2,062 passages (Kokin wakashū 1,111 poems and 2 prefaces, Ogura hyakunin isshu 100 poems, The Tale of Genji 54 chapters and 795 poems) and 2,638 relations |
 | `vocab.ttl` | The vocabulary (`jtv:`): `Passage`, `samePoem`, `textOf`, `identifies`, `commentaryOn`, `mentionsPlace`, `Assertion` |
 | `shapes.ttl` | W3C SHACL application profile (`DatasetShape`, `PassageShape`, `AssertionShape`), validated against `japanese-texts.ttl` with `pyshacl` |
+| SPARQL endpoint | `https://dydra.com/ut-digital-archives/japanese-texts/sparql` (browser UI at `/sparql`, synced via `scripts/sync-dydra.zsh`) |
 
 - A passage is not described again where others already describe it. Kokinshū poems point to Japan Search's
   per-poem records of the 二十一代集 data of the National Institute of Japanese Literature (正保版本), whose numbers

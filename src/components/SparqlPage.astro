@@ -1,0 +1,224 @@
+---
+import '../styles/ds/static.css';
+import '../styles/site.css';
+import '../styles/top.css';
+import SiteHeader from './SiteHeader.astro';
+import SiteFooter from './SiteFooter.astro';
+import { SPARQL_EXAMPLES } from '../lib/vocab';
+
+export interface Props {
+  lang: 'ja' | 'en';
+}
+
+const { lang } = Astro.props;
+const isJa = lang === 'ja';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const ENDPOINT = 'https://dydra.com/ut-digital-archives/japanese-texts/sparql';
+const pagePath = isJa ? 'sparql' : 'en/sparql';
+const defaultQuery = SPARQL_EXAMPLES[0].query;
+---
+<!DOCTYPE html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>
+      {isJa
+        ? 'SPARQL エンドポイント — japanese-texts'
+        : 'SPARQL Endpoint — japanese-texts'}
+    </title>
+    <link rel="alternate" hreflang="ja" href={`${base}/sparql`} />
+    <link rel="alternate" hreflang="en" href={`${base}/en/sparql`} />
+    <link rel="alternate" hreflang="x-default" href={`${base}/sparql`} />
+  </head>
+  <body class="jt-shell">
+    <SiteHeader lang={lang} path={pagePath} />
+    <main class="ds-container ds-section">
+      <header class="ds-title-band jt-bleed jt-page-band">
+        <div class="ds-container">
+          <h1 class="ds-page-title">
+            {isJa ? 'SPARQL エンドポイント' : 'SPARQL Endpoint'}
+          </h1>
+          <p class="ds-page-meta">
+            {isJa
+              ? '公開中の japanese-texts RDF データ（Dydra）に対してブラウザから直接 SPARQL クエリを実行できます。'
+              : 'Run SPARQL queries directly in your browser against the public japanese-texts RDF dataset on Dydra.'}
+          </p>
+        </div>
+      </header>
+
+      <section class="jt-bleed jt-section jt-section--white" aria-labelledby="endpoint-heading">
+        <div class="ds-container" data-sparql-app data-endpoint={ENDPOINT}>
+          <h2 id="endpoint-heading" class="ds-section-title">
+            {isJa ? 'クエリを実行する' : 'Run a Query'}
+          </h2>
+          <p class="ds-muted">
+            {isJa ? 'エンドポイント URL: ' : 'Endpoint URL: '}
+            <code>{ENDPOINT}</code>
+          </p>
+
+          <div class="jt-sparql-presets" role="group" aria-label={isJa ? 'クエリ例' : 'Example queries'}>
+            <span class="jt-sparql-presets__label">{isJa ? '例を読み込む:' : 'Load example:'}</span>
+            {SPARQL_EXAMPLES.map((ex) => (
+              <button
+                type="button"
+                class="jt-sparql-btn jt-sparql-btn--ghost"
+                data-sparql-preset
+                data-query={ex.query}
+              >
+                {isJa ? ex.title.ja : ex.title.en}
+              </button>
+            ))}
+          </div>
+
+          <label class="jt-sparql-label" for="sparql-query">
+            {isJa ? 'SPARQL クエリ（Ctrl / ⌘ + Enter でも実行できます）' : 'SPARQL Query (Ctrl / ⌘ + Enter to run)'}
+          </label>
+          <textarea
+            id="sparql-query"
+            class="jt-sparql-textarea"
+            rows="13"
+            spellcheck="false"
+            data-sparql-input
+          >{defaultQuery}</textarea>
+
+          <div class="jt-sparql-actions">
+            <button type="button" class="jt-sparql-btn jt-sparql-btn--primary" data-sparql-run>
+              {isJa ? '実行する' : 'Run Query'}
+            </button>
+            <button type="button" class="jt-sparql-btn" data-sparql-clear>
+              {isJa ? 'クリア' : 'Clear'}
+            </button>
+            <button type="button" class="jt-sparql-btn" data-sparql-csv disabled>
+              {isJa ? 'CSV ダウンロード' : 'Download CSV'}
+            </button>
+            <button type="button" class="jt-sparql-btn" data-sparql-json disabled>
+              {isJa ? 'JSON ダウンロード' : 'Download JSON'}
+            </button>
+          </div>
+
+          <p class="jt-sparql-status" role="status" aria-live="polite" data-sparql-status></p>
+          <div class="jt-table-wrap" data-sparql-results></div>
+
+          <noscript>
+            <p class="ds-muted">
+              {isJa
+                ? 'JavaScript が無効な場合は curl などからエンドポイントへ直接問い合わせできます:'
+                : 'With JavaScript disabled, query the endpoint directly via HTTP:'}
+            </p>
+            <pre class="jt-code"><code>{`curl -G "${ENDPOINT}" -H "Accept: application/sparql-results+json" --data-urlencode 'query=SELECT (COUNT(*) AS ?triples) WHERE { ?s ?p ?o }'`}</code></pre>
+          </noscript>
+        </div>
+      </section>
+    </main>
+    <SiteFooter lang={lang} />
+    <script is:inline src={`${base}/sparql.js`}></script>
+  </body>
+</html>
+
+<style>
+  .jt-sparql-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 1rem 0;
+  }
+  .jt-sparql-presets__label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ds-muted);
+  }
+  .jt-sparql-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin: 0.75rem 0 0.35rem;
+  }
+  .jt-sparql-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--ds-border);
+    border-radius: 6px;
+    background: var(--ds-surface);
+    color: var(--ds-ink);
+    resize: vertical;
+  }
+  .jt-sparql-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0.85rem 0;
+  }
+  .jt-sparql-btn {
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    border: 1px solid var(--ds-border);
+    background: var(--ds-surface);
+    color: var(--ds-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .jt-sparql-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .jt-sparql-btn--primary {
+    background: var(--ds-blue-800);
+    border-color: var(--ds-blue-800);
+    color: #fff;
+  }
+  .jt-sparql-btn--ghost {
+    font-weight: 500;
+    font-size: 0.8125rem;
+    padding: 0.35rem 0.7rem;
+  }
+  .jt-sparql-status {
+    margin: 0.5rem 0 0.75rem;
+    font-size: 0.875rem;
+    color: var(--ds-muted);
+    min-height: 1.4em;
+  }
+  .jt-sparql-status--error {
+    color: #b91c1c;
+    font-weight: 600;
+  }
+  .jt-table-wrap {
+    overflow-x: auto;
+    margin-top: 0.5rem;
+  }
+  :global(.jt-vocab-table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  :global(.jt-vocab-table th),
+  :global(.jt-vocab-table td) {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--ds-border);
+  }
+  :global(.jt-vocab-table th) {
+    background: var(--ds-surface);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  :global(.jt-sparql-musubi) {
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+  .jt-code {
+    padding: 0.85rem 1rem;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 0.84rem;
+  }
+</style>

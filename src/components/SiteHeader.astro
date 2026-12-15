@@ -22,7 +22,7 @@ const isEnTopLevel = Boolean(path && path.startsWith('en/') && !path.slice(3).in
 const isJaTopLevel = Boolean(path && !path.includes('/'));
 const pageKey = isEnTopLevel ? path!.slice(3) : isJaTopLevel ? path : undefined;
 
-const TOP_LEVEL_NON_WORK = new Set(['index', 'graph', 'places', 'vocab']);
+const TOP_LEVEL_NON_WORK = new Set(['index', 'graph', 'places', 'vocab', 'sparql']);
 
 const isWorksActive = Boolean(
   pageKey && (pageKey === 'works' || !TOP_LEVEL_NON_WORK.has(pageKey))
@@ -56,7 +56,7 @@ const navItems = [
   },
 ];
 
-const FLAT_TOP_LEVEL = new Set(['works', 'graph', 'places', 'vocab']);
+const FLAT_TOP_LEVEL = new Set(['works', 'graph', 'places', 'vocab', 'sparql']);
 
 // Language switch is shown only on bilingual top-level pages (not on passage pages).
 const langSwitch: { href: string; label: string; shortLabel: string; hreflang: 'ja' | 'en' } | undefined = pageKey

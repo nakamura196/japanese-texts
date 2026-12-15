@@ -84,6 +84,12 @@ const pagePath = isJa ? 'vocab' : 'en/vocab';
                 ? 'SHACL アプリケーションプロファイル（Dataset / Passage / Assertion の制約定義、全データ検証済み）'
                 : 'SHACL application profile (Dataset / Passage / Assertion constraints, validated against the full dump)'}
             </li>
+            <li>
+              <a href={isJa ? `${base}/sparql` : `${base}/en/sparql`}>
+                {isJa ? 'SPARQL エンドポイント（ブラウザで実行）' : 'SPARQL Endpoint (run in browser)'}
+              </a>{' '}
+              — <code>https://dydra.com/ut-digital-archives/japanese-texts/sparql</code>
+            </li>
           </ul>
           <p class="ds-muted">
             {isJa
@@ -268,6 +274,11 @@ const pagePath = isJa ? 'vocab' : 'en/vocab';
               </h3>
               <p>{isJa ? ex.summary.ja : ex.summary.en}</p>
               <pre class="jt-code"><code>{ex.query}</code></pre>
+              <p class="jt-sparql-try">
+                <a href={`${isJa ? `${base}/sparql` : `${base}/en/sparql`}?query=${encodeURIComponent(ex.query)}`}>
+                  {isJa ? 'SPARQL 画面でこのクエリを実行する →' : 'Run this query in the SPARQL UI →'}
+                </a>
+              </p>
               <details class="jt-details">
                 <summary>{isJa ? '実行結果の例を見る' : 'Show sample result'}</summary>
                 <div class="jt-details__body">

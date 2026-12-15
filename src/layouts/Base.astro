@@ -16,9 +16,10 @@ export interface Props {
   alternate?: string;
   alternates?: Alternates;
   path?: string;
+  jsonLd?: Record<string, unknown>;
 }
 
-const { title, lang = 'ja', alternate, alternates, path } = Astro.props;
+const { title, lang = 'ja', alternate, alternates, path, jsonLd } = Astro.props;
 ---
 <!DOCTYPE html>
 <html lang={lang}>
@@ -34,6 +35,7 @@ const { title, lang = 'ja', alternate, alternates, path } = Astro.props;
       </>
     )}
     {alternate && <link rel="alternate" type="text/turtle" href={alternate} />}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body class="jt-shell">
     <SiteHeader lang={lang} path={path} />

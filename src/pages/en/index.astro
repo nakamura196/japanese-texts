@@ -7,6 +7,7 @@ import '../../styles/top.css';
 import sourcesRaw from '../../../data/build/sources.json';
 import placesRaw from '../../../data/places.json';
 import { buildTableRows, formatCount, renderMapSvg } from '../../lib/map';
+import { buildDatasetJsonLd } from '../../lib/jsonld';
 import { musubiForPath, musubiHref } from '../../lib/musubi';
 import {
   formatPassageShortLabel,
@@ -87,6 +88,7 @@ const newsEntries = (await getCollection('news'))
   alternate={`${base}/japanese-texts.ttl`}
   alternates={{ ja: `${base}/`, en: `${base}/en/` }}
   path="en/index"
+  jsonLd={buildDatasetJsonLd('en')}
 >
   <section class="ds-title-band jt-bleed jt-hero" aria-labelledby="hero-title">
     <div class="ds-container">

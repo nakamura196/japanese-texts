@@ -1,0 +1,154 @@
+---
+export interface Props {
+  lang: 'ja' | 'en';
+  work?: string;
+}
+
+const { lang, work } = Astro.props;
+const isJa = lang === 'ja';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const inputId = work ? `jt-search-${work}` : 'jt-search-all';
+const placeholder = work
+  ? isJa
+    ? '初句・番号・帖名・地名で絞り込む（例: あまの原 / 須磨 / 吉野 / 406）'
+    : 'Filter by text, number, chapter, or place (e.g. Suma, 406)'
+  : isJa
+    ? '全作品から初句・番号・帖名・地名で検索（例: あまの原 / 須磨 / 吉野 / 安倍仲麻呂）'
+    : 'Search all works by text, number, chapter, poet, or place (e.g. Suma, 406)';
+---
+<section
+  class="jt-search-box"
+  data-passage-search
+  data-base={base}
+  data-work={work ?? ''}
+  aria-label={isJa ? '箇所を検索' : 'Search passages'}
+  hidden
+>
+  <label class="jt-search-label" for={inputId}>
+    {isJa ? '箇所を検索' : 'Search passages'}
+  </label>
+  <div class="jt-search-row">
+    <input
+      id={inputId}
+      type="search"
+      class="jt-search-input"
+      placeholder={placeholder}
+      autocomplete="off"
+      data-search-input
+    />
+    <button type="button" class="jt-search-clear" data-search-clear hidden>
+      {isJa ? 'クリア' : 'Clear'}
+    </button>
+  </div>
+  <p class="jt-search-status" role="status" aria-live="polite" data-search-status></p>
+  <ul class="jt-search-results" data-search-results></ul>
+</section>
+<script is:inline src={`${base}/search.js`}></script>
+
+<style>
+  .jt-search-box {
+    margin: 0 0 1.5rem;
+    padding: 1rem 1.15rem;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    border-radius: 6px;
+  }
+  .jt-search-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 0.45rem;
+    color: var(--ds-ink);
+  }
+  .jt-search-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .jt-search-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.95rem;
+    border: 1px solid var(--ds-border);
+    border-radius: 4px;
+    background: var(--ds-bg);
+    color: var(--ds-ink);
+  }
+  .jt-search-input:focus {
+    outline: 2px solid var(--ds-accent);
+    outline-offset: 1px;
+  }
+  .jt-search-clear {
+    padding: 0.5rem 0.8rem;
+    font-size: 0.85rem;
+    border: 1px solid var(--ds-border);
+    border-radius: 4px;
+    background: var(--ds-bg);
+    color: var(--ds-ink);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .jt-search-status {
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
+    color: var(--ds-muted);
+    min-height: 1.2em;
+  }
+  .jt-search-results {
+    list-style: none;
+    margin: 0.6rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .jt-search-results:empty {
+    margin-top: 0;
+  }
+  .jt-search-box :global(.jt-search-item) {
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--ds-border);
+    border-radius: 4px;
+    background: var(--ds-bg);
+  }
+  .jt-search-box :global(.jt-search-item__head) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .jt-search-box :global(.jt-search-item__title) {
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .jt-search-box :global(.jt-search-item__title:hover) {
+    text-decoration: underline;
+  }
+  .jt-search-box :global(.jt-search-item__actions) {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: 0.8rem;
+  }
+  .jt-search-box :global(.jt-search-badge) {
+    color: var(--ds-muted);
+  }
+  .jt-search-box :global(.jt-search-graph-link) {
+    font-size: 0.8rem;
+    text-decoration: none;
+  }
+  .jt-search-box :global(.jt-search-graph-link:hover) {
+    text-decoration: underline;
+  }
+  .jt-search-box :global(.jt-search-item__text) {
+    margin: 0.25rem 0 0;
+    font-size: 0.92rem;
+    color: var(--ds-ink);
+  }
+  .jt-search-box :global(.jt-search-item__meta) {
+    margin: 0.2rem 0 0;
+    font-size: 0.82rem;
+    color: var(--ds-muted);
+  }
+</style>

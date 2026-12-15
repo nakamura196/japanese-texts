@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jt.ldas.jp/sitemap.xml

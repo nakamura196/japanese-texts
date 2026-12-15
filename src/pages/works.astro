@@ -4,6 +4,7 @@ import '../styles/site.css';
 import '../styles/top.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import PassageSearch from '../components/PassageSearch.astro';
 import { formatCount } from '../lib/map';
 import {
   formatPassageShortLabel,
@@ -40,6 +41,7 @@ const ttlHref = `${base}/japanese-texts.ttl`;
 
       <section class="jt-bleed jt-section jt-section--white" aria-labelledby="works-list-heading">
         <div class="ds-container">
+          <PassageSearch lang="ja" />
           <h2 id="works-list-heading" class="ds-section-title">収録作品</h2>
           <div class="jt-card-grid">
             {works.map((work) => (

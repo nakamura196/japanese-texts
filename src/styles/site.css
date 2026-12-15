@@ -483,6 +483,20 @@ summary:focus-visible {
   min-width: 0;
 }
 
+.jt-hero-graph__more {
+  margin: 0.45rem 0 0;
+  text-align: right;
+  font-size: 0.85rem;
+}
+
+.jt-hero-graph__more a {
+  text-decoration: none;
+}
+
+.jt-hero-graph__more a:hover {
+  text-decoration: underline;
+}
+
 /* Shared responsive card grid (used by other pages such as places) */
 .jt-card-grid {
   display: grid;

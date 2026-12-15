@@ -363,10 +363,12 @@ function main() {
     ['graph.html', 'ja'],
     ['places.html', 'ja'],
     ['vocab.html', 'ja'],
+    ['sparql.html', 'ja'],
     [join('en', 'works.html'), 'en'],
     [join('en', 'graph.html'), 'en'],
     [join('en', 'places.html'), 'en'],
     [join('en', 'vocab.html'), 'en'],
+    [join('en', 'sparql.html'), 'en'],
   ]) {
     const p = join(DIST_DIR, rel);
     assert.ok(existsSync(p), `Missing core page: ${p}`);
@@ -385,6 +387,23 @@ function main() {
     assert.ok(
       vScripts.length === 1 && /^<script\s+src="[^"]*\/theme\.js"><\/script>$/i.test(vScripts[0]),
       `dist/${rel} may only contain theme.js, found: ${vScripts.join(', ')}`
+    );
+  }
+
+  // SPARQL UI pages must reference the Dydra endpoint and sparql.js (plus theme.js only)
+  assert.ok(existsSync(join(DIST_DIR, 'sparql.js')), 'Missing dist/sparql.js');
+  for (const rel of ['sparql.html', join('en', 'sparql.html')]) {
+    const html = readFileSync(join(DIST_DIR, rel), 'utf8');
+    assert.ok(
+      html.includes('https://dydra.com/ut-digital-archives/japanese-texts/sparql'),
+      `dist/${rel} must reference the Dydra SPARQL endpoint`
+    );
+    const sScripts = html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? [];
+    assert.equal(sScripts.length, 2, `dist/${rel} must contain only theme.js and sparql.js`);
+    assert.ok(
+      sScripts.some((s) => /\/theme\.js"><\/script>$/i.test(s)) &&
+        sScripts.some((s) => /\/sparql\.js"><\/script>$/i.test(s)),
+      `dist/${rel} scripts must be theme.js and sparql.js, found: ${sScripts.join(', ')}`
     );
   }
 

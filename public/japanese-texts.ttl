@@ -3,11 +3,93 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix schema: <http://schema.org/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix void: <http://rdfs.org/ns/void#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
 @prefix jtv: <https://w3id.org/japanese-texts/vocab#> .
 
-<https://w3id.org/japanese-texts/> a schema:Dataset ; schema:name "Passages of Japanese works"@en, "日本の作品の箇所"@ja ;
+<https://w3id.org/japanese-texts/> a schema:Dataset, void:Dataset, dcat:Dataset ;
+  schema:name "Passages of Japanese works"@en, "日本の作品の箇所"@ja ;
+  dcterms:title "Passages of Japanese works"@en, "日本の作品の箇所"@ja ;
   schema:license <https://creativecommons.org/licenses/by/4.0/> ;
-  schema:description "One URI per citable passage of a work, numbered by a published scheme (e.g. 新編国歌大観), whatever copy it is read in."@en .
+  dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+  schema:description "One URI per citable passage of a work, numbered by a published scheme (e.g. 新編国歌大観), whatever copy it is read in."@en ;
+  dcterms:description "One URI per citable passage of a work, numbered by a published scheme (e.g. 新編国歌大観), whatever copy it is read in."@en ;
+  foaf:homepage <https://jt.ldas.jp/> ;
+  void:uriSpace "https://w3id.org/japanese-texts/" ;
+  void:dataDump <https://jt.ldas.jp/japanese-texts.ttl> ;
+  void:sparqlEndpoint <https://dydra.com/ut-digital-archives/japanese-texts/sparql> ;
+  void:vocabulary <https://w3id.org/japanese-texts/vocab>, <http://schema.org/>, <http://purl.org/dc/terms/>, <http://rdfs.org/ns/void#>, <http://www.w3.org/ns/dcat#> ;
+  void:exampleResource <https://w3id.org/japanese-texts/kokin/poem/406>, <https://w3id.org/japanese-texts/ogura-hyakunin/poem/7>, <https://w3id.org/japanese-texts/genji/chapter/12> ;
+  void:entities 2065 ;
+  dcat:distribution <https://w3id.org/japanese-texts/#dist-turtle>, <https://w3id.org/japanese-texts/#dist-vocab>, <https://w3id.org/japanese-texts/#dist-shapes> ;
+  void:subset <https://w3id.org/japanese-texts/#linkset-jpsearch>, <https://w3id.org/japanese-texts/#linkset-wakatext>, <https://w3id.org/japanese-texts/#linkset-dlm>, <https://w3id.org/japanese-texts/#linkset-kouigenji>, <https://w3id.org/japanese-texts/#linkset-digital-genji>, <https://w3id.org/japanese-texts/#linkset-linkdata-ogura>, <https://w3id.org/japanese-texts/#linkset-linkdata-genjitext>, <https://w3id.org/japanese-texts/#linkset-wikidata> ;
+  void:triples 38567 .
+
+<https://w3id.org/japanese-texts/#dist-turtle> a dcat:Distribution ;
+  dcterms:title "Full RDF dump (Turtle)"@en, "全データ RDF ダンプ (Turtle)"@ja ;
+  dcat:downloadURL <https://jt.ldas.jp/japanese-texts.ttl> ;
+  dcat:mediaType "text/turtle" .
+<https://w3id.org/japanese-texts/#dist-vocab> a dcat:Distribution ;
+  dcterms:title "Vocabulary (Turtle)"@en, "語彙定義 (Turtle)"@ja ;
+  dcat:downloadURL <https://jt.ldas.jp/vocab.ttl> ;
+  dcat:mediaType "text/turtle" .
+<https://w3id.org/japanese-texts/#dist-shapes> a dcat:Distribution ;
+  dcterms:title "SHACL application profile (Turtle)"@en, "SHACL アプリケーションプロファイル (Turtle)"@ja ;
+  dcat:downloadURL <https://jt.ldas.jp/shapes.ttl> ;
+  dcat:mediaType "text/turtle" .
+<https://w3id.org/japanese-texts/#sparql-service> a dcat:DataService ;
+  dcterms:title "japanese-texts SPARQL Endpoint"@en, "japanese-texts SPARQL エンドポイント"@ja ;
+  dcat:endpointURL <https://dydra.com/ut-digital-archives/japanese-texts/sparql> ;
+  dcat:servesDataset <https://w3id.org/japanese-texts/> .
+<https://w3id.org/japanese-texts/#linkset-jpsearch> a void:Linkset ;
+  dcterms:title "japanese-texts to Japan Search (NIJL Nijūichidaishū)"@en, "japanese-texts から ジャパンサーチ（国文学研究資料館 二十一代集） へのリンクセット"@ja ;
+  void:subjectsTarget <https://w3id.org/japanese-texts/> ;
+  void:objectsTarget <https://jpsearch.go.jp/> ;
+  void:linkPredicate jtv:textOf, rdfs:seeAlso ;
+  void:triples 2222 .
+<https://w3id.org/japanese-texts/#linkset-wakatext> a void:Linkset ;
+  dcterms:title "japanese-texts to wakatext Kokinshū TEI (Karoku 2)"@en, "japanese-texts から 和歌文学テキストデータ（wakatext 古今和歌集 嘉禄二年本 TEI） へのリンクセット"@ja ;
+  void:subjectsTarget <https://w3id.org/japanese-texts/> ;
+  void:objectsTarget <https://wakatext.org/> ;
+  void:linkPredicate jtv:textOf ;
+  void:triples 1111 .
+<https://w3id.org/japanese-texts/#linkset-dlm> a void:Linkset ;
+  dcterms:title "japanese-texts to Digital Literary Map of Japan"@en, "japanese-texts から 日本のデジタル文学地図 へのリンクセット"@ja ;
+  void:subjectsTarget <https://w3id.org/japanese-texts/> ;
+  void:objectsTarget <https://digital-literary-map-of-japan.github.io/> ;
+  void:linkPredicate jtv:identifies, jtv:mentionsPlace ;
+  void:triples 451 .
+<https://w3id.org/japanese-texts/#linkset-kouigenji> a void:Linkset ;
+  dcterms:title "japanese-texts to Kōi Genji Monogatari Text Database (TEI)"@en, "japanese-texts から 校異源氏物語テキストデータベース（TEI） へのリンクセット"@ja ;
+  void:subjectsTarget <https://w3id.org/japanese-texts/> ;
+  void:objectsTarget <https://kouigenjimonogatari.github.io/> ;
+  void:linkPredicate jtv:textOf ;
+  void:triples 849 .
+<https://w3id.org/japanese-texts/#linkset-digital-genji> a void:Linkset ;
+  dcterms:title "japanese-texts to Digital Genji"@en, "japanese-texts から デジタル源氏物語 へのリンクセット"@ja ;
+  void:subjectsTarget <https://w3id.org/japanese-texts/> ;
+  void:objectsTarget <https://genji.dl.itc.u-tokyo.ac.jp/> ;
+  void:linkPredicate rdfs:seeAlso ;
+  void:triples 54 .
+<https://w3id.org/japanese-texts/#linkset-linkdata-ogura> a void:Linkset ;
+  dcterms:title "japanese-texts to LinkData Ogura Hyakunin Isshu Karuta"@en, "japanese-texts から LinkData 小倉百人一首かるたデータ へのリンクセット"@ja ;
+  void:subjectsTarget <https://w3id.org/japanese-texts/> ;
+  void:objectsTarget <http://linkdata.org/work/rdf1s6834i> ;
+  void:linkPredicate schema:sameAs ;
+  void:triples 100 .
+<https://w3id.org/japanese-texts/#linkset-linkdata-genjitext> a void:Linkset ;
+  dcterms:title "japanese-texts to LinkData The Tale of Genji in Textbooks LOD"@en, "japanese-texts から 教科書の中の源氏物語 LOD（LinkData） へのリンクセット"@ja ;
+  void:subjectsTarget <https://w3id.org/japanese-texts/> ;
+  void:objectsTarget <http://linkdata.org/work/rdf1s10294i> ;
+  void:linkPredicate schema:sameAs ;
+  void:triples 54 .
+<https://w3id.org/japanese-texts/#linkset-wikidata> a void:Linkset ;
+  dcterms:title "japanese-texts to Wikidata"@en, "japanese-texts から Wikidata へのリンクセット"@ja ;
+  void:subjectsTarget <https://w3id.org/japanese-texts/> ;
+  void:objectsTarget <http://www.wikidata.org/> ;
+  void:linkPredicate rdfs:seeAlso, schema:sameAs ;
+  void:triples 57 .
 
 <https://w3id.org/japanese-texts/kokin> a schema:CreativeWork ; schema:name "古今和歌集"@ja, "Kokin wakashū"@en ; schema:sameAs <http://www.wikidata.org/entity/Q1047167> .
 <https://w3id.org/japanese-texts/ogura-hyakunin> a schema:CreativeWork ; schema:name "小倉百人一首"@ja, "Ogura hyakunin isshu"@en ; schema:sameAs <http://www.wikidata.org/entity/Q1145042> .

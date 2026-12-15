@@ -24,6 +24,7 @@ PREFIXES = """
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix schema: <http://schema.org/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix void: <http://rdfs.org/ns/void#> .
 @prefix jtv: <https://w3id.org/japanese-texts/vocab#> .
 """
 
@@ -73,6 +74,19 @@ NEGATIVE_CASES = [
     (
         "dataset-missing-license",
         """<https://w3id.org/japanese-texts/> a schema:Dataset ; schema:name "Test"@en .""",
+    ),
+    (
+        "dataset-missing-sparql-endpoint",
+        """<https://w3id.org/japanese-texts/> a schema:Dataset ; schema:name "Test"@en ;
+          schema:license <https://creativecommons.org/licenses/by/4.0/> ;
+          void:dataDump <https://jt.ldas.jp/japanese-texts.ttl> ;
+          void:triples 10 ; void:entities 5 .""",
+    ),
+    (
+        "linkset-missing-objects-target",
+        """<https://w3id.org/japanese-texts/#linkset-bad> a void:Linkset ;
+          void:subjectsTarget <https://w3id.org/japanese-texts/> ;
+          void:linkPredicate rdfs:seeAlso ; void:triples 10 .""",
     ),
     (
         "work-bad-uri-pattern",
@@ -165,9 +179,22 @@ for name, snippet in NEGATIVE_CASES:
         print(f"SHACL negative test FAILED ({name}): invalid data was accepted", file=sys.stderr)
         sys.exit(1)
 
-# 5. Execute every SPARQL example query in src/lib/vocab.ts
+# 5. Execute every SPARQL example query in src/lib/vocab.ts + verify exact VoID triple count
 g = rdflib.Graph()
 g.parse(str(DATA_TTL), format="turtle")
+VOID = rdflib.Namespace("http://rdfs.org/ns/void#")
+dataset_uri = rdflib.URIRef("https://w3id.org/japanese-texts/")
+void_triples_vals = list(g.objects(dataset_uri, VOID.triples))
+if len(void_triples_vals) != 1 or int(void_triples_vals[0]) != len(g):
+    print(
+        f"VoID triple count mismatch: declared={void_triples_vals}, actual={len(g)}",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+linkset_count = len(list(g.subjects(rdflib.RDF.type, VOID.Linkset)))
+if linkset_count < 8:
+    print(f"Expected >= 8 void:Linkset resources, found {linkset_count}", file=sys.stderr)
+    sys.exit(1)
 vocab_src = VOCAB_TS.read_text(encoding="utf-8")
 queries = re.findall(r"query:\s*`([\s\S]*?)`", vocab_src)
 if len(queries) < 3:
@@ -183,7 +210,8 @@ for idx, q in enumerate(queries, 1):
     row_counts.append(len(rows))
 
 print(
-    f"SHACL + SPARQL checks passed: meta_shacl=True, full dump conforms=True, "
+    f"SHACL + SPARQL + VoID checks passed: meta_shacl=True, full dump conforms=True, "
+    f"void:triples={len(g)}, {linkset_count} linksets, "
     f"{checked_dist} per-passage .ttl files conform, "
     f"{len(NEGATIVE_CASES)}/{len(NEGATIVE_CASES)} negative cases rejected, "
     f"{len(queries)} SPARQL examples returned rows {row_counts}."

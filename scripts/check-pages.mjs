@@ -358,6 +358,11 @@ function main() {
       html.includes(expectedMusubi),
       `dist/${rel} must link Musubi to persistent w3id URI (${expectedMusubi})`
     );
+    const expectedGraph = `/graph?focus=${encodeURIComponent(w3idPath)}`;
+    assert.ok(
+      html.includes(expectedGraph),
+      `dist/${rel} must link to full graph focus URL (${expectedGraph})`
+    );
     assertNoExternalFonts(html, `dist/${rel}`);
   }
 
@@ -413,6 +418,10 @@ function main() {
       html.includes('data-sparql-highlight'),
       `dist/${rel} must include the syntax highlight overlay element`
     );
+    assert.ok(
+      html.includes('data-sparql-share'),
+      `dist/${rel} must include the Copy query URL button`
+    );
     const sScripts = html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? [];
     assert.equal(sScripts.length, 2, `dist/${rel} must contain only theme.js and sparql.js`);
     assert.ok(
@@ -421,6 +430,70 @@ function main() {
       `dist/${rel} scripts must be theme.js and sparql.js, found: ${sScripts.join(', ')}`
     );
   }
+
+  // Search index JSON and search UI on works/work pages
+  const searchIndexPath = join(DIST_DIR, 'search-index.json');
+  assert.ok(existsSync(searchIndexPath), 'Missing dist/search-index.json');
+  const searchRecords = JSON.parse(readFileSync(searchIndexPath, 'utf8'));
+  assert.equal(
+    searchRecords.length,
+    index.length,
+    `dist/search-index.json must contain all ${index.length} passages, got ${searchRecords.length}`
+  );
+  const k406Rec = searchRecords.find((r) => r.p === 'kokin/poem/406');
+  assert.ok(k406Rec && k406Rec.t?.includes('あまの原'), 'search-index.json missing text for kokin/poem/406');
+  assert.ok(k406Rec.pl?.includes('三笠'), 'search-index.json missing linked place 三笠 for kokin/poem/406');
+  const g12Rec = searchRecords.find((r) => r.p === 'genji/chapter/12');
+  assert.ok(g12Rec && g12Rec.ja?.includes('須磨'), 'search-index.json missing genji/chapter/12 (須磨)');
+
+  assert.ok(existsSync(join(DIST_DIR, 'search.js')), 'Missing dist/search.js');
+  for (const rel of [
+    'works.html',
+    join('en', 'works.html'),
+    join('kokin', 'index.html'),
+    join('en', 'kokin', 'index.html'),
+    join('genji', 'index.html'),
+    join('en', 'genji', 'index.html'),
+  ]) {
+    const html = readFileSync(join(DIST_DIR, rel), 'utf8');
+    assert.ok(html.includes('data-passage-search'), `dist/${rel} must include data-passage-search`);
+    assert.ok(html.includes('/search.js'), `dist/${rel} must load search.js`);
+  }
+
+  // Top pages (ja + en) must embed valid schema:Dataset JSON-LD
+  for (const rel of ['index.html', join('en', 'index.html')]) {
+    const html = readFileSync(join(DIST_DIR, rel), 'utf8');
+    const ldMatch = html.match(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+    assert.ok(ldMatch, `dist/${rel} must embed schema:Dataset JSON-LD`);
+    const ld = JSON.parse(ldMatch[1]);
+    assert.equal(ld['@type'], 'Dataset', `dist/${rel} JSON-LD @type must be Dataset`);
+    assert.equal(ld['@id'], 'https://w3id.org/japanese-texts/', `dist/${rel} JSON-LD @id mismatch`);
+    assert.equal(ld.license, 'https://creativecommons.org/licenses/by/4.0/', `dist/${rel} JSON-LD license mismatch`);
+    const distUrls = (ld.distribution ?? []).map((d) => d.contentUrl);
+    for (const u of [
+      'https://jt.ldas.jp/japanese-texts.ttl',
+      'https://jt.ldas.jp/shapes.ttl',
+      'https://dydra.com/ut-digital-archives/japanese-texts/sparql',
+    ]) {
+      assert.ok(distUrls.includes(u), `dist/${rel} JSON-LD distribution missing ${u}`);
+    }
+  }
+
+  // Sitemap and robots.txt
+  const sitemapPath = join(DIST_DIR, 'sitemap.xml');
+  assert.ok(existsSync(sitemapPath), 'Missing dist/sitemap.xml');
+  const sitemap = readFileSync(sitemapPath, 'utf8');
+  assert.ok(sitemap.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'), 'Invalid sitemap.xml header');
+  assert.ok(sitemap.includes('<loc>https://jt.ldas.jp/kokin/poem/406</loc>'), 'sitemap.xml missing kokin/poem/406');
+  assert.ok(sitemap.includes('<loc>https://jt.ldas.jp/genji/chapter/12</loc>'), 'sitemap.xml missing genji/chapter/12');
+  assert.ok(sitemap.includes('<loc>https://jt.ldas.jp/sparql</loc>'), 'sitemap.xml missing /sparql');
+  const urlCount = (sitemap.match(/<url>/g) ?? []).length;
+  assert.ok(urlCount >= index.length + 15, `sitemap.xml expected >= ${index.length + 15} URLs, got ${urlCount}`);
+
+  const robotsPath = join(DIST_DIR, 'robots.txt');
+  assert.ok(existsSync(robotsPath), 'Missing dist/robots.txt');
+  const robots = readFileSync(robotsPath, 'utf8');
+  assert.ok(robots.includes('Sitemap: https://jt.ldas.jp/sitemap.xml'), 'robots.txt must reference sitemap.xml');
 
   // w3id/.htaccess work rules must cover every work slug in the dataset
   assertW3idRulesCoverWorks(workSlugs);

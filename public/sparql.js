@@ -3,6 +3,7 @@
   if (!root) return;
 
   const endpoint = root.getAttribute('data-endpoint');
+  const basePath = (root.getAttribute('data-base') || '').replace(/\/$/, '');
   const lang = document.documentElement.lang === 'en' ? 'en' : 'ja';
   const editorEl = root.querySelector('[data-sparql-editor]');
   const highlightEl = root.querySelector('[data-sparql-highlight]');
@@ -12,6 +13,7 @@
   const clearBtn = root.querySelector('[data-sparql-clear]');
   const csvBtn = root.querySelector('[data-sparql-csv]');
   const jsonBtn = root.querySelector('[data-sparql-json]');
+  const shareBtn = root.querySelector('[data-sparql-share]');
   const statusEl = root.querySelector('[data-sparql-status]');
   const tableWrap = root.querySelector('[data-sparql-results]');
   const presetBtns = root.querySelectorAll('[data-sparql-preset]');
@@ -121,6 +123,18 @@
         m.rel = 'noopener noreferrer';
         td.appendChild(sep);
         td.appendChild(m);
+
+        const relPath = binding.value.slice(W3ID_PREFIX.length).replace(/^\/+|\/+$/g, '');
+        if (relPath && relPath.includes('/') && !relPath.startsWith('relation/') && !relPath.startsWith('vocab')) {
+          const gSep = document.createTextNode(' ');
+          const g = document.createElement('a');
+          const graphPrefix = lang === 'en' ? `${basePath}/en/graph` : `${basePath}/graph`;
+          g.href = `${graphPrefix}?focus=${encodeURIComponent(relPath)}`;
+          g.textContent = '[Graph]';
+          g.className = 'jt-sparql-musubi';
+          td.appendChild(gSep);
+          td.appendChild(g);
+        }
       }
       return td;
     }
@@ -206,12 +220,30 @@
     return lines.join('\n') + '\n';
   }
 
+  function buildShareUrl(q) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('q');
+    if (q && q.length <= 4000) {
+      url.searchParams.set('query', q);
+    } else {
+      url.searchParams.delete('query');
+    }
+    return url;
+  }
+
+  function syncQueryUrl(q) {
+    if (!window.history || typeof window.history.replaceState !== 'function') return;
+    const url = buildShareUrl(q);
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+  }
+
   async function runQuery() {
     const q = textarea.value.trim();
     if (!q) {
       setStatus(msg('クエリを入力してください。', 'Please enter a SPARQL query.'), true);
       return;
     }
+    syncQueryUrl(q);
     runBtn.disabled = true;
     csvBtn.disabled = true;
     jsonBtn.disabled = true;
@@ -250,6 +282,7 @@
   clearBtn.addEventListener('click', () => {
     textarea.value = '';
     syncHighlight();
+    syncQueryUrl('');
     tableWrap.innerHTML = '';
     lastData = null;
     csvBtn.disabled = true;
@@ -263,6 +296,35 @@
   jsonBtn.addEventListener('click', () => {
     if (lastData) downloadFile(JSON.stringify(lastData, null, 2), 'japanese-texts-sparql.json', 'application/json');
   });
+  if (shareBtn) {
+    shareBtn.addEventListener('click', async () => {
+      const q = textarea.value.trim();
+      if (!q) {
+        setStatus(msg('共有するクエリを入力してください。', 'Enter a query before copying its URL.'), true);
+        return;
+      }
+      const shareUrl = buildShareUrl(q).toString();
+      syncQueryUrl(q);
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(shareUrl);
+        } else {
+          const tmp = document.createElement('textarea');
+          tmp.value = shareUrl;
+          tmp.setAttribute('readonly', '');
+          tmp.style.position = 'fixed';
+          tmp.style.opacity = '0';
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand('copy');
+          tmp.remove();
+        }
+        setStatus(msg('クエリ URL をコピーしました。', 'Query URL copied to clipboard.'));
+      } catch {
+        setStatus(msg(`クエリ URL: ${shareUrl}`, `Query URL: ${shareUrl}`));
+      }
+    });
+  }
   textarea.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       e.preventDefault();
@@ -279,9 +341,9 @@
     });
   }
 
-  // If ?query=... is in the URL, load and run it immediately
+  // If ?query=... (or ?q=...) is in the URL, load and run it immediately
   const params = new URLSearchParams(window.location.search);
-  const initialQuery = params.get('query');
+  const initialQuery = params.get('query') || params.get('q');
   if (initialQuery) {
     textarea.value = initialQuery;
     syncHighlight();

@@ -4,6 +4,7 @@ import '../../../styles/site.css';
 import '../../../styles/top.css';
 import SiteHeader from '../../../components/SiteHeader.astro';
 import SiteFooter from '../../../components/SiteFooter.astro';
+import PassageSearch from '../../../components/PassageSearch.astro';
 import { formatCount } from '../../../lib/map';
 import {
   buildWorkSections,
@@ -83,6 +84,8 @@ const workUriSegments = splitUriSegments(work.uri);
             </dd>
           </div>
         </dl>
+
+        <PassageSearch lang="en" work={work.slug} />
 
         {sections.length > 1 && (
           <nav aria-label="Jump to section">

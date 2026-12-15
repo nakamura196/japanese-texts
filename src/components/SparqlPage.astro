@@ -48,7 +48,7 @@ const defaultQuery = SPARQL_EXAMPLES[0].query;
       </header>
 
       <section class="jt-bleed jt-section jt-section--white" aria-labelledby="endpoint-heading">
-        <div class="ds-container" data-sparql-app data-endpoint={ENDPOINT}>
+        <div class="ds-container" data-sparql-app data-endpoint={ENDPOINT} data-base={base}>
           <h2 id="endpoint-heading" class="ds-section-title">
             {isJa ? 'クエリを実行する' : 'Run a Query'}
           </h2>
@@ -97,6 +97,9 @@ const defaultQuery = SPARQL_EXAMPLES[0].query;
             </button>
             <button type="button" class="jt-sparql-btn" data-sparql-json disabled>
               {isJa ? 'JSON ダウンロード' : 'Download JSON'}
+            </button>
+            <button type="button" class="jt-sparql-btn" data-sparql-share>
+              {isJa ? 'クエリ URL をコピー' : 'Copy query URL'}
             </button>
           </div>
 

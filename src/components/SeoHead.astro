@@ -1,0 +1,79 @@
+---
+export interface Alternates {
+  ja: string;
+  en: string;
+  xDefault?: string;
+}
+
+export interface Props {
+  title: string;
+  description?: string;
+  lang?: 'ja' | 'en';
+  canonicalPath?: string;
+  alternate?: string;
+  alternates?: Alternates;
+  ogType?: 'website' | 'article';
+}
+
+const {
+  title,
+  description,
+  lang = 'ja',
+  canonicalPath,
+  alternate,
+  alternates,
+  ogType = 'website',
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const origin = (Astro.site ? Astro.site.toString() : 'https://jt.ldas.jp/').replace(/\/$/, '');
+
+const toAbsolute = (p: string): string => {
+  if (/^https?:\/\//i.test(p)) return p;
+  return origin + (p.startsWith('/') ? p : `/${p}`);
+};
+
+const defaultDescription =
+  lang === 'en'
+    ? 'Persistent passage-level URIs (w3id.org/japanese-texts/) and Linked Open Data for classical Japanese literary works.'
+    : '古今和歌集・小倉百人一首・源氏物語などの引用箇所に永続 URI（w3id.org/japanese-texts/）を付与し、外部資源と結ぶ Linked Open Data ハブ。';
+
+const metaDescription = (description && description.trim()) || defaultDescription;
+const resolvedCanonicalPath =
+  canonicalPath !== undefined ? canonicalPath : Astro.url.pathname;
+const canonicalUrl = toAbsolute(resolvedCanonicalPath);
+const ogImageUrl = toAbsolute(`${base}/img/${lang === 'en' ? 'og-en.png' : 'og-ja.png'}`);
+const ogLocale = lang === 'en' ? 'en_US' : 'ja_JP';
+const ogLocaleAlt = lang === 'en' ? 'ja_JP' : 'en_US';
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={metaDescription} />
+<meta name="theme-color" content="#0b3d6b" />
+<link rel="canonical" href={canonicalUrl} />
+<link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+<link rel="icon" href={`${base}/favicon.ico`} sizes="32x32" />
+<link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content="japanese-texts" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={metaDescription} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content={ogLocale} />
+<meta property="og:locale:alternate" content={ogLocaleAlt} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={metaDescription} />
+<meta name="twitter:image" content={ogImageUrl} />
+{alternates && (
+  <>
+    <link rel="alternate" hreflang="ja" href={toAbsolute(alternates.ja)} />
+    <link rel="alternate" hreflang="en" href={toAbsolute(alternates.en)} />
+    <link rel="alternate" hreflang="x-default" href={toAbsolute(alternates.xDefault ?? alternates.ja)} />
+  </>
+)}
+{alternate && <link rel="alternate" type="text/turtle" href={alternate} />}

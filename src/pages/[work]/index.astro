@@ -5,6 +5,7 @@ import '../../styles/top.css';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import PassageSearch from '../../components/PassageSearch.astro';
+import SeoHead from '../../components/SeoHead.astro';
 import { formatCount } from '../../lib/map';
 import {
   buildWorkSections,
@@ -35,13 +36,14 @@ const workUriSegments = splitUriSegments(work.uri);
 <!DOCTYPE html>
 <html lang="ja">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>{work.name.ja} — japanese-texts</title>
-    <link rel="alternate" hreflang="ja" href={`${base}/${work.slug}/`} />
-    <link rel="alternate" hreflang="en" href={`${base}/en/${work.slug}/`} />
-    <link rel="alternate" hreflang="x-default" href={`${base}/${work.slug}/`} />
-    <link rel="alternate" type="text/turtle" href={ttlHref} />
+    <SeoHead
+      title={`${work.name.ja} — japanese-texts`}
+      description={`${work.name.ja}の引用箇所 ${formatCount(work.passageCount)} 件（${formatWorkCounts(work, 'ja')}）・外部資源との関係 ${formatCount(work.linkCount)} 件。`}
+      lang="ja"
+      canonicalPath={`${base}/${work.slug}/`}
+      alternate={ttlHref}
+      alternates={{ ja: `${base}/${work.slug}/`, en: `${base}/en/${work.slug}/` }}
+    />
   </head>
   <body class="jt-shell">
     <SiteHeader lang="ja" path={work.slug} />

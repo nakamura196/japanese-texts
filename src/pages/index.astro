@@ -70,8 +70,10 @@ const newsEntries = (await getCollection('news'))
 ---
 <Base
   title="japanese-texts — 日本の作品の箇所の URI"
+  description={`古今和歌集・小倉百人一首・源氏物語などの引用箇所 ${formatCount(passages.length)} 件に永続 URI（w3id.org/japanese-texts/）を付与し、外部資源と結ぶ Linked Open Data ハブ。`}
   lang="ja"
   alternate={`${base}/japanese-texts.ttl`}
+  canonicalPath={`${base}/`}
   alternates={{ ja: `${base}/`, en: `${base}/en/` }}
   path="index"
   jsonLd={buildDatasetJsonLd('ja')}

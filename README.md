@@ -47,6 +47,7 @@ not the site that first published them.
 - 校異源氏物語テキストデータベース TEI (https://kouigenjimonogatari.github.io/), CC BY 4.0 — `textOf` anchors for Tale of Genji chapters and poems
 - デジタル源氏物語 / Digital Genji (https://genji.dl.itc.u-tokyo.ac.jp/) — `seeAlso` chapter viewer links
 - 教科書の中の源氏物語 LOD (Tokyo Gakugei University Library, https://linkdata.org/work/rdf1s10294i), CC BY 3.0 — `sameAs` chapter links
+- Wikidata (https://www.wikidata.org/), CC0 1.0 — `sameAs` links for the 3 works and 52 Genji chapters (`seeAlso` to Q11616716 for chapters 34–35 Wakana)
 - The same-poem and commentary relations: くらべて読む古典籍 (https://ab.ldas.jp/na-kamura-1263/shohon)
 
 ## Text sources

@@ -7,11 +7,11 @@
 
 <https://w3id.org/japanese-texts/> a schema:Dataset ; schema:name "Passages of Japanese works"@en, "日本の作品の箇所"@ja ;
   schema:license <https://creativecommons.org/licenses/by/4.0/> ;
-  schema:description "One URI per citable passage of a work, numbered by a published scheme (e.g. 新編国歌大観), whatever copy it is read in. Trial."@en .
+  schema:description "One URI per citable passage of a work, numbered by a published scheme (e.g. 新編国歌大観), whatever copy it is read in."@en .
 
-<https://w3id.org/japanese-texts/kokin> a schema:CreativeWork ; schema:name "古今和歌集"@ja, "Kokin wakashū"@en .
-<https://w3id.org/japanese-texts/ogura-hyakunin> a schema:CreativeWork ; schema:name "小倉百人一首"@ja, "Ogura hyakunin isshu"@en .
-<https://w3id.org/japanese-texts/genji> a schema:CreativeWork ; schema:name "源氏物語"@ja, "The Tale of Genji"@en .
+<https://w3id.org/japanese-texts/kokin> a schema:CreativeWork ; schema:name "古今和歌集"@ja, "Kokin wakashū"@en ; schema:sameAs <http://www.wikidata.org/entity/Q1047167> .
+<https://w3id.org/japanese-texts/ogura-hyakunin> a schema:CreativeWork ; schema:name "小倉百人一首"@ja, "Ogura hyakunin isshu"@en ; schema:sameAs <http://www.wikidata.org/entity/Q1145042> .
+<https://w3id.org/japanese-texts/genji> a schema:CreativeWork ; schema:name "源氏物語"@ja, "The Tale of Genji"@en ; schema:sameAs <http://www.wikidata.org/entity/Q8269> .
 <https://w3id.org/japanese-texts/genji/chapter/1> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 1 桐壺"@ja, "The Tale of Genji 1: Kiritsubo"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -19,7 +19,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/1> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/01/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_01> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_01> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q6535316> .
 <https://w3id.org/japanese-texts/genji/chapter/2> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 2 帚木"@ja, "The Tale of Genji 2: Hahakigi"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -27,7 +28,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/2> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/02/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_02> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_02> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q6654195> .
 <https://w3id.org/japanese-texts/genji/chapter/3> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 3 空蝉"@ja, "The Tale of Genji 3: Utsusemi"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -35,7 +37,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/3> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/03/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_03> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_03> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q6653262> .
 <https://w3id.org/japanese-texts/genji/chapter/4> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 4 夕顔"@ja, "The Tale of Genji 4: Yūgao"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -43,7 +46,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/4> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/04/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_04> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_04> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q10932251> .
 <https://w3id.org/japanese-texts/genji/chapter/5> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 5 若紫"@ja, "The Tale of Genji 5: Wakamurasaki"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -51,7 +55,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/5> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/05/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_05> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_05> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q6630136> .
 <https://w3id.org/japanese-texts/genji/chapter/6> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 6 末摘花"@ja, "The Tale of Genji 6: Suetsumuhana"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -59,7 +64,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/6> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/06/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_06> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_06> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q985686> .
 <https://w3id.org/japanese-texts/genji/chapter/7> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 7 紅葉賀"@ja, "The Tale of Genji 7: Momiji no Ga"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -67,7 +73,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/7> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/07/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_07> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_07> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q6903130> .
 <https://w3id.org/japanese-texts/genji/chapter/8> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 8 花宴"@ja, "The Tale of Genji 8: Hana no En"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -75,7 +82,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/8> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/08/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_08> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_08> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q6654215> .
 <https://w3id.org/japanese-texts/genji/chapter/9> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 9 葵"@ja, "The Tale of Genji 9: Aoi"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -83,7 +91,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/9> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/09/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_09> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_09> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q6643664> .
 <https://w3id.org/japanese-texts/genji/chapter/10> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 10 賢木"@ja, "The Tale of Genji 10: Sakaki"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -91,7 +100,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/10> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/10/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_10> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_10> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11635088> .
 <https://w3id.org/japanese-texts/genji/chapter/11> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 11 花散里"@ja, "The Tale of Genji 11: Hanachirusato"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -99,7 +109,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/11> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/11/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_11> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_11> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q4919499> .
 <https://w3id.org/japanese-texts/genji/chapter/12> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 12 須磨"@ja, "The Tale of Genji 12: Suma"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -107,7 +118,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/12> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/12/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_12> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_12> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q6577774> .
 <https://w3id.org/japanese-texts/genji/chapter/13> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 13 明石"@ja, "The Tale of Genji 13: Akashi"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -115,7 +127,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/13> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/13/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_13> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_13> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q6643415> .
 <https://w3id.org/japanese-texts/genji/chapter/14> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 14 澪標"@ja, "The Tale of Genji 14: Miotsukushi"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -123,7 +136,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/14> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/14/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_14> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_14> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q6584193> .
 <https://w3id.org/japanese-texts/genji/chapter/15> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 15 蓬生"@ja, "The Tale of Genji 15: Yomogiu"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -131,7 +145,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/15> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/15/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_15> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_15> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q6672990> .
 <https://w3id.org/japanese-texts/genji/chapter/16> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 16 関屋"@ja, "The Tale of Genji 16: Sekiya"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -139,7 +154,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/16> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/16/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_16> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_16> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q6662797> .
 <https://w3id.org/japanese-texts/genji/chapter/17> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 17 絵合"@ja, "The Tale of Genji 17: Eawase"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -147,7 +163,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/17> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/17/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_17> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_17> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q6901843> .
 <https://w3id.org/japanese-texts/genji/chapter/18> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 18 松風"@ja, "The Tale of Genji 18: Matsukaze"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -155,7 +172,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/18> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/18/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_18> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_18> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q6583955> .
 <https://w3id.org/japanese-texts/genji/chapter/19> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 19 薄雲"@ja, "The Tale of Genji 19: Usugumo"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -163,7 +181,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/19> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/19/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_19> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_19> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q6652418> .
 <https://w3id.org/japanese-texts/genji/chapter/20> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 20 朝顔"@ja, "The Tale of Genji 20: Asagao"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -171,7 +190,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/20> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/20/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_20> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_20> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11517783> .
 <https://w3id.org/japanese-texts/genji/chapter/21> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 21 少女"@ja, "The Tale of Genji 21: Otome"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -179,7 +199,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/21> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/21/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_21> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_21> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q6675242> .
 <https://w3id.org/japanese-texts/genji/chapter/22> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 22 玉鬘"@ja, "The Tale of Genji 22: Tamakazura"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -187,7 +208,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/22> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/22/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_22> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_22> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q6578576> .
 <https://w3id.org/japanese-texts/genji/chapter/23> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 23 初音"@ja, "The Tale of Genji 23: Hatsune"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -195,7 +217,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/23> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/23/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_23> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_23> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q6654204> .
 <https://w3id.org/japanese-texts/genji/chapter/24> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 24 胡蝶"@ja, "The Tale of Genji 24: Kochō"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -203,7 +226,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/24> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/24/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_24> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_24> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q6671869> .
 <https://w3id.org/japanese-texts/genji/chapter/25> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 25 蛍"@ja, "The Tale of Genji 25: Hotaru"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -211,7 +235,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/25> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/25/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_25> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_25> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11625547> .
 <https://w3id.org/japanese-texts/genji/chapter/26> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 26 常夏"@ja, "The Tale of Genji 26: Tokonatsu"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -219,7 +244,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/26> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/26/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_26> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_26> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11481349> .
 <https://w3id.org/japanese-texts/genji/chapter/27> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 27 篝火"@ja, "The Tale of Genji 27: Kagaribi"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -227,7 +253,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/27> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/27/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_27> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_27> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11603524> .
 <https://w3id.org/japanese-texts/genji/chapter/28> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 28 野分"@ja, "The Tale of Genji 28: Nowaki"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -235,7 +262,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/28> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/28/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_28> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_28> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11645069> .
 <https://w3id.org/japanese-texts/genji/chapter/29> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 29 行幸"@ja, "The Tale of Genji 29: Miyuki"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -243,7 +271,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/29> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/29/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_29> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_29> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11626054> .
 <https://w3id.org/japanese-texts/genji/chapter/30> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 30 藤袴"@ja, "The Tale of Genji 30: Fujibakama"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -251,7 +280,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/30> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/30/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_30> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_30> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11624966> .
 <https://w3id.org/japanese-texts/genji/chapter/31> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 31 真木柱"@ja, "The Tale of Genji 31: Makibashira"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -259,7 +289,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/31> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/31/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_31> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_31> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11583235> .
 <https://w3id.org/japanese-texts/genji/chapter/32> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 32 梅枝"@ja, "The Tale of Genji 32: Umegae"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -267,7 +298,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/32> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/32/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_32> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_32> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11538528> .
 <https://w3id.org/japanese-texts/genji/chapter/33> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 33 藤裏葉"@ja, "The Tale of Genji 33: Fuji no Uraba"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -275,7 +307,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/33> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/33/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_33> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_33> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11624965> .
 <https://w3id.org/japanese-texts/genji/chapter/34> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 34 若菜上"@ja, "The Tale of Genji 34: Wakana"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -283,7 +316,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/34> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/34/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_34> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_34> ;
+  rdfs:seeAlso <http://www.wikidata.org/entity/Q11616716> .
 <https://w3id.org/japanese-texts/genji/chapter/35> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 35 若菜下"@ja, "The Tale of Genji 35: Wakana"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -291,7 +325,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/35> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/35/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_35> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_35> ;
+  rdfs:seeAlso <http://www.wikidata.org/entity/Q11616716> .
 <https://w3id.org/japanese-texts/genji/chapter/36> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 36 柏木"@ja, "The Tale of Genji 36: Kashiwagi"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -299,7 +334,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/36> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/36/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_36> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_36> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11533782> .
 <https://w3id.org/japanese-texts/genji/chapter/37> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 37 横笛"@ja, "The Tale of Genji 37: Yokobue"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -307,7 +343,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/37> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/37/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_37> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_37> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11543438> .
 <https://w3id.org/japanese-texts/genji/chapter/38> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 38 鈴虫"@ja, "The Tale of Genji 38: Suzumushi"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -315,7 +352,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/38> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/38/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_38> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_38> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11649454> .
 <https://w3id.org/japanese-texts/genji/chapter/39> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 39 夕霧"@ja, "The Tale of Genji 39: Yūgiri"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -323,7 +361,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/39> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/39/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_39> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_39> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11430284> .
 <https://w3id.org/japanese-texts/genji/chapter/40> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 40 御法"@ja, "The Tale of Genji 40: Minori"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -331,7 +370,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/40> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/40/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_40> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_40> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11489183> .
 <https://w3id.org/japanese-texts/genji/chapter/41> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 41 幻"@ja, "The Tale of Genji 41: Maboroshi"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -339,7 +379,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/41> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/41/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_41> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_41> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11484115> .
 <https://w3id.org/japanese-texts/genji/chapter/42> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 42 匂宮"@ja, "The Tale of Genji 42: Niōnomiya"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -347,7 +388,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/42> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/42/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_42> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_42> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q18573752> .
 <https://w3id.org/japanese-texts/genji/chapter/43> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 43 紅梅"@ja, "The Tale of Genji 43: Kōbai"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -355,7 +397,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/43> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/43/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_43> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_43> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11605223> .
 <https://w3id.org/japanese-texts/genji/chapter/44> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 44 竹河"@ja, "The Tale of Genji 44: Takekawa"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -363,7 +406,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/44> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/44/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_44> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_44> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11599278> .
 <https://w3id.org/japanese-texts/genji/chapter/45> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 45 橋姫"@ja, "The Tale of Genji 45: Hashihime"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -371,7 +415,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/45> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/45/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_45> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_45> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11543775> .
 <https://w3id.org/japanese-texts/genji/chapter/46> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 46 椎本"@ja, "The Tale of Genji 46: Shiigamoto"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -379,7 +424,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/46> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/46/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_46> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_46> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11540843> .
 <https://w3id.org/japanese-texts/genji/chapter/47> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 47 総角"@ja, "The Tale of Genji 47: Agemaki"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -387,7 +433,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/47> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/47/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_47> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_47> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11607710> .
 <https://w3id.org/japanese-texts/genji/chapter/48> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 48 早蕨"@ja, "The Tale of Genji 48: Sawarabi"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -395,7 +442,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/48> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/48/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_48> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_48> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11511557> .
 <https://w3id.org/japanese-texts/genji/chapter/49> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 49 宿木"@ja, "The Tale of Genji 49: Yadorigi"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -403,7 +451,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/49> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/49/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_49> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_49> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11455625> .
 <https://w3id.org/japanese-texts/genji/chapter/50> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 50 東屋"@ja, "The Tale of Genji 50: Azumaya"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -411,7 +460,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/50> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/50/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_50> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_50> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11526668> .
 <https://w3id.org/japanese-texts/genji/chapter/51> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 51 浮舟"@ja, "The Tale of Genji 51: Ukifune"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -419,7 +469,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/51> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/51/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_51> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_51> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q7878315> .
 <https://w3id.org/japanese-texts/genji/chapter/52> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 52 蜻蛉"@ja, "The Tale of Genji 52: Kagerō"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -427,7 +478,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/52> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/52/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_52> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_52> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11625751> .
 <https://w3id.org/japanese-texts/genji/chapter/53> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 53 手習"@ja, "The Tale of Genji 53: Tenarai"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -435,7 +487,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/53> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/53/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_53> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_53> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11497127> .
 <https://w3id.org/japanese-texts/genji/chapter/54> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 54 夢浮橋"@ja, "The Tale of Genji 54: Yume no Ukihashi"@en ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji> ;
@@ -443,7 +496,8 @@
   jtv:numbering "源氏物語 54帖, chapter order 1–54" ;
   schema:url <https://jt.ldas.jp/genji/chapter/54> ;
   rdfs:seeAlso <https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=https://genji.dl.itc.u-tokyo.ac.jp/data/vol/54/config.json> ;
-  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_54> .
+  schema:sameAs <http://linkdata.org/resource/rdf1s10294i#genji_54> ;
+  schema:sameAs <http://www.wikidata.org/entity/Q11431649> .
 <https://w3id.org/japanese-texts/genji/poem/1> a jtv:Passage, schema:CreativeWork ;
   rdfs:label "源氏物語 歌1"@ja ;
   schema:isPartOf <https://w3id.org/japanese-texts/genji/chapter/1> ;

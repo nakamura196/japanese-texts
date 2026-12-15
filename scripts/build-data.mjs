@@ -546,8 +546,10 @@ function main() {
   function graphNodeId(sourceId, id) {
     if (sourceId === 'japanese-texts') {
       const p = passages.get(id);
-      if (!p) throw new Error(`Graph node passage not found: ${id}`);
-      return `japanese-texts:${p.work.slug}`;
+      if (p) return `japanese-texts:${p.work.slug}`;
+      const w = works.get(id);
+      if (w) return `japanese-texts:${w.slug}`;
+      throw new Error(`Graph node passage not found: ${id}`);
     }
     return sourceId;
   }

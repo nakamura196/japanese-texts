@@ -4,6 +4,9 @@
 
   const endpoint = root.getAttribute('data-endpoint');
   const lang = document.documentElement.lang === 'en' ? 'en' : 'ja';
+  const editorEl = root.querySelector('[data-sparql-editor]');
+  const highlightEl = root.querySelector('[data-sparql-highlight]');
+  const highlightPre = highlightEl ? highlightEl.parentElement : null;
   const textarea = root.querySelector('[data-sparql-input]');
   const runBtn = root.querySelector('[data-sparql-run]');
   const clearBtn = root.querySelector('[data-sparql-clear]');
@@ -28,6 +31,58 @@
   let lastData = null;
 
   const msg = (ja, en) => (lang === 'en' ? en : ja);
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  const TOKEN_RE =
+    /(#[^\n]*)|(<[^<>\s"{}|^`\\]*>)|("(?:\\.|[^"\\])*"(?:@[A-Za-z-]+)?)|([?$][A-Za-z_][A-Za-z0-9_]*)|(\b(?:PREFIX|BASE|SELECT|DISTINCT|REDUCED|CONSTRUCT|DESCRIBE|ASK|FROM|NAMED|WHERE|OPTIONAL|UNION|MINUS|GRAPH|SERVICE|FILTER|BIND|VALUES|AS|GROUP|BY|HAVING|ORDER|ASC|DESC|LIMIT|OFFSET|COUNT|SUM|AVG|MIN|MAX|STR|LANG|CONTAINS|REGEX|NOT|EXISTS|IN)\b)|(\b[A-Za-z_][A-Za-z0-9_-]*:[A-Za-z0-9_.-]*)|(\b\d+(?:\.\d+)?\b)/gi;
+
+  function highlightSparql(text) {
+    let out = '';
+    let last = 0;
+    TOKEN_RE.lastIndex = 0;
+    let m;
+    while ((m = TOKEN_RE.exec(text)) !== null) {
+      if (m.index > last) out += escapeHtml(text.slice(last, m.index));
+      const cls = m[1]
+        ? 'jt-hl-comment'
+        : m[2]
+          ? 'jt-hl-iri'
+          : m[3]
+            ? 'jt-hl-str'
+            : m[4]
+              ? 'jt-hl-var'
+              : m[5]
+                ? 'jt-hl-kw'
+                : m[6]
+                  ? 'jt-hl-qname'
+                  : 'jt-hl-num';
+      out += `<span class="${cls}">${escapeHtml(m[0])}</span>`;
+      last = TOKEN_RE.lastIndex;
+    }
+    if (last < text.length) out += escapeHtml(text.slice(last));
+    if (text.endsWith('\n')) out += ' ';
+    return out;
+  }
+
+  function syncHighlight() {
+    if (!highlightEl || !highlightPre) return;
+    highlightEl.innerHTML = highlightSparql(textarea.value);
+    highlightPre.scrollTop = textarea.scrollTop;
+    highlightPre.scrollLeft = textarea.scrollLeft;
+  }
+
+  if (editorEl && highlightEl && highlightPre) {
+    editorEl.setAttribute('data-hl-ready', 'true');
+    syncHighlight();
+    textarea.addEventListener('input', syncHighlight);
+    textarea.addEventListener('scroll', () => {
+      highlightPre.scrollTop = textarea.scrollTop;
+      highlightPre.scrollLeft = textarea.scrollLeft;
+    });
+  }
 
   function compactUri(uri) {
     for (const [ns, prefix] of PREFIX_MAP) {
@@ -194,6 +249,7 @@
   runBtn.addEventListener('click', runQuery);
   clearBtn.addEventListener('click', () => {
     textarea.value = '';
+    syncHighlight();
     tableWrap.innerHTML = '';
     lastData = null;
     csvBtn.disabled = true;
@@ -218,6 +274,7 @@
     btn.addEventListener('click', () => {
       const q = btn.getAttribute('data-query') || '';
       textarea.value = q;
+      syncHighlight();
       runQuery();
     });
   }
@@ -227,6 +284,7 @@
   const initialQuery = params.get('query');
   if (initialQuery) {
     textarea.value = initialQuery;
+    syncHighlight();
     runQuery();
   }
 })();

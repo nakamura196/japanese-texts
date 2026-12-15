@@ -74,13 +74,16 @@ const defaultQuery = SPARQL_EXAMPLES[0].query;
           <label class="jt-sparql-label" for="sparql-query">
             {isJa ? 'SPARQL クエリ（Ctrl / ⌘ + Enter でも実行できます）' : 'SPARQL Query (Ctrl / ⌘ + Enter to run)'}
           </label>
-          <textarea
-            id="sparql-query"
-            class="jt-sparql-textarea"
-            rows="13"
-            spellcheck="false"
-            data-sparql-input
-          >{defaultQuery}</textarea>
+          <div class="jt-sparql-editor" data-sparql-editor>
+            <pre class="jt-sparql-highlight" aria-hidden="true"><code data-sparql-highlight></code></pre>
+            <textarea
+              id="sparql-query"
+              class="jt-sparql-textarea"
+              rows="13"
+              spellcheck="false"
+              data-sparql-input
+            >{defaultQuery}</textarea>
+          </div>
 
           <div class="jt-sparql-actions">
             <button type="button" class="jt-sparql-btn jt-sparql-btn--primary" data-sparql-run>
@@ -135,19 +138,94 @@ const defaultQuery = SPARQL_EXAMPLES[0].query;
     font-weight: 600;
     margin: 0.75rem 0 0.35rem;
   }
+  .jt-sparql-editor {
+    position: relative;
+    border: 1px solid var(--ds-border);
+    border-radius: 6px;
+    background: var(--ds-surface);
+    --hl-kw: #0b4f8a;
+    --hl-var: #8a2c0f;
+    --hl-iri: #1b6b3a;
+    --hl-qname: #5b21b6;
+    --hl-str: #9a3412;
+    --hl-num: #0f766e;
+    --hl-comment: #64748b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) .jt-sparql-editor {
+      --hl-kw: #7dd3fc;
+      --hl-var: #fdba74;
+      --hl-iri: #86efac;
+      --hl-qname: #d8b4fe;
+      --hl-str: #fca5a5;
+      --hl-num: #5eead4;
+      --hl-comment: #94a3b8;
+    }
+  }
+  :global(:root.dark) .jt-sparql-editor {
+    --hl-kw: #7dd3fc;
+    --hl-var: #fdba74;
+    --hl-iri: #86efac;
+    --hl-qname: #d8b4fe;
+    --hl-str: #fca5a5;
+    --hl-num: #5eead4;
+    --hl-comment: #94a3b8;
+  }
+  .jt-sparql-highlight,
   .jt-sparql-textarea {
+    margin: 0;
     width: 100%;
     box-sizing: border-box;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.875rem;
     line-height: 1.55;
     padding: 0.85rem 1rem;
-    border: 1px solid var(--ds-border);
+    border: 0;
     border-radius: 6px;
-    background: var(--ds-surface);
+    tab-size: 2;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+  .jt-sparql-highlight {
+    display: none;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
     color: var(--ds-ink);
+  }
+  .jt-sparql-highlight code {
+    font: inherit;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: inherit;
+  }
+  .jt-sparql-textarea {
+    position: relative;
+    display: block;
+    background: transparent;
+    color: var(--ds-ink);
+    caret-color: var(--ds-ink);
     resize: vertical;
   }
+  .jt-sparql-editor[data-hl-ready="true"] .jt-sparql-highlight {
+    display: block;
+  }
+  .jt-sparql-editor[data-hl-ready="true"] .jt-sparql-textarea {
+    color: transparent;
+  }
+  .jt-sparql-editor[data-hl-ready="true"] .jt-sparql-textarea::selection {
+    background: rgba(59, 130, 246, 0.28);
+  }
+  :global(.jt-hl-kw) { color: var(--hl-kw); font-weight: 600; }
+  :global(.jt-hl-var) { color: var(--hl-var); }
+  :global(.jt-hl-iri) { color: var(--hl-iri); }
+  :global(.jt-hl-qname) { color: var(--hl-qname); }
+  :global(.jt-hl-str) { color: var(--hl-str); }
+  :global(.jt-hl-num) { color: var(--hl-num); }
+  :global(.jt-hl-comment) { color: var(--hl-comment); font-style: italic; }
   .jt-sparql-actions {
     display: flex;
     flex-wrap: wrap;

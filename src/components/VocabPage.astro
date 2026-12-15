@@ -1,0 +1,340 @@
+---
+import '../styles/ds/static.css';
+import '../styles/site.css';
+import '../styles/top.css';
+import SiteHeader from './SiteHeader.astro';
+import SiteFooter from './SiteFooter.astro';
+import { loadVocabFromDisk, SPARQL_EXAMPLES } from '../lib/vocab';
+import { musubiForPath, musubiHref } from '../lib/musubi';
+import { formatCount } from '../lib/map';
+import { loadWorksFromDisk } from '../lib/works';
+
+export interface Props {
+  lang: 'ja' | 'en';
+}
+
+const { lang } = Astro.props;
+const isJa = lang === 'ja';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const vocab = loadVocabFromDisk();
+const { passages, graph } = loadWorksFromDisk();
+
+const dumpHref = `${base}/japanese-texts.ttl`;
+const vocabTtlHref = `${base}/vocab.ttl`;
+const shapesHref = `${base}/shapes.ttl`;
+const musubiDumpUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, 'japanese-texts.ttl');
+const musubiVocabUrl = musubiHref('https://w3id.org/japanese-texts/vocab');
+
+const totalTerms =
+  vocab.classes.length + vocab.objectProperties.length + vocab.datatypeProperties.length;
+const pagePath = isJa ? 'vocab' : 'en/vocab';
+---
+<!DOCTYPE html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>
+      {isJa
+        ? 'データ・語彙・SPARQL 例 — japanese-texts'
+        : 'Data, Vocabulary & SPARQL Examples — japanese-texts'}
+    </title>
+    <link rel="alternate" hreflang="ja" href={`${base}/vocab`} />
+    <link rel="alternate" hreflang="en" href={`${base}/en/vocab`} />
+    <link rel="alternate" hreflang="x-default" href={`${base}/vocab`} />
+    <link rel="alternate" type="text/turtle" href={vocabTtlHref} />
+  </head>
+  <body class="jt-shell">
+    <SiteHeader lang={lang} path={pagePath} />
+    <main class="ds-container ds-section">
+      <header class="ds-title-band jt-bleed jt-page-band">
+        <div class="ds-container">
+          <h1 class="ds-page-title">
+            {isJa ? 'データ・語彙・SPARQL 例' : 'Data, Vocabulary & SPARQL Examples'}
+          </h1>
+          <p class="ds-page-meta">
+            {isJa
+              ? `名前空間 https://w3id.org/japanese-texts/vocab#（語彙 ${totalTerms} 語・箇所 ${formatCount(passages.length)} 件・関係 ${formatCount(graph.stats.assertions)} 件・CC BY 4.0）`
+              : `Namespace https://w3id.org/japanese-texts/vocab# (${totalTerms} terms, ${formatCount(passages.length)} passages, ${formatCount(graph.stats.assertions)} assertions, CC BY 4.0)`}
+          </p>
+        </div>
+      </header>
+
+      <section class="jt-bleed jt-section jt-section--white" aria-labelledby="downloads-heading">
+        <div class="ds-container">
+          <h2 id="downloads-heading" class="ds-section-title">
+            {isJa ? '配布ファイル（RDF / SHACL）' : 'Downloads (RDF & SHACL)'}
+          </h2>
+          <ul class="jt-data-list">
+            <li>
+              <a href={dumpHref}>japanese-texts.ttl</a>（<a href={musubiDumpUrl}>{isJa ? 'Musubi で見る' : 'view in Musubi'}</a>） —{' '}
+              {isJa
+                ? `全データダンプ（箇所 ${formatCount(passages.length)} 件・関係 ${formatCount(graph.stats.assertions)} 件、Turtle）`
+                : `Full RDF dump (${formatCount(passages.length)} passages, ${formatCount(graph.stats.assertions)} assertions, Turtle)`}
+            </li>
+            <li>
+              <a href={vocabTtlHref}>vocab.ttl</a>（<a href={musubiVocabUrl}>{isJa ? 'Musubi で見る' : 'view in Musubi'}</a>） —{' '}
+              {isJa
+                ? `語彙定義（jtv:、${totalTerms} 語、Turtle）`
+                : `Vocabulary definition (jtv:, ${totalTerms} terms, Turtle)`}
+            </li>
+            <li>
+              <a href={shapesHref}>shapes.ttl</a> —{' '}
+              {isJa
+                ? 'SHACL アプリケーションプロファイル（Dataset / Passage / Assertion の制約定義、全データ検証済み）'
+                : 'SHACL application profile (Dataset / Passage / Assertion constraints, validated against the full dump)'}
+            </li>
+          </ul>
+          <p class="ds-muted">
+            {isJa
+              ? '永続 URI（https://w3id.org/japanese-texts/<作品>/<種別>/<番号>）は、通常アクセスで HTML、Accept: text/turtle で各箇所の Turtle へ 303 転送します。'
+              : 'Persistent URIs (https://w3id.org/japanese-texts/<work>/<kind>/<number>) return 303 redirects to HTML by default or to per-passage Turtle when requested with Accept: text/turtle.'}
+          </p>
+        </div>
+      </section>
+
+      <section class="jt-bleed jt-section" aria-labelledby="principles-heading">
+        <div class="ds-container">
+          <h2 id="principles-heading" class="ds-section-title">
+            {isJa ? '設計の 3 原則' : 'Three Design Principles'}
+          </h2>
+          <ol class="jt-vocab-list">
+            <li>
+              <strong>{isJa ? '写本やサイトではなく「作品の引用箇所」に URI を振る:' : 'Identify citable passages, not copies or sites:'}</strong>{' '}
+              {isJa
+                ? '新編国歌大観番号や源氏物語 54 帖など公刊された体系で箇所を定義し、写本・翻刻・地図・注釈を 1 つのノードへ結びます。'
+                : 'Each URI denotes a work-level citable unit (poem, chapter, preface) under a published scheme so independently built TEI, IIIF, map, and LOD resources meet at one node.'}
+            </li>
+            <li>
+              <strong>{isJa ? 'どの関係プロパティも推移的（owl:TransitiveProperty）にしない:' : 'No transitive properties:'}</strong>{' '}
+              {isJa
+                ? 'A samePoem B と B identifies C から誤った同値連鎖が生じるのを防ぐため、skos:exactMatch や推移的プロパティは使いません（jtv:samePoem は対称のみ）。'
+                : 'To avoid false transitive chains across editions and external records, no jtv: property is owl:TransitiveProperty (jtv:samePoem is symmetric only).'}
+            </li>
+            <li>
+              <strong>{isJa ? '機械推定（proposed）と人間検証（verified）を分ける:' : 'Separate machine proposals from verified facts:'}</strong>{' '}
+              {isJa
+                ? 'すべての関係に jtv:Assertion（手法・スコア・検証状態）を付け、verified の関係だけを通常のトリプルとしても出力します。'
+                : 'Every relation is recorded as a jtv:Assertion with method, score, and status; only verified relations are also emitted as plain triples.'}
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="jt-bleed jt-section jt-section--white" aria-labelledby="terms-heading">
+        <div class="ds-container">
+          <h2 id="terms-heading" class="ds-section-title">
+            {isJa ? '語彙一覧（jtv:）' : 'Vocabulary Terms (jtv:)'}
+          </h2>
+          <p class="ds-muted">
+            <code>@prefix jtv: &lt;https://w3id.org/japanese-texts/vocab#&gt; .</code>
+          </p>
+
+          {[
+            {
+              heading: isJa ? 'クラス（Classes）' : 'Classes',
+              items: vocab.classes,
+            },
+            {
+              heading: isJa ? 'オブジェクトプロパティ（関係）' : 'Object Properties (Relations)',
+              items: vocab.objectProperties,
+            },
+            {
+              heading: isJa ? 'データプロパティ（属性・来歴）' : 'Datatype Properties (Attributes & Provenance)',
+              items: vocab.datatypeProperties,
+            },
+          ].map((group) => (
+            <div class="jt-vocab-group">
+              <h3 class="ds-subhead">{group.heading}</h3>
+              <div class="jt-table-wrap">
+                <table class="jt-vocab-table">
+                  <thead>
+                    <tr>
+                      <th>{isJa ? '用語' : 'Term'}</th>
+                      <th>{isJa ? '名称' : 'Label'}</th>
+                      <th>{isJa ? '型・値域' : 'Type / Range'}</th>
+                      <th>{isJa ? '説明' : 'Comment'}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {group.items.map((term) => (
+                      <tr id={term.localName}>
+                        <td><code>jtv:{term.localName}</code></td>
+                        <td>
+                          {term.labelJa && <span>{term.labelJa}</span>}
+                          {term.labelJa && term.labelEn && <br />}
+                          {term.labelEn && <span class="ds-muted" lang="en">{term.labelEn}</span>}
+                        </td>
+                        <td>
+                          <code>{term.types.join(', ')}</code>
+                          {(term.domain || term.range) && (
+                            <div class="ds-muted">
+                              {term.domain && <span>domain: <code>{term.domain}</code> </span>}
+                              {term.range && <span>range: <code>{term.range}</code></span>}
+                            </div>
+                          )}
+                        </td>
+                        <td>{term.comment ?? '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="jt-bleed jt-section" aria-labelledby="shacl-heading">
+        <div class="ds-container">
+          <h2 id="shacl-heading" class="ds-section-title">
+            {isJa ? 'SHACL アプリケーションプロファイル' : 'SHACL Application Profile'}
+          </h2>
+          <p>
+            {isJa
+              ? 'データセットの必須項目・URI パターン・データ型を W3C SHACL で定義した '
+              : 'Dataset constraints (required properties, URI patterns, datatypes, and allowed status values) are published as a W3C SHACL file: '}
+            <a href={shapesHref}><code>shapes.ttl</code></a>
+            {isJa ? ' を公開しています。pySHACL による全件検証で違反 0 件（Conforms: True）を確認しています。' : ' — validated with pySHACL against the full dump (Conforms: True).'}
+          </p>
+          <div class="jt-table-wrap">
+            <table class="jt-vocab-table">
+              <thead>
+                <tr>
+                  <th>{isJa ? 'シェイプ' : 'Shape'}</th>
+                  <th>{isJa ? '対象クラス' : 'Target Class'}</th>
+                  <th>{isJa ? '主な制約' : 'Key Constraints'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>jts:DatasetShape</code></td>
+                  <td><code>schema:Dataset</code></td>
+                  <td>
+                    {isJa
+                      ? 'schema:name（言語タグ付き文字列、1 件以上）、schema:license（IRI、ちょうど 1 件）'
+                      : 'schema:name (rdf:langString, min 1), schema:license (IRI, exactly 1)'}
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>jts:WorkShape</code></td>
+                  <td><code>schema:CreativeWork</code>（<code>jtv:Passage</code> 以外）</td>
+                  <td>
+                    {isJa
+                      ? '1 階層 URI パターン（w3id.org/japanese-texts/<work>）、schema:name（言語タグ付き文字列、1 件以上）'
+                      : '1-segment work URI pattern, schema:name (rdf:langString, min 1)'}
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>jts:PassageShape</code></td>
+                  <td><code>jtv:Passage</code></td>
+                  <td>
+                    {isJa
+                      ? '3 階層 URI パターン、rdfs:label（1 件以上）、schema:isPartOf（IRI 1 件）、jtv:numbering（文字列 1 件）、schema:url（IRI 1 件以上）、schema:position（正の整数・任意）'
+                      : '3-segment URI pattern, rdfs:label (min 1), schema:isPartOf (1 IRI), jtv:numbering (1 string), schema:url (min 1 IRI), optional positive integer schema:position'}
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>jts:AssertionShape</code></td>
+                  <td><code>jtv:Assertion</code></td>
+                  <td>
+                    {isJa
+                      ? 'relation/r… URI パターン、rdf:subject / rdf:predicate（許可語彙 6 種）/ rdf:object、jtv:method、jtv:status（"verified" | "proposed"）、dcterms:source、jtv:score（0.0〜1.0）。SHACL-SPARQL 制約により proposed の平文トリプル混入禁止・verified の平文トリプル必須を保証'
+                      : 'relation/r… URI pattern, rdf:subject / rdf:predicate (6 allowed jtv: properties) / rdf:object, jtv:method, jtv:status ("verified" | "proposed"), dcterms:source, optional jtv:score in [0.0, 1.0], plus SHACL-SPARQL invariants forbidding plain triples for proposed assertions and requiring them for verified assertions'}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <pre class="jt-code"><code>pyshacl -a -s shapes.ttl japanese-texts.ttl</code></pre>
+        </div>
+      </section>
+
+      <section class="jt-bleed jt-section jt-section--white" aria-labelledby="sparql-heading">
+        <div class="ds-container">
+          <h2 id="sparql-heading" class="ds-section-title">
+            {isJa ? 'SPARQL 利用例（実測済み）' : 'Verified SPARQL Examples'}
+          </h2>
+          <p class="ds-muted">
+            {isJa
+              ? '以下のクエリはすべて公開中の japanese-texts.ttl に対して Python rdflib で実行・検証済みです。'
+              : 'All queries below have been executed and verified against the published japanese-texts.ttl using Python rdflib.'}
+          </p>
+
+          {SPARQL_EXAMPLES.map((ex) => (
+            <article class="jt-sparql-card" aria-labelledby={`sparql-${ex.id}`}>
+              <h3 id={`sparql-${ex.id}`} class="ds-subhead">
+                {isJa ? ex.title.ja : ex.title.en}
+              </h3>
+              <p>{isJa ? ex.summary.ja : ex.summary.en}</p>
+              <pre class="jt-code"><code>{ex.query}</code></pre>
+              <details class="jt-details">
+                <summary>{isJa ? '実行結果の例を見る' : 'Show sample result'}</summary>
+                <div class="jt-details__body">
+                  <pre class="jt-code"><code>{ex.sampleOutput}</code></pre>
+                </div>
+              </details>
+            </article>
+          ))}
+        </div>
+      </section>
+    </main>
+    <SiteFooter lang={lang} />
+  </body>
+</html>
+
+<style>
+  .jt-vocab-list {
+    margin: 0.75rem 0 0;
+    padding-left: 1.35rem;
+    line-height: 1.75;
+    max-width: 72ch;
+  }
+  .jt-vocab-list li + li {
+    margin-top: 0.6rem;
+  }
+  .jt-vocab-group {
+    margin-top: 1.5rem;
+  }
+  .jt-table-wrap {
+    overflow-x: auto;
+    margin-top: 0.5rem;
+  }
+  .jt-vocab-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .jt-vocab-table th,
+  .jt-vocab-table td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid var(--ds-border);
+  }
+  .jt-vocab-table th {
+    background: var(--ds-surface);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .jt-code {
+    margin: 0.75rem 0;
+    padding: 0.9rem 1rem;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+  .jt-sparql-card {
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--ds-border);
+  }
+  .jt-sparql-card:first-of-type {
+    margin-top: 1rem;
+    padding-top: 0;
+    border-top: none;
+  }
+</style>

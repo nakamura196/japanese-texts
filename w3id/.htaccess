@@ -38,6 +38,13 @@ RewriteCond %{HTTP_ACCEPT} text/turtle
 RewriteRule ^([^/]+)/?$ https://jt.ldas.jp/japanese-texts.ttl [R=303,L]
 RewriteRule ^([^/]+)/?$ https://jt.ldas.jp/$1/ [R=303,L]
 
+# Assertion (relation) URIs (e.g. relation/rd5a928efe0):
+# There is no per-assertion page or Turtle file; Turtle goes to the full dump
+# and HTML goes to the top page. Must precede the generic passage rules below.
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^relation/.+$ https://jt.ldas.jp/japanese-texts.ttl [R=303,L]
+RewriteRule ^relation/.+$ https://jt.ldas.jp/ [R=303,L]
+
 # Passage URIs (two or more path segments,
 # e.g. kokin/poem/406, kokin/preface/kana, ogura-hyakunin/poem/7,
 # genji/chapter/12, genji/poem/1).

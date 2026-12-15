@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
 import PassageGraph from '../components/PassageGraph.astro';
 import { egoGraph, type PlacesInput } from '../lib/ego-graph';
 import { buildJapanMiniMap, type GeoJsonMultiPolygon } from '../lib/geo';
-import { musubiForPath } from '../lib/musubi';
+import { musubiHref } from '../lib/musubi';
 import { formatKindBilingual, getKindConfig } from '../lib/works';
 
 interface BilingualText {
@@ -147,7 +147,7 @@ const SOURCE_MAP = new Map<string, SourceInfo>(sources.map((s) => [s.id, s]));
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const ttlHref = `${base}/${passage.path}.ttl`;
-const musubiUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, `${passage.path}.ttl`);
+const musubiUrl = musubiHref(passage.uri);
 
 const labelJa = passage.label.ja ?? `${passage.work.name.ja} ${passage.number}`;
 const labelEn =

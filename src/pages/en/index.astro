@@ -7,7 +7,7 @@ import '../../styles/top.css';
 import sourcesRaw from '../../../data/build/sources.json';
 import placesRaw from '../../../data/places.json';
 import { buildTableRows, formatCount, renderMapSvg } from '../../lib/map';
-import { musubiForPath } from '../../lib/musubi';
+import { musubiForPath, musubiHref } from '../../lib/musubi';
 import {
   formatPassageShortLabel,
   formatWorkCounts,
@@ -68,8 +68,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const examplePath = getExamplePassagePath(passages);
 const exampleUriSegments = splitUriSegments(`https://w3id.org/japanese-texts/${examplePath}`);
 const musubiDumpUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, 'japanese-texts.ttl');
-const musubiVocabUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, 'vocab.ttl');
-const musubiExampleUrl = musubiForPath(Astro.site, import.meta.env.BASE_URL, `${examplePath}.ttl`);
+const musubiVocabUrl = musubiHref('https://w3id.org/japanese-texts/vocab');
+const musubiExampleUrl = musubiHref(`https://w3id.org/japanese-texts/${examplePath}`);
 
 const mapSvg = renderMapSvg(graph, 'en');
 const tableRows = buildTableRows(graph, 'en');

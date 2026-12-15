@@ -129,11 +129,16 @@ function assertW3idRulesCoverWorks(workSlugs) {
   assert.ok(existsSync(HTACCESS_PATH), `Missing w3id .htaccess: ${HTACCESS_PATH}`);
   const htaccess = readFileSync(HTACCESS_PATH, 'utf8');
   const workRules = [];
-  for (const line of htaccess.split(/\r?\n/)) {
-    const trimmed = line.trim();
+  let relationLine = -1;
+  let passageLine = -1;
+  const lines = htaccess.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
     if (trimmed.startsWith('#')) continue;
     const m = trimmed.match(/^RewriteRule\s+(\S+)\s+https:\/\/jt\.ldas\.jp\/\$1\/\s+\[R=303,L\]$/);
     if (m) workRules.push(new RegExp(m[1]));
+    if (relationLine === -1 && /^RewriteRule\s+\^relation\//.test(trimmed)) relationLine = i;
+    if (passageLine === -1 && /https:\/\/jt\.ldas\.jp\/\$1\.ttl\s+\[R=303,L\]$/.test(trimmed)) passageLine = i;
   }
   assert.ok(workRules.length > 0, 'w3id/.htaccess must contain a work-level HTML RewriteRule');
   for (const slug of workSlugs) {
@@ -142,6 +147,11 @@ function assertW3idRulesCoverWorks(workSlugs) {
       `w3id/.htaccess work-level RewriteRule does not match work slug "${slug}"`
     );
   }
+  assert.ok(relationLine >= 0, 'w3id/.htaccess must contain a relation/ RewriteRule');
+  assert.ok(
+    passageLine >= 0 && relationLine < passageLine,
+    'w3id/.htaccess relation/ rule must precede the generic passage .ttl rule'
+  );
 }
 
 function assertNoExternalFonts(html, label) {
@@ -330,9 +340,22 @@ function main() {
     assertNoExternalFonts(html, label);
   }
 
-  // Passage pages must include valid Musubi links and no external fonts
-  assertHasMusubiLink(k406Html, 'dist/kokin/poem/406.html');
-  assertNoExternalFonts(k406Html, 'dist/kokin/poem/406.html');
+  // Passage pages must link Musubi to their persistent w3id URI (not .ttl) and have no external fonts
+  for (const [rel, w3idPath] of [
+    [join('kokin', 'poem', '406.html'), 'kokin/poem/406'],
+    [join('genji', 'chapter', '12.html'), 'genji/chapter/12'],
+    [join('genji', 'poem', '1.html'), 'genji/poem/1'],
+  ]) {
+    const p = join(DIST_DIR, rel);
+    if (!existsSync(p)) continue;
+    const html = readFileSync(p, 'utf8');
+    const expectedMusubi = `https://musubi.ldas.jp/?u=${encodeURIComponent(`https://w3id.org/japanese-texts/${w3idPath}`)}`;
+    assert.ok(
+      html.includes(expectedMusubi),
+      `dist/${rel} must link Musubi to persistent w3id URI (${expectedMusubi})`
+    );
+    assertNoExternalFonts(html, `dist/${rel}`);
+  }
 
   // Core navigation pages (ja + en) exist with correct lang and no external fonts
   for (const [rel, lang] of [

@@ -8,6 +8,8 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix schema: <http://schema.org/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix void: <http://rdfs.org/ns/void#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
 @prefix jtv: <https://w3id.org/japanese-texts/vocab#> .
 @prefix jts: <https://w3id.org/japanese-texts/shapes#> .
 
@@ -40,6 +42,62 @@ jts:DatasetShape a sh:NodeShape ;
     sh:maxCount 1 ;
     sh:nodeKind sh:IRI ;
     sh:name "licence URI"@en ;
+  ] ;
+  sh:property [
+    sh:path void:sparqlEndpoint ;
+    sh:minCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:name "SPARQL endpoint IRI"@en ;
+  ] ;
+  sh:property [
+    sh:path void:dataDump ;
+    sh:minCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:name "data dump IRI"@en ;
+  ] ;
+  sh:property [
+    sh:path void:triples ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:integer ;
+    sh:minInclusive 1 ;
+    sh:name "triple count"@en ;
+  ] ;
+  sh:property [
+    sh:path void:entities ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:integer ;
+    sh:minInclusive 1 ;
+    sh:name "entity count"@en ;
+  ] .
+
+jts:LinksetShape a sh:NodeShape ;
+  sh:targetClass void:Linkset ;
+  rdfs:label "VoID Linkset shape"@en, "VoID リンクセットの制約"@ja ;
+  sh:property [
+    sh:path void:subjectsTarget ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:nodeKind sh:IRI ;
+  ] ;
+  sh:property [
+    sh:path void:objectsTarget ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:nodeKind sh:IRI ;
+  ] ;
+  sh:property [
+    sh:path void:linkPredicate ;
+    sh:minCount 1 ;
+    sh:nodeKind sh:IRI ;
+  ] ;
+  sh:property [
+    sh:path void:triples ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:integer ;
+    sh:minInclusive 1 ;
   ] .
 
 jts:WorkShape a sh:NodeShape ;

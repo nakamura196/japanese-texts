@@ -229,6 +229,10 @@ function main() {
       gCh12Html.includes('digital-literary-map-of-japan.github.io/spots/'),
       'dist/genji/chapter/12.html must contain at least one dlm place link'
     );
+    assert.ok(
+      gCh12Html.includes('wikidata.org/wiki/Q6577774'),
+      'dist/genji/chapter/12.html must link to Wikidata Q6577774 (Suma)'
+    );
     const chScripts = gCh12Html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? [];
     assert.ok(
       chScripts.length === 1 && /^<script\s+src="[^"]*\/theme\.js"><\/script>$/i.test(chScripts[0]),
@@ -397,6 +401,10 @@ function main() {
     assert.ok(
       html.includes('https://dydra.com/ut-digital-archives/japanese-texts/sparql'),
       `dist/${rel} must reference the Dydra SPARQL endpoint`
+    );
+    assert.ok(
+      html.includes('data-sparql-highlight'),
+      `dist/${rel} must include the syntax highlight overlay element`
     );
     const sScripts = html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? [];
     assert.equal(sScripts.length, 2, `dist/${rel} must contain only theme.js and sparql.js`);

@@ -230,6 +230,34 @@
     ]
   },
   {
+    "id": "wikidata",
+    "prefixes": [
+      "http://www.wikidata.org/entity/"
+    ],
+    "name": {
+      "ja": "Wikidata",
+      "en": "Wikidata"
+    },
+    "shortLabel": {
+      "ja": "Wikidata",
+      "en": "Wikidata"
+    },
+    "home": "https://www.wikidata.org/",
+    "licence": "CC0 1.0",
+    "order": 65,
+    "linkTemplate": {
+      "match": "^http://www\\.wikidata\\.org/entity/(Q\\d+)$",
+      "replace": "https://www.wikidata.org/wiki/$1"
+    },
+    "itemLabel": [
+      {
+        "match": "/(Q\\d+)$",
+        "ja": "Wikidata $1",
+        "en": "Wikidata $1"
+      }
+    ]
+  },
+  {
     "id": "kochu",
     "blankNodePrefixes": [
       "kochu_"

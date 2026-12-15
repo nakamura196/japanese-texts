@@ -112,7 +112,7 @@ const edgeMarkup = layout.edges
     const a = nodeByIndex[e.s];
     const b = nodeByIndex[e.t];
     const cls = e.p === 1 ? ' class="p"' : '';
-    return `<line${cls} x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" data-a="${e.s}" data-b="${e.t}"/>`;
+    return `<line${cls} x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" data-a="${e.s}" data-b="${e.t}" data-rel="${escapeXml(e.rel)}"/>`;
   })
   .join('');
 
@@ -134,12 +134,13 @@ const nodeMarkup = orderedNodes
           ? `${n.ja}（未公開・注釈対象の箇所へリンク）`
           : n.ja;
     const numAttr = n.num !== undefined ? ` data-p="${escapeXml(n.num)}"` : '';
+    const pathAttr = n.kind === 'passage' && n.path ? ` data-path="${escapeXml(n.path)}"` : '';
     const relAttr = isExternal ? ' rel="noopener"' : '';
     const colorCls =
       n.kind === 'passage'
         ? ` ${workColorClass.get(n.g) ?? 'jt-work-0'}`
         : ` ${externalColorClass.get(n.g) ?? 'jt-ext-0'}`;
-    return `<a href="${escapeXml(href)}"${relAttr} class="n g-${n.g}${colorCls}" data-i="${n.i}"${numAttr}><circle cx="${n.x}" cy="${n.y}" r="${n.r}"/><title>${escapeXml(titleText)}</title></a>`;
+    return `<a href="${escapeXml(href)}"${relAttr} class="n g-${n.g}${colorCls}" data-i="${n.i}"${numAttr}${pathAttr}><circle cx="${n.x}" cy="${n.y}" r="${n.r}"/><title>${escapeXml(titleText)}</title></a>`;
   })
   .join('');
 
@@ -200,30 +201,53 @@ const svgAriaLabel = `箇所 ${formatCount(layout.stats.passages)} 件と外部�
       <div class="jt-graph-status-row">
         <p id="graph-search-status" class="jt-graph-status" aria-live="polite"></p>
         <p id="graph-hover-info" class="jt-graph-hover" aria-live="polite">
-          節点にカーソルを合わせるかフォーカスすると隣接する節点を強調表示します。ドラッグで移動、ホイールで拡大縮小できます。
+          節点をクリックすると右側に局所ネットワークを拡大表示します。ドラッグで移動、ホイールで拡大縮小できます。
         </p>
       </div>
     </section>
 
-    <figure class="jt-graph-stage">
-      <svg
-        id="whole-graph-svg"
-        class="jt-graph-svg"
-        role="img"
-        aria-label={svgAriaLabel}
-        viewBox={`0 0 ${layout.width} ${layout.height}`}
-        width={layout.width}
-        height={layout.height}
-        data-width={layout.width}
-        data-height={layout.height}
-        data-lang="ja"
-        data-group-labels={JSON.stringify(Object.fromEntries(GROUP_LABEL_MAP))}
-      >
-        <title>{svgAriaLabel}</title>
-        <g class="jt-graph-edges" aria-hidden="true" set:html={edgeMarkup} />
-        <g class="jt-graph-nodes" set:html={nodeMarkup} />
-      </svg>
-    </figure>
+    <div class="jt-graph-workspace">
+      <figure class="jt-graph-stage">
+        <svg
+          id="whole-graph-svg"
+          class="jt-graph-svg"
+          role="img"
+          aria-label={svgAriaLabel}
+          viewBox={`0 0 ${layout.width} ${layout.height}`}
+          width={layout.width}
+          height={layout.height}
+          data-width={layout.width}
+          data-height={layout.height}
+          data-lang="ja"
+          data-group-labels={JSON.stringify(Object.fromEntries(GROUP_LABEL_MAP))}
+        >
+          <title>{svgAriaLabel}</title>
+          <g class="jt-graph-edges" aria-hidden="true" set:html={edgeMarkup} />
+          <g class="jt-graph-nodes" set:html={nodeMarkup} />
+        </svg>
+      </figure>
+
+      <aside id="graph-focus-panel" class="ds-card jt-graph-focus" hidden aria-label="選択したネットワークの拡大表示">
+        <div class="jt-focus-head">
+          <div>
+            <p class="jt-focus-eyebrow" id="graph-focus-group"></p>
+            <h2 class="jt-focus-title" id="graph-focus-title">ノードを選択</h2>
+          </div>
+          <button type="button" id="graph-focus-clear" class="ds-btn ds-btn--secondary ds-btn--sm" hidden>
+            解除
+          </button>
+        </div>
+        <div class="jt-focus-svg-wrap">
+          <svg id="graph-focus-svg" class="jt-focus-svg" viewBox="0 0 420 300" role="img" aria-label="選択ノードの局所ネットワーク"></svg>
+        </div>
+        <p class="jt-focus-note" id="graph-focus-note"></p>
+        <div class="jt-focus-actions" id="graph-focus-actions"></div>
+        <div class="jt-focus-list-wrap">
+          <h3 class="jt-focus-subhead" id="graph-focus-list-heading">つながるノード</h3>
+          <ul class="jt-focus-list" id="graph-focus-list"></ul>
+        </div>
+      </aside>
+    </div>
 
     <section class="ds-card jt-graph-legend" aria-labelledby="legend-heading">
       <h2 id="legend-heading" class="ds-h2">凡例</h2>
@@ -326,6 +350,152 @@ const svgAriaLabel = `箇所 ${formatCount(layout.stats.passages)} 件と外部�
   .jt-graph-status,
   .jt-graph-hover {
     margin: 0;
+  }
+
+  .jt-graph-workspace {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .jt-graph-workspace {
+      grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.85fr);
+    }
+  }
+
+  .jt-graph-focus {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .jt-focus-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .jt-focus-eyebrow {
+    margin: 0 0 0.15rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ds-muted);
+  }
+
+  .jt-focus-title {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.35;
+    color: var(--ds-fg);
+    overflow-wrap: anywhere;
+  }
+
+  .jt-focus-svg-wrap {
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius);
+    background: var(--ds-bg);
+    overflow: hidden;
+  }
+
+  .jt-focus-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .jt-focus-note {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--ds-muted);
+  }
+
+  .jt-focus-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .jt-focus-subhead {
+    margin: 0 0 0.4rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ds-muted);
+  }
+
+  .jt-focus-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 15rem;
+    overflow-y: auto;
+    border-top: 1px solid var(--ds-border);
+  }
+
+  :global(.jt-focus-item) {
+    border-bottom: 1px solid var(--ds-border);
+  }
+
+  :global(.jt-focus-item-btn) {
+    width: 100%;
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    padding: 0.42rem 0.25rem;
+    background: transparent;
+    border: 0;
+    color: var(--ds-fg);
+    font-size: 0.84rem;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  :global(.jt-focus-item-btn:hover) {
+    background: var(--ds-surface);
+  }
+
+  :global(.jt-focus-dot) {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+    transform: translateY(1px);
+  }
+
+  :global(.jt-focus-rel) {
+    margin-left: auto;
+    font-size: 0.72rem;
+    color: var(--ds-muted);
+    white-space: nowrap;
+  }
+
+  :global(.jt-focus-edge) {
+    stroke: var(--ds-border-strong);
+    stroke-width: 1.5;
+  }
+
+  :global(.jt-focus-edge.p) {
+    stroke-dasharray: 4 3;
+    stroke: #d97706;
+  }
+
+  :global(.jt-focus-node) {
+    cursor: pointer;
+  }
+
+  :global(.jt-focus-label) {
+    font-size: 10.5px;
+    fill: var(--ds-fg);
+    pointer-events: none;
+  }
+
+  :global(.jt-focus-label--center) {
+    font-size: 11.5px;
+    font-weight: 700;
+    fill: var(--ds-fg);
   }
 
   .jt-graph-stage {

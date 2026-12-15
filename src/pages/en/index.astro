@@ -98,8 +98,8 @@ const newsEntries = (await getCollection('news'))
             numbered by a published scheme, whatever copy it is read in.
           </p>
           <p class="jt-hero__status">
-            <strong>Status: trial (December 2026).</strong> The w3id.org redirects are not registered yet,
-            so URIs such as <code>{exampleUriSegments.map((seg, idx) => (idx < exampleUriSegments.length - 1 ? <>{seg}<wbr /></> : seg))}</code> do not resolve.
+            <strong>Status: live (December 2026).</strong> Registered at <code>w3id.org/japanese-texts/</code>:
+            URIs such as <a href={`https://w3id.org/japanese-texts/${examplePath}`}><code>{exampleUriSegments.map((seg, idx) => (idx < exampleUriSegments.length - 1 ? <>{seg}<wbr /></> : seg))}</code></a> resolve with content negotiation.
           </p>
           <dl class="jt-hero-stats">
             <div class="jt-hero-stats__item">
@@ -296,7 +296,7 @@ const newsEntries = (await getCollection('news'))
             </p>
             <ul>
               <li>
-                <strong>Content negotiation (planned via w3id.org):</strong> requesting a passage URI with default
+                <strong>Content negotiation (via w3id.org):</strong> requesting a passage URI with default
                 headers redirects (<code>303 See Other</code>) to the HTML page; requesting with{' '}
                 <code>Accept: text/turtle</code> redirects to the per-passage Turtle file (<code>&lt;path&gt;.ttl</code>).
               </li>
@@ -309,8 +309,8 @@ const newsEntries = (await getCollection('news'))
                 <a href={`${base}/vocab.ttl`}>vocab.ttl</a>.
               </li>
               <li>
-                <strong>Trial status:</strong> the w3id.org redirects are not registered yet, so{' '}
-                <code>w3id.org</code> URIs do not resolve yet.
+                <strong>Example request:</strong>{' '}
+                <code>curl -LH "Accept: text/turtle" https://w3id.org/japanese-texts/{examplePath}</code>
               </li>
             </ul>
           </div>

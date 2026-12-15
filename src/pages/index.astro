@@ -83,7 +83,7 @@ const newsEntries = (await getCollection('news'))
             日本の作品の、引用できる箇所（歌・序・段）ごとの永続的な URI です。公刊された番号の体系で数え、どの写本・版本で読んでも同じ URI を指します。
           </p>
           <p class="jt-hero__status">
-            <strong>試行中（2026 年 12 月）</strong>のため、w3id.org への登録はまだ済んでおらず、<code>{exampleUriSegments.map((seg, idx) => (idx < exampleUriSegments.length - 1 ? <>{seg}<wbr /></> : seg))}</code> などの URI はまだ開けません。
+            <strong>公開中（2026 年 12 月）:</strong> <code>w3id.org/japanese-texts/</code> へ登録済みです。<a href={`https://w3id.org/japanese-texts/${examplePath}`}><code>{exampleUriSegments.map((seg, idx) => (idx < exampleUriSegments.length - 1 ? <>{seg}<wbr /></> : seg))}</code></a> などの URI をブラウザや RDF クライアントから直接開けます。
           </p>
           <dl class="jt-hero-stats">
             <div class="jt-hero-stats__item">
@@ -275,13 +275,13 @@ const newsEntries = (await getCollection('news'))
             </p>
             <ul>
               <li>
-                <strong>コンテンツネゴシエーション（w3id.org で予定）:</strong> 通常のアクセスでは HTML ページへ（<code>303 See Other</code>）、<code>Accept: text/turtle</code> を付けたアクセスでは各箇所の Turtle ファイル（<code>&lt;path&gt;.ttl</code>）へ転送します。
+                <strong>コンテンツネゴシエーション（w3id.org）:</strong> 通常のアクセスでは HTML ページへ（<code>303 See Other</code>）、<code>Accept: text/turtle</code> を付けたアクセスでは各箇所の Turtle ファイル（<code>&lt;path&gt;.ttl</code>）へ転送します。
               </li>
               <li>
                 <strong>Turtle ファイルの直接取得:</strong> このサイト上の各箇所ページには対応する <code>.ttl</code> ファイルがあり（例: <a href={`${base}/${examplePath}.ttl`}>{examplePath}.ttl</a>・<a href={musubiExampleUrl}>Musubi で見る</a>）、データ全体の <a href={`${base}/japanese-texts.ttl`}>japanese-texts.ttl</a> と語彙の <a href={`${base}/vocab.ttl`}>vocab.ttl</a> も取得できます。
               </li>
               <li>
-                <strong>試行中の状態:</strong> w3id.org への登録はまだ済んでいないため、<code>w3id.org</code> の URI はまだ開けません。
+                <strong>取得の例:</strong> <code>curl -LH "Accept: text/turtle" https://w3id.org/japanese-texts/{examplePath}</code>
               </li>
             </ul>
           </div>

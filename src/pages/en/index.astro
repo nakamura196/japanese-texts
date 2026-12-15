@@ -84,8 +84,10 @@ const newsEntries = (await getCollection('news'))
 ---
 <Base
   title="japanese-texts — URIs for passages of Japanese works"
+  description={`Persistent passage-level URIs (w3id.org/japanese-texts/) for ${formatCount(passages.length)} passages of classical Japanese literature, linking TEI, IIIF, Japan Search, and Wikidata.`}
   lang="en"
   alternate={`${base}/japanese-texts.ttl`}
+  canonicalPath={`${base}/en/`}
   alternates={{ ja: `${base}/`, en: `${base}/en/` }}
   path="en/index"
   jsonLd={buildDatasetJsonLd('en')}

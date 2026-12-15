@@ -495,6 +495,41 @@ function main() {
   const robots = readFileSync(robotsPath, 'utf8');
   assert.ok(robots.includes('Sitemap: https://jt.ldas.jp/sitemap.xml'), 'robots.txt must reference sitemap.xml');
 
+  // Favicon and OGP assets + metadata on core, work, and representative passage pages
+  for (const asset of [
+    'favicon.svg',
+    'favicon.ico',
+    'apple-touch-icon.png',
+    join('img', 'og-ja.png'),
+    join('img', 'og-en.png'),
+  ]) {
+    assert.ok(existsSync(join(DIST_DIR, asset)), `Missing dist/${asset}`);
+  }
+  for (const [rel, expectedOgImg] of [
+    ['index.html', 'https://jt.ldas.jp/img/og-ja.png'],
+    [join('en', 'index.html'), 'https://jt.ldas.jp/img/og-en.png'],
+    ['works.html', 'https://jt.ldas.jp/img/og-ja.png'],
+    [join('en', 'works.html'), 'https://jt.ldas.jp/img/og-en.png'],
+    ['graph.html', 'https://jt.ldas.jp/img/og-ja.png'],
+    [join('en', 'graph.html'), 'https://jt.ldas.jp/img/og-en.png'],
+    ['vocab.html', 'https://jt.ldas.jp/img/og-ja.png'],
+    [join('en', 'vocab.html'), 'https://jt.ldas.jp/img/og-en.png'],
+    ['sparql.html', 'https://jt.ldas.jp/img/og-ja.png'],
+    [join('en', 'sparql.html'), 'https://jt.ldas.jp/img/og-en.png'],
+    [join('kokin', 'index.html'), 'https://jt.ldas.jp/img/og-ja.png'],
+    [join('en', 'kokin', 'index.html'), 'https://jt.ldas.jp/img/og-en.png'],
+    [join('kokin', 'poem', '406.html'), 'https://jt.ldas.jp/img/og-ja.png'],
+    [join('genji', 'chapter', '12.html'), 'https://jt.ldas.jp/img/og-ja.png'],
+  ]) {
+    const html = readFileSync(join(DIST_DIR, rel), 'utf8');
+    assert.ok(html.includes('rel="icon" href="/favicon.svg"'), `dist/${rel} missing favicon.svg link`);
+    assert.ok(html.includes('rel="apple-touch-icon" href="/apple-touch-icon.png"'), `dist/${rel} missing apple-touch-icon link`);
+    assert.ok(/<link\s+rel="canonical"\s+href="https:\/\/jt\.ldas\.jp\//.test(html), `dist/${rel} missing absolute canonical link`);
+    assert.ok(/<meta\s+name="description"\s+content="[^"]{10,}"/.test(html), `dist/${rel} missing meta description`);
+    assert.ok(html.includes(`<meta property="og:image" content="${expectedOgImg}"`), `dist/${rel} missing og:image ${expectedOgImg}`);
+    assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image"'), `dist/${rel} missing twitter:card`);
+  }
+
   // w3id/.htaccess work rules must cover every work slug in the dataset
   assertW3idRulesCoverWorks(workSlugs);
 

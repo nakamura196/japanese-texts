@@ -5,6 +5,7 @@ import '../styles/top.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import PassageSearch from '../components/PassageSearch.astro';
+import SeoHead from '../components/SeoHead.astro';
 import { formatCount } from '../lib/map';
 import {
   formatPassageShortLabel,
@@ -19,13 +20,14 @@ const ttlHref = `${base}/japanese-texts.ttl`;
 <!DOCTYPE html>
 <html lang="ja">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>作品 — japanese-texts</title>
-    <link rel="alternate" hreflang="ja" href={`${base}/works`} />
-    <link rel="alternate" hreflang="en" href={`${base}/en/works`} />
-    <link rel="alternate" hreflang="x-default" href={`${base}/works`} />
-    <link rel="alternate" type="text/turtle" href={ttlHref} />
+    <SeoHead
+      title="作品 — japanese-texts"
+      description={`japanese-texts に収録する ${formatCount(works.length)} 作品・${formatCount(passages.length)} 箇所の一覧と横断検索。`}
+      lang="ja"
+      canonicalPath={`${base}/works`}
+      alternate={ttlHref}
+      alternates={{ ja: `${base}/works`, en: `${base}/en/works` }}
+    />
   </head>
   <body class="jt-shell">
     <SiteHeader lang="ja" path="works" />

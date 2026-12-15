@@ -277,9 +277,21 @@ const mapDescId = `jt-map-desc-${safeId}`;
 const placeNamesText = graphData.places.map((p) => p.label).join('・');
 const mapTitle = `${labelJa} に結ばれた場所の地図`;
 const mapDesc = `関連する文学地図の場所（${placeNamesText}）の位置を示した地図。拡大範囲を示す日本全図のインセット付き。`;
+const poemSnippet = passage.text
+  ? `${passage.text.lines.join(' ')}${passage.text.author ? `（${passage.text.author}）` : ''} — `
+  : '';
+const pageDescription = `${poemSnippet}${labelJa}の永続 URI（${passage.uri}）と関連リソース ${totalLinkedCount} 件。`;
 ---
 
-<Base title={`${labelJa} — japanese-texts`} lang="ja" alternate={ttlHref} path={passage.path}>
+<Base
+  title={`${labelJa} — japanese-texts`}
+  description={pageDescription}
+  lang="ja"
+  alternate={ttlHref}
+  canonicalPath={`${base}/${passage.path}`}
+  ogType="article"
+  path={passage.path}
+>
   <header class="ds-title-band jt-title-band">
     <div class="ds-container">
       <h1 class="ds-page-title">{labelJa}</h1>

@@ -3,38 +3,46 @@ import '../styles/ds/static.css';
 import '../styles/site.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import SeoHead, { type Alternates } from '../components/SeoHead.astro';
 
-export interface Alternates {
-  ja: string;
-  en: string;
-  xDefault?: string;
-}
+export type { Alternates };
 
 export interface Props {
   title: string;
+  description?: string;
   lang?: 'en' | 'ja';
   alternate?: string;
   alternates?: Alternates;
   path?: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
   jsonLd?: Record<string, unknown>;
 }
 
-const { title, lang = 'ja', alternate, alternates, path, jsonLd } = Astro.props;
+const {
+  title,
+  description,
+  lang = 'ja',
+  alternate,
+  alternates,
+  path,
+  canonicalPath,
+  ogType = 'website',
+  jsonLd,
+} = Astro.props;
 ---
 <!DOCTYPE html>
 <html lang={lang}>
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>{title}</title>
-    {alternates && (
-      <>
-        <link rel="alternate" hreflang="ja" href={alternates.ja} />
-        <link rel="alternate" hreflang="en" href={alternates.en} />
-        <link rel="alternate" hreflang="x-default" href={alternates.xDefault ?? alternates.ja} />
-      </>
-    )}
-    {alternate && <link rel="alternate" type="text/turtle" href={alternate} />}
+    <SeoHead
+      title={title}
+      description={description}
+      lang={lang}
+      canonicalPath={canonicalPath}
+      alternate={alternate}
+      alternates={alternates}
+      ogType={ogType}
+    />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body class="jt-shell">

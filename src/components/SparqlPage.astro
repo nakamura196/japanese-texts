@@ -4,6 +4,7 @@ import '../styles/site.css';
 import '../styles/top.css';
 import SiteHeader from './SiteHeader.astro';
 import SiteFooter from './SiteFooter.astro';
+import SeoHead from './SeoHead.astro';
 import { SPARQL_EXAMPLES } from '../lib/vocab';
 
 export interface Props {
@@ -20,16 +21,17 @@ const defaultQuery = SPARQL_EXAMPLES[0].query;
 <!DOCTYPE html>
 <html lang={lang}>
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>
-      {isJa
+    <SeoHead
+      title={isJa
         ? 'SPARQL エンドポイント — japanese-texts'
         : 'SPARQL Endpoint — japanese-texts'}
-    </title>
-    <link rel="alternate" hreflang="ja" href={`${base}/sparql`} />
-    <link rel="alternate" hreflang="en" href={`${base}/en/sparql`} />
-    <link rel="alternate" hreflang="x-default" href={`${base}/sparql`} />
+      description={isJa
+        ? '公開中の japanese-texts RDF データ（Dydra）に対して、シンタックスハイライト・URL 共有付きでブラウザから直接 SPARQL クエリを実行できます。'
+        : 'Run SPARQL queries in your browser against the public japanese-texts RDF dataset on Dydra, with syntax highlighting and shareable query URLs.'}
+      lang={lang}
+      canonicalPath={isJa ? `${base}/sparql` : `${base}/en/sparql`}
+      alternates={{ ja: `${base}/sparql`, en: `${base}/en/sparql` }}
+    />
   </head>
   <body class="jt-shell">
     <SiteHeader lang={lang} path={pagePath} />

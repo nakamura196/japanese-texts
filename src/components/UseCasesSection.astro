@@ -9,8 +9,7 @@ const { lang } = Astro.props;
 const isJa = lang === 'ja';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const sparqlBase = isJa ? `${base}/sparql` : `${base}/en/sparql`;
-const graphBase = isJa ? `${base}/graph` : `${base}/en/graph`;
-const placesHref = isJa ? `${base}/places` : `${base}/en/places`;
+const useCasesBase = isJa ? `${base}/use-cases` : `${base}/en/use-cases`;
 
 const queryById = (id: string) => {
   const found = SPARQL_EXAMPLES.find((e) => e.id === id);
@@ -20,49 +19,49 @@ const queryById = (id: string) => {
 const cases = [
   {
     id: 'cross-work',
-    eyebrow: isJa ? 'ユースケース 1 · 作品横断' : 'Use Case 1 · Cross-work analysis',
+    eyebrow: isJa ? '活用例 1 · 作品横断マップ' : 'Use Case 1 · Cross-work map',
     title: isJa
-      ? '古今和歌集と源氏物語に共通する「歌枕」を集計する'
-      : 'Find shared literary places across Kokinshū and Tale of Genji',
+      ? '古今和歌集と源氏物語に共通する「歌枕」を地図で比べる'
+      : 'Compare shared literary places across Kokinshū and Tale of Genji',
     question: isJa
-      ? '単独のデータベースでは分からない「複数作品にまたがる歌枕」を、文学地図と Wikidata に結んで 1 クエリで比較できます（吉野：古今 21×源氏 3、難波：9×5、逢坂：9×4 など）。'
-      : 'Compare literary places shared across classical works together with Wikidata entities in a single query (e.g., Yoshino 21×3, Naniwa 9×5, Ōsaka 9×4).',
+      ? '単独のデータベースでは分からない「複数作品にまたがる歌枕」を、日本地図と件数バー・Wikidata で比較できます（吉野：古今 21×源氏 3、難波：9×5、逢坂：9×4 など）。'
+      : 'Compare literary places shared across classical works on a Japan map with side-by-side counts and Wikidata links (e.g., Yoshino 21×3, Naniwa 9×5, Ōsaka 9×4).',
     sources: isJa
       ? '古今和歌集 × 源氏物語 × 日本のデジタル文学地図 × Wikidata'
       : 'Kokin wakashū × Tale of Genji × Digital Literary Map × Wikidata',
     primary: {
-      label: isJa ? 'SPARQL で実行する →' : 'Run in SPARQL →',
-      href: queryById('cross-work-places'),
+      label: isJa ? '地図とグラフで見る →' : 'View map & chart →',
+      href: `${useCasesBase}#cross-work`,
     },
     secondary: {
-      label: isJa ? '場所で一覧する' : 'Browse places',
-      href: placesHref,
+      label: isJa ? 'SPARQL で再現' : 'Run SPARQL',
+      href: queryById('cross-work-places'),
     },
   },
   {
     id: 'multi-hop',
-    eyebrow: isJa ? 'ユースケース 2 · 3 資源の連鎖' : 'Use Case 2 · Multi-hop linking',
+    eyebrow: isJa ? '活用例 2 · データの自動連携' : 'Use Case 2 · Auto-discovered places',
     title: isJa
-      ? '直接リンクの無い百人一首から歌枕・Wikidata へ辿る'
-      : 'Reach literary places & Wikidata from Ogura Hyakunin Isshu',
+      ? '百人一首の歌から「歌枕・地図・写真」を自動で見つける'
+      : 'Discover places & Wikidata photos from Ogura Hyakunin Isshu',
     question: isJa
-      ? '小倉百人一首は文学地図と直接結ばれていませんが、samePoem 経由で古今集と繋がることで、データを複製せずに「7 番（天の原）→ 古今 406 → 三笠・春日 → Wikidata」と連鎖取得できます。'
-      : 'Although Hyakunin Isshu has no direct place links, connecting via samePoem to Kokinshū lets queries traverse 3 datasets (e.g., poem 7 -> Kokin 406 -> Mikasa/Kasuga -> Wikidata) without copying data.',
+      ? '百人一首のデータ自体には場所の情報がありませんが、「古今集の同じ歌」と 1 本の線で結ぶだけで、古今集の先にある文学地図と Wikidata の風景写真まで自動でたどれます（例：7 番「天の原」→ 三笠・春日）。'
+      : 'Hyakunin Isshu has no place annotations of its own, yet linking it to the matching Kokinshū poem automatically surfaces Literary Map coordinates and Wikidata photos (e.g., poem 7 -> Mikasa & Kasuga).',
     sources: isJa
-      ? '小倉百人一首 × 古今和歌集（samePoem）× 文学地図 × Wikidata'
+      ? '小倉百人一首 × 古今和歌集 × 文学地図 × Wikidata（写真付き）'
       : 'Ogura Hyakunin Isshu × Kokin wakashū × Literary Map × Wikidata',
     primary: {
-      label: isJa ? 'SPARQL で実行する →' : 'Run in SPARQL →',
-      href: queryById('ogura-to-wikidata-places'),
+      label: isJa ? '地図と写真で見る →' : 'View map & photos →',
+      href: `${useCasesBase}#hyakunin-map`,
     },
     secondary: {
-      label: isJa ? 'グラフで見る' : 'View in graph',
-      href: `${graphBase}?focus=${encodeURIComponent('kokin/poem/406')}`,
+      label: isJa ? 'SPARQL で再現' : 'Run SPARQL',
+      href: queryById('ogura-to-wikidata-places'),
     },
   },
   {
     id: 'multi-org',
-    eyebrow: isJa ? 'ユースケース 3 · 多機関の統合' : 'Use Case 3 · Multi-institution hub',
+    eyebrow: isJa ? '活用例 3 · 多機関の統合' : 'Use Case 3 · Multi-institution hub',
     title: isJa
       ? '源氏物語「須磨」1 帖に 5 機関の本文・画像・教材を束ねる'
       : 'Unite 5 institutions around a single Genji chapter (Suma)',
@@ -73,16 +72,12 @@ const cases = [
       ? '校異源氏 × デジタル源氏 × 教科書 LOD × 文学地図 × Wikidata'
       : 'Kōi Genji × Digital Genji × Textbooks LOD × Literary Map × Wikidata',
     primary: {
-      label: isJa ? '須磨のページを見る →' : 'Open Suma page →',
-      href: `${base}/genji/chapter/12`,
+      label: isJa ? '特設ビューで見る →' : 'View hub summary →',
+      href: `${useCasesBase}#genji-suma`,
     },
     secondary: {
-      label: isJa ? 'グラフで見る' : 'View in graph',
-      href: `${graphBase}?focus=${encodeURIComponent('genji/chapter/12')}`,
-    },
-    tertiary: {
-      label: isJa ? 'SPARQL で引く' : 'Query in SPARQL',
-      href: queryById('genji-suma'),
+      label: isJa ? '須磨のページ' : 'Suma page',
+      href: `${base}/genji/chapter/12`,
     },
   },
 ];

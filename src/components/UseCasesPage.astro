@@ -1,0 +1,687 @@
+---
+import '../styles/ds/static.css';
+import '../styles/site.css';
+import '../styles/top.css';
+import SiteHeader from './SiteHeader.astro';
+import SiteFooter from './SiteFooter.astro';
+import SeoHead from './SeoHead.astro';
+import { loadUseCasesData } from '../lib/use-cases';
+import { SPARQL_EXAMPLES } from '../lib/vocab';
+import type { JapanMiniMap } from '../lib/geo';
+
+export interface Props {
+  lang: 'ja' | 'en';
+}
+
+const { lang } = Astro.props;
+const isJa = lang === 'ja';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const sparqlBase = isJa ? `${base}/sparql` : `${base}/en/sparql`;
+const graphBase = isJa ? `${base}/graph` : `${base}/en/graph`;
+const pagePath = isJa ? 'use-cases' : 'en/use-cases';
+
+const data = loadUseCasesData();
+const maxKokin = Math.max(...data.sharedPlaces.map((r) => r.kokinCount), 1);
+const maxGenji = Math.max(...data.sharedPlaces.map((r) => r.genjiCount), 1);
+
+const queryHref = (id: string) => {
+  const found = SPARQL_EXAMPLES.find((e) => e.id === id);
+  return found ? `${sparqlBase}?query=${encodeURIComponent(found.query)}` : sparqlBase;
+};
+
+const renderMapProps = (m: JapanMiniMap) => m;
+---
+<!DOCTYPE html>
+<html lang={lang}>
+  <head>
+    <SeoHead
+      title={isJa ? '繋いだからできること（活用例） — japanese-texts' : 'Use Cases — japanese-texts'}
+      description={isJa
+        ? '古今和歌集・小倉百人一首・源氏物語を永続 URI で結ぶことで初めて可能になる 3 つの活用例（共通歌枕マップ、百人一首からの自動地名連携＋Wikidata 写真、源氏須磨 5 機関統合）を地図と図で紹介します。'
+        : 'Three concrete Linked Open Data use cases enabled by japanese-texts: cross-work utamakura map, auto-discovered literary places & Wikidata photos from Hyakunin Isshu, and a 5-institution hub for Genji Suma.'}
+      lang={lang}
+      canonicalPath={isJa ? `${base}/use-cases` : `${base}/en/use-cases`}
+      alternates={{ ja: `${base}/use-cases`, en: `${base}/en/use-cases` }}
+    />
+  </head>
+  <body class="jt-shell">
+    <SiteHeader lang={lang} path={pagePath} />
+    <main class="ds-container ds-section">
+      <header class="ds-title-band jt-bleed jt-page-band">
+        <div class="ds-container">
+          <p class="jt-breadcrumb">
+            <a href={isJa ? `${base}/` : `${base}/en/`}>{isJa ? '← トップへ戻る' : '← Back to home'}</a>
+          </p>
+          <h1 class="ds-page-title">
+            {isJa ? '繋いだからできること（活用例）' : 'What linking enables (Use cases)'}
+          </h1>
+          <p class="ds-page-meta">
+            {isJa
+              ? '別々に構築された複数作品・複数機関のデータを「箇所 URI」で結ぶことで初めて見えてくる 3 つの実例です。いずれも公開中の RDF と SPARQL でそのまま再現できます。'
+              : 'Three visual examples of questions only answerable once independently built works and institutional datasets are connected through passage URIs.'}
+          </p>
+          <nav class="jt-uc-nav" aria-label={isJa ? '活用例へ移動' : 'Jump to use case'}>
+            <a href="#cross-work">{isJa ? '1. 古今×源氏 共通の歌枕マップ' : '1. Cross-work utamakura map'}</a>
+            <a href="#hyakunin-map">{isJa ? '2. 百人一首→歌枕・Wikidata 自動連携' : '2. Hyakunin Isshu -> places & Wikidata'}</a>
+            <a href="#genji-suma">{isJa ? '3. 源氏「須磨」5 機関ハブ' : '3. Genji Suma 5-institution hub'}</a>
+          </nav>
+        </div>
+      </header>
+
+      <!-- USE CASE 1: Cross-work utamakura map + bar chart + Wikidata photos -->
+      <section id="cross-work" class="jt-bleed jt-section jt-section--white" aria-labelledby="uc1-heading">
+        <div class="ds-container">
+          <p class="jt-uc-eyebrow">{isJa ? '活用例 1 · 作品横断の地理比較' : 'Use Case 1 · Cross-work geography'}</p>
+          <h2 id="uc1-heading" class="ds-section-title">
+            {isJa
+              ? `古今和歌集と源氏物語に共通する歌枕（${data.sharedPlaces.length} か所）`
+              : `Literary places shared across Kokinshū and Tale of Genji (${data.sharedPlaces.length} places)`}
+          </h2>
+          <p class="jt-uc-lead">
+            {isJa
+              ? '単独の作品データベースでは分からない「古今和歌集と源氏物語の両方に登場する場所」を、日本のデジタル文学地図と Wikidata に結んで 1 枚の地図と件数バーで比較しています。'
+              : 'Places that appear in both Kokin wakashū and The Tale of Genji, joined via the Digital Literary Map of Japan and enriched with Wikidata links and Wikimedia Commons photographs.'}
+          </p>
+
+          <div class="jt-uc-split">
+            <figure class="jt-uc-map-card">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox={`0 0 ${data.sharedMap.width} ${data.sharedMap.height}`}
+                role="img"
+                aria-label={isJa ? '古今和歌集と源氏物語に共通する歌枕の日本地図' : 'Map of literary places shared by Kokinshū and Tale of Genji'}
+                class="jt-map-svg"
+              >
+                <rect x="0" y="0" width={data.sharedMap.width} height={data.sharedMap.height} class="jt-map-sea" />
+                <g class="jt-map-land" aria-hidden="true">
+                  {data.sharedMap.outlinePaths.map((d) => <path d={d} class="jt-map-land-path" />)}
+                </g>
+                <g class="jt-map-inset" aria-hidden="true" transform={`translate(${data.sharedMap.inset.x}, ${data.sharedMap.inset.y})`}>
+                  <rect x="0" y="0" width={data.sharedMap.inset.width} height={data.sharedMap.inset.height} rx="4" class="jt-map-inset-bg" />
+                  <g class="jt-map-inset-land">
+                    {data.sharedMap.inset.outlinePaths.map((d) => <path d={d} class="jt-map-inset-path" />)}
+                  </g>
+                  <rect
+                    x={data.sharedMap.inset.extentRect.x.toFixed(1)}
+                    y={data.sharedMap.inset.extentRect.y.toFixed(1)}
+                    width={data.sharedMap.inset.extentRect.width.toFixed(1)}
+                    height={data.sharedMap.inset.extentRect.height.toFixed(1)}
+                    class="jt-map-inset-extent"
+                  />
+                </g>
+                <g class="jt-map-places">
+                  {data.sharedMap.places.map((pl) => (
+                    <a href={pl.href ?? '#'} class="jt-map-place">
+                      <title>{pl.fullLabel}</title>
+                      {pl.hasLeader && (
+                        <line
+                          x1={pl.x.toFixed(1)}
+                          y1={pl.y.toFixed(1)}
+                          x2={(pl.labelAnchor === 'start' ? pl.labelX - 3 : pl.labelX + 3).toFixed(1)}
+                          y2={(pl.labelY - 4).toFixed(1)}
+                          class="jt-map-leader"
+                        />
+                      )}
+                      <circle cx={pl.x.toFixed(1)} cy={pl.y.toFixed(1)} r="5.5" class="jt-map-place-dot" />
+                      <text x={pl.labelX.toFixed(1)} y={pl.labelY.toFixed(1)} text-anchor={pl.labelAnchor} class="jt-map-place-label">
+                        {pl.label}
+                      </text>
+                    </a>
+                  ))}
+                </g>
+              </svg>
+              <figcaption class="jt-map-caption">
+                <span>{isJa ? `共通歌枕 全 ${data.sharedPlaces.length} か所のうち上位 12 か所（文学地図座標）` : `Top 12 of ${data.sharedPlaces.length} shared places (Digital Literary Map)`}</span>
+                <span class="jt-map-credit">Natural Earth (Public domain)</span>
+              </figcaption>
+            </figure>
+
+            <div class="jt-uc-bars">
+              <div class="jt-uc-bars__legend">
+                <span><i class="jt-bar-swatch jt-bar-swatch--kokin"></i>{isJa ? '古今和歌集（首）' : 'Kokinshū (poems)'}</span>
+                <span><i class="jt-bar-swatch jt-bar-swatch--genji"></i>{isJa ? '源氏物語（帖・歌）' : 'Tale of Genji (chapters/poems)'}</span>
+              </div>
+              <ul class="jt-bar-list">
+                {data.sharedPlaces.slice(0, 12).map((row) => (
+                  <li class="jt-bar-row">
+                    <div class="jt-bar-row__head">
+                      <a href={`${row.spotUri}/`} class="jt-bar-row__name">
+                        {isJa ? row.ja : `${row.en} (${row.ja})`}
+                      </a>
+                      {row.wikidataUri && row.wikidataQid && (
+                        <a href={row.wikidataUri} class="jt-wd-pill">{row.wikidataQid}</a>
+                      )}
+                    </div>
+                    <div class="jt-bar-tracks">
+                      <div class="jt-bar-track">
+                        <span class="jt-bar-fill jt-bar-fill--kokin" style={`width:${Math.max(8, Math.round((row.kokinCount / maxKokin) * 100))}%`}></span>
+                        <span class="jt-bar-val">{row.kokinCount}</span>
+                      </div>
+                      <div class="jt-bar-track">
+                        <span class="jt-bar-fill jt-bar-fill--genji" style={`width:${Math.max(8, Math.round((row.genjiCount / maxGenji) * 100))}%`}></span>
+                        <span class="jt-bar-val">{row.genjiCount}</span>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div class="jt-uc-actions">
+            <a class="ds-btn ds-btn--primary" href={queryHref('cross-work-places')}>
+              {isJa ? 'この集計を SPARQL で再現する →' : 'Run this query in SPARQL →'}
+            </a>
+            <a class="ds-btn ds-btn--secondary" href={isJa ? `${base}/places` : `${base}/en/places`}>
+              {isJa ? '全 60 か所の地図を見る' : 'View all 60 places'}
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- USE CASE 2: Hyakunin Isshu -> auto-discovered places map + 4-step chains + Wikidata photos -->
+      <section id="hyakunin-map" class="ds-band jt-bleed jt-section" aria-labelledby="uc2-heading">
+        <div class="ds-container">
+          <p class="jt-uc-eyebrow">{isJa ? '活用例 2 · データの自動連携（地図＋Wikidata 写真）' : 'Use Case 2 · Automatic discovery across datasets'}</p>
+          <h2 id="uc2-heading" class="ds-section-title">
+            {isJa
+              ? `百人一首の歌から「歌枕・地図・写真」を自動で見つける（${data.hyakuninChains.length} 首）`
+              : `Discovering places & Wikidata photos from Ogura Hyakunin Isshu (${data.hyakuninChains.length} poems)`}
+          </h2>
+          <p class="jt-uc-lead">
+            {isJa
+              ? '小倉百人一首のデータ自体には場所の情報がありませんが、「古今集の同じ歌」と 1 本の線で結ぶだけで、古今集の先にある文学地図の座標と Wikidata の風景写真まで自動でたどれます。データを二重入力・複製せずに知識が広がる Linked Data ならではの利点です。'
+              : 'Ogura Hyakunin Isshu has no place annotations of its own. Connecting it to the matching Kokinshū poem with a single link automatically surfaces coordinates from the Digital Literary Map and Wikimedia Commons photos via Wikidata.'}
+          </p>
+
+          <figure class="jt-uc-map-card jt-uc-map-card--wide">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox={`0 0 ${data.hyakuninMap.width} ${data.hyakuninMap.height}`}
+              role="img"
+              aria-label={isJa ? '百人一首から古今集経由で見つかった歌枕の日本地図' : 'Map of places discovered from Hyakunin Isshu via Kokinshū'}
+              class="jt-map-svg"
+            >
+              <rect x="0" y="0" width={data.hyakuninMap.width} height={data.hyakuninMap.height} class="jt-map-sea" />
+              <g class="jt-map-land" aria-hidden="true">
+                {data.hyakuninMap.outlinePaths.map((d) => <path d={d} class="jt-map-land-path" />)}
+              </g>
+              <g class="jt-map-inset" aria-hidden="true" transform={`translate(${data.hyakuninMap.inset.x}, ${data.hyakuninMap.inset.y})`}>
+                <rect x="0" y="0" width={data.hyakuninMap.inset.width} height={data.hyakuninMap.inset.height} rx="4" class="jt-map-inset-bg" />
+                <g class="jt-map-inset-land">
+                  {data.hyakuninMap.inset.outlinePaths.map((d) => <path d={d} class="jt-map-inset-path" />)}
+                </g>
+                <rect
+                  x={data.hyakuninMap.inset.extentRect.x.toFixed(1)}
+                  y={data.hyakuninMap.inset.extentRect.y.toFixed(1)}
+                  width={data.hyakuninMap.inset.extentRect.width.toFixed(1)}
+                  height={data.hyakuninMap.inset.extentRect.height.toFixed(1)}
+                  class="jt-map-inset-extent"
+                />
+              </g>
+              <g class="jt-map-places">
+                {data.hyakuninMap.places.map((pl) => (
+                  <a href={pl.href ?? '#'} class="jt-map-place">
+                    <title>{pl.fullLabel}</title>
+                    {pl.hasLeader && (
+                      <line
+                        x1={pl.x.toFixed(1)}
+                        y1={pl.y.toFixed(1)}
+                        x2={(pl.labelAnchor === 'start' ? pl.labelX - 3 : pl.labelX + 3).toFixed(1)}
+                        y2={(pl.labelY - 4).toFixed(1)}
+                        class="jt-map-leader"
+                      />
+                    )}
+                    <circle cx={pl.x.toFixed(1)} cy={pl.y.toFixed(1)} r="6" class="jt-map-place-dot" />
+                    <text x={pl.labelX.toFixed(1)} y={pl.labelY.toFixed(1)} text-anchor={pl.labelAnchor} class="jt-map-place-label">
+                      {pl.label}
+                    </text>
+                  </a>
+                ))}
+              </g>
+            </svg>
+            <figcaption class="jt-map-caption">
+              <span>{isJa ? '百人一首 6 首から古今集経由で自動発見された 7 か所の歌枕' : '7 utamakura spots automatically reached from 6 Hyakunin Isshu poems via Kokinshū'}</span>
+              <span class="jt-map-credit">Natural Earth (Public domain)</span>
+            </figcaption>
+          </figure>
+
+          <div class="jt-chain-grid">
+            {data.hyakuninChains.map((item) => (
+              <article class="ds-card jt-chain-card">
+                <div class="jt-chain-steps" aria-label={isJa ? 'データのつながり' : 'Link chain'}>
+                  <a class="jt-step jt-step--start" href={`${base}/${item.oguraPath}`}>
+                    {item.oguraLabelJa}
+                  </a>
+                  <span class="jt-step-arrow" aria-hidden="true">→</span>
+                  <a class="jt-step jt-step--mid" href={`${base}/${item.kokinPath}`}>
+                    {item.kokinLabelJa}
+                  </a>
+                  <span class="jt-step-arrow" aria-hidden="true">→</span>
+                  <span class="jt-step jt-step--place">
+                    {item.places.map((p) => (isJa ? p.ja : p.en)).join('・')}
+                  </span>
+                </div>
+                {item.oguraText && (
+                  <p class="jt-chain-poem">
+                    {item.oguraText}
+                    {item.oguraAuthor && <span class="jt-chain-author">（{item.oguraAuthor}）</span>}
+                  </p>
+                )}
+                <div class="jt-thumb-row">
+                  {item.places.map((pl) => (
+                    <div class="jt-thumb-card">
+                      {pl.thumb && (
+                        <a href={pl.wikidataUri ?? pl.spotUri} class="jt-thumb-img-wrap">
+                          <img
+                            src={`${base}/${pl.thumb.file}`}
+                            alt={isJa ? `${pl.thumb.ja}（Wikidata ${pl.thumb.qid}）` : `${pl.thumb.en} (Wikidata ${pl.thumb.qid})`}
+                            width="320"
+                            height="200"
+                            loading="lazy"
+                          />
+                        </a>
+                      )}
+                      <div class="jt-thumb-meta">
+                        <div class="jt-thumb-links">
+                          <a href={`${pl.spotUri}/`}>{isJa ? `${pl.ja}（文学地図）` : `${pl.en} (Literary Map)`}</a>
+                          {pl.wikidataUri && pl.wikidataQid && (
+                            <a href={pl.wikidataUri} class="jt-wd-pill">Wikidata {pl.wikidataQid}</a>
+                          )}
+                        </div>
+                        {pl.thumb && (
+                          <p class="jt-thumb-credit">
+                            Photo: <a href={pl.thumb.commonsUrl}>{pl.thumb.artist || 'Wikimedia Commons'}</a> ({pl.thumb.licence})
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div class="jt-uc-actions">
+            <a class="ds-btn ds-btn--primary" href={queryHref('ogura-to-wikidata-places')}>
+              {isJa ? 'この連鎖を SPARQL で再現する →' : 'Run this chain in SPARQL →'}
+            </a>
+            <a class="ds-btn ds-btn--secondary" href={`${graphBase}?focus=${encodeURIComponent('kokin/poem/406')}`}>
+              {isJa ? '古今 406（天の原）をグラフで見る' : 'View Kokin 406 in graph'}
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- USE CASE 3: Genji Chapter 12 (Suma) 5-institution hub -->
+      <section id="genji-suma" class="jt-bleed jt-section jt-section--white" aria-labelledby="uc3-heading">
+        <div class="ds-container">
+          <p class="jt-uc-eyebrow">{isJa ? '活用例 3 · 5 機関の資源を 1 URI に束ねる' : 'Use Case 3 · Multi-institution hub'}</p>
+          <h2 id="uc3-heading" class="ds-section-title">
+            {isJa
+              ? '源氏物語「須磨」1 帖に集まる 5 機関の本文・画像・教材・地図'
+              : 'Five institutions united around a single chapter: Tale of Genji 12 (Suma)'}
+          </h2>
+          <p class="jt-uc-lead">
+            {isJa
+              ? '永続 URI `w3id.org/japanese-texts/genji/chapter/12` を 1 つ置くだけで、校異 TEI・与謝野訳 TEI・IIIF Curation・教科書 LOD・文学地図・Wikidata を横断して開けます。'
+              : 'One persistent URI (w3id.org/japanese-texts/genji/chapter/12) joins critical TEI, modern translation TEI, IIIF Curation, school textbook LOD, literary map spots, and Wikidata.'}
+          </p>
+
+          <div class="jt-uc-split">
+            <div class="jt-org-list">
+              {data.sumaGroups.map((g) => (
+                <article class="ds-card jt-org-card">
+                  <h3 class="jt-org-card__title">{isJa ? g.orgJa : g.orgEn}</h3>
+                  <p class="jt-org-card__role">{isJa ? g.roleJa : g.roleEn}</p>
+                  <ul class="jt-org-card__links">
+                    {g.items.map((it) => (
+                      <li><a href={it.href}>{isJa ? it.labelJa : it.labelEn}</a></li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+
+            <figure class="jt-uc-map-card">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox={`0 0 ${data.sumaMap.width} ${data.sumaMap.height}`}
+                role="img"
+                aria-label={isJa ? '源氏物語「須磨」巻に結ばれた場所の地図' : 'Map of literary places linked to Tale of Genji chapter 12 (Suma)'}
+                class="jt-map-svg"
+              >
+                <rect x="0" y="0" width={data.sumaMap.width} height={data.sumaMap.height} class="jt-map-sea" />
+                <g class="jt-map-land" aria-hidden="true">
+                  {data.sumaMap.outlinePaths.map((d) => <path d={d} class="jt-map-land-path" />)}
+                </g>
+                <g class="jt-map-inset" aria-hidden="true" transform={`translate(${data.sumaMap.inset.x}, ${data.sumaMap.inset.y})`}>
+                  <rect x="0" y="0" width={data.sumaMap.inset.width} height={data.sumaMap.inset.height} rx="4" class="jt-map-inset-bg" />
+                  <g class="jt-map-inset-land">
+                    {data.sumaMap.inset.outlinePaths.map((d) => <path d={d} class="jt-map-inset-path" />)}
+                  </g>
+                  <rect
+                    x={data.sumaMap.inset.extentRect.x.toFixed(1)}
+                    y={data.sumaMap.inset.extentRect.y.toFixed(1)}
+                    width={data.sumaMap.inset.extentRect.width.toFixed(1)}
+                    height={data.sumaMap.inset.extentRect.height.toFixed(1)}
+                    class="jt-map-inset-extent"
+                  />
+                </g>
+                <g class="jt-map-places">
+                  {data.sumaMap.places.map((pl) => (
+                    <a href={pl.href ?? '#'} class="jt-map-place">
+                      <title>{pl.fullLabel}</title>
+                      {pl.hasLeader && (
+                        <line
+                          x1={pl.x.toFixed(1)}
+                          y1={pl.y.toFixed(1)}
+                          x2={(pl.labelAnchor === 'start' ? pl.labelX - 3 : pl.labelX + 3).toFixed(1)}
+                          y2={(pl.labelY - 4).toFixed(1)}
+                          class="jt-map-leader"
+                        />
+                      )}
+                      <circle cx={pl.x.toFixed(1)} cy={pl.y.toFixed(1)} r="5.5" class="jt-map-place-dot" />
+                      <text x={pl.labelX.toFixed(1)} y={pl.labelY.toFixed(1)} text-anchor={pl.labelAnchor} class="jt-map-place-label">
+                        {pl.label}
+                      </text>
+                    </a>
+                  ))}
+                </g>
+              </svg>
+              <figcaption class="jt-map-caption">
+                <span>{isJa ? `「須磨」巻に結ばれた場所（${data.sumaPlaceCount} か所）` : `Places linked to Suma (${data.sumaPlaceCount} spots)`}</span>
+                <span class="jt-map-credit">Natural Earth (Public domain)</span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="jt-uc-actions">
+            <a class="ds-btn ds-btn--primary" href={`${base}/genji/chapter/12`}>
+              {isJa ? '源氏物語 12 須磨のページを開く →' : 'Open Tale of Genji 12 (Suma) →'}
+            </a>
+            <a class="ds-btn ds-btn--secondary" href={`${graphBase}?focus=${encodeURIComponent('genji/chapter/12')}`}>
+              {isJa ? '全体グラフで見る' : 'View in full graph'}
+            </a>
+            <a class="ds-btn ds-btn--secondary" href={queryHref('genji-suma')}>
+              {isJa ? 'SPARQL で引く' : 'Query in SPARQL'}
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <SiteFooter lang={lang} />
+  </body>
+</html>
+
+<style>
+  .jt-uc-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+  .jt-uc-nav a {
+    font-size: 0.85rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+  }
+  .jt-uc-nav a:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+  .jt-uc-eyebrow {
+    margin: 0 0 0.25rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ds-brand, #0b4f8a);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) .jt-uc-eyebrow {
+      color: var(--ds-accent, #eab308);
+    }
+  }
+  :global(:root.dark) .jt-uc-eyebrow {
+    color: var(--ds-accent, #eab308);
+  }
+  .jt-uc-lead {
+    margin: 0 0 1.4rem;
+    color: var(--ds-muted);
+    max-width: 54rem;
+    line-height: 1.7;
+  }
+  .jt-uc-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .jt-uc-split {
+      grid-template-columns: 1fr;
+    }
+  }
+  .jt-uc-map-card {
+    margin: 0;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    border-radius: 8px;
+    padding: 0.75rem;
+  }
+  .jt-uc-map-card--wide {
+    margin-bottom: 1.5rem;
+    max-width: 44rem;
+  }
+  .jt-uc-bars {
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    border-radius: 8px;
+    padding: 1rem 1.15rem;
+  }
+  .jt-uc-bars__legend {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    color: var(--ds-muted);
+    margin-bottom: 0.75rem;
+  }
+  .jt-bar-swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    margin-right: 0.35rem;
+  }
+  .jt-bar-swatch--kokin, .jt-bar-fill--kokin {
+    background: #0b4f8a;
+  }
+  .jt-bar-swatch--genji, .jt-bar-fill--genji {
+    background: #b45309;
+  }
+  .jt-bar-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+  .jt-bar-row__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.86rem;
+    margin-bottom: 0.2rem;
+  }
+  .jt-bar-row__name {
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .jt-bar-row__name:hover {
+    text-decoration: underline;
+  }
+  .jt-bar-tracks {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .jt-bar-track {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .jt-bar-fill {
+    display: inline-block;
+    height: 8px;
+    border-radius: 4px;
+  }
+  .jt-bar-val {
+    font-size: 0.76rem;
+    color: var(--ds-muted);
+    min-width: 1.5rem;
+  }
+  .jt-wd-pill {
+    font-size: 0.74rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    border: 1px solid var(--ds-border);
+    color: var(--ds-muted);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .jt-wd-pill:hover {
+    text-decoration: underline;
+  }
+  .jt-chain-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+    gap: 1.25rem;
+  }
+  .jt-chain-card {
+    padding: 1.1rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .jt-chain-steps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .jt-step {
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    text-decoration: none;
+  }
+  .jt-step--start {
+    background: #0b3d6b;
+    color: #fff;
+  }
+  .jt-step--mid {
+    border: 1px solid var(--ds-border);
+    background: var(--ds-bg);
+  }
+  .jt-step--place {
+    border: 1px solid #0f766e;
+    color: #0f766e;
+    background: var(--ds-bg);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) .jt-step--place {
+      color: #5eead4;
+      border-color: #14b8a6;
+    }
+  }
+  :global(:root.dark) .jt-step--place {
+    color: #5eead4;
+    border-color: #14b8a6;
+  }
+  .jt-step-arrow {
+    color: var(--ds-muted);
+  }
+  .jt-chain-poem {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+  .jt-chain-author {
+    font-size: 0.82rem;
+    color: var(--ds-muted);
+  }
+  .jt-thumb-row {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .jt-thumb-card {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.5rem;
+    border: 1px solid var(--ds-border);
+    border-radius: 6px;
+    background: var(--ds-bg);
+  }
+  .jt-thumb-img-wrap {
+    display: block;
+    overflow: hidden;
+    border-radius: 4px;
+    aspect-ratio: 16 / 10;
+  }
+  .jt-thumb-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .jt-thumb-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  .jt-thumb-credit {
+    margin: 0.25rem 0 0;
+    font-size: 0.72rem;
+    color: var(--ds-muted);
+    line-height: 1.35;
+  }
+  .jt-org-list {
+    display: grid;
+    gap: 0.85rem;
+  }
+  .jt-org-card {
+    padding: 0.95rem 1.1rem;
+  }
+  .jt-org-card__title {
+    margin: 0;
+    font-size: 0.98rem;
+  }
+  .jt-org-card__role {
+    margin: 0.2rem 0 0.5rem;
+    font-size: 0.82rem;
+    color: var(--ds-muted);
+  }
+  .jt-org-card__links {
+    margin: 0;
+    padding-left: 1.15rem;
+    font-size: 0.86rem;
+    display: grid;
+    gap: 0.2rem;
+  }
+  .jt-uc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.4rem;
+  }
+</style>

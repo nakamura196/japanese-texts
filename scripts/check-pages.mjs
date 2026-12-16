@@ -373,11 +373,13 @@ function main() {
     ['places.html', 'ja'],
     ['vocab.html', 'ja'],
     ['sparql.html', 'ja'],
+    ['use-cases.html', 'ja'],
     [join('en', 'works.html'), 'en'],
     [join('en', 'graph.html'), 'en'],
     [join('en', 'places.html'), 'en'],
     [join('en', 'vocab.html'), 'en'],
     [join('en', 'sparql.html'), 'en'],
+    [join('en', 'use-cases.html'), 'en'],
   ]) {
     const p = join(DIST_DIR, rel);
     assert.ok(existsSync(p), `Missing core page: ${p}`);
@@ -534,6 +536,17 @@ function main() {
     assert.ok(/<meta\s+name="description"\s+content="[^"]{10,}"/.test(html), `dist/${rel} missing meta description`);
     assert.ok(html.includes(`<meta property="og:image" content="${expectedOgImg}"`), `dist/${rel} missing og:image ${expectedOgImg}`);
     assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image"'), `dist/${rel} missing twitter:card`);
+  }
+
+  // Dedicated Use Cases pages (ja + en) with 3 maps and locally bundled Wikidata thumbnails
+  for (const rel of ['use-cases.html', join('en', 'use-cases.html')]) {
+    const html = readFileSync(join(DIST_DIR, rel), 'utf8');
+    for (const token of ['id="cross-work"', 'id="hyakunin-map"', 'id="genji-suma"', '/img/wikidata/Q2428328.jpg', '/sparql?query=']) {
+      assert.ok(html.includes(token), `dist/${rel} must include "${token}"`);
+    }
+  }
+  for (const qid of ['Q2428328', 'Q11513602', 'Q326956', 'Q6923612', 'Q11598373', 'Q1036938', 'Q869037']) {
+    assert.ok(existsSync(join(DIST_DIR, 'img', 'wikidata', `${qid}.jpg`)), `Missing dist/img/wikidata/${qid}.jpg`);
   }
 
   // w3id/.htaccess work rules must cover every work slug in the dataset

@@ -35,6 +35,8 @@ export const GET: APIRoute = ({ site }) => {
     '/en/vocab',
     '/sparql',
     '/en/sparql',
+    '/use-cases',
+    '/en/use-cases',
     '/japanese-texts.ttl',
     '/vocab.ttl',
     '/shapes.ttl',

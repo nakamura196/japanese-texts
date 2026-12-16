@@ -1,0 +1,55 @@
+---
+import '../styles/ds/static.css';
+import '../styles/site.css';
+import '../styles/top.css';
+import SiteHeader from './SiteHeader.astro';
+import SiteFooter from './SiteFooter.astro';
+import SeoHead from './SeoHead.astro';
+import UseCasesSection from './UseCasesSection.astro';
+
+export interface Props {
+  lang: 'ja' | 'en';
+}
+
+const { lang } = Astro.props;
+const isJa = lang === 'ja';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const pagePath = isJa ? 'use-cases' : 'en/use-cases';
+---
+<!DOCTYPE html>
+<html lang={lang}>
+  <head>
+    <SeoHead
+      title={isJa ? '繋いだからできること（活用例） — japanese-texts' : 'Use Cases — japanese-texts'}
+      description={isJa
+        ? '古今和歌集・小倉百人一首・源氏物語を永続 URI で結ぶことで初めて可能になる 3 つの活用例（共通歌枕マップ、百人一首からの自動地名連携＋Wikidata 写真、源氏須磨 5 機関統合）を紹介します。'
+        : 'Three Linked Open Data use cases enabled by japanese-texts: cross-work utamakura map, auto-discovered literary places & Wikidata photos from Hyakunin Isshu, and a 5-institution hub for Genji Suma.'}
+      lang={lang}
+      canonicalPath={isJa ? `${base}/use-cases/` : `${base}/en/use-cases/`}
+      alternates={{ ja: `${base}/use-cases/`, en: `${base}/en/use-cases/` }}
+    />
+  </head>
+  <body class="jt-shell">
+    <SiteHeader lang={lang} path={pagePath} />
+    <main class="ds-container ds-section">
+      <header class="ds-title-band jt-bleed jt-page-band">
+        <div class="ds-container">
+          <p class="jt-breadcrumb">
+            <a href={isJa ? `${base}/` : `${base}/en/`}>{isJa ? '← トップへ戻る' : '← Back to home'}</a>
+          </p>
+          <h1 class="ds-page-title">
+            {isJa ? '繋いだからできること（活用例）' : 'What linking enables (Use cases)'}
+          </h1>
+          <p class="ds-page-meta">
+            {isJa
+              ? '別々に構築された複数作品・複数機関のデータを「箇所 URI」で結ぶことで初めて見えてくる 3 つの実例です。各ページで地図・写真・比較図と、再現用の SPARQL クエリを確認できます。'
+              : 'Three focused pages showing questions only answerable once independently built works and institutional datasets are connected through passage URIs.'}
+          </p>
+        </div>
+      </header>
+
+      <UseCasesSection lang={lang} standalone />
+    </main>
+    <SiteFooter lang={lang} />
+  </body>
+</html>

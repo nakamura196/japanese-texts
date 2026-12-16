@@ -3,9 +3,10 @@ import { SPARQL_EXAMPLES } from '../lib/vocab';
 
 export interface Props {
   lang: 'ja' | 'en';
+  standalone?: boolean;
 }
 
-const { lang } = Astro.props;
+const { lang, standalone = false } = Astro.props;
 const isJa = lang === 'ja';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const sparqlBase = isJa ? `${base}/sparql` : `${base}/en/sparql`;
@@ -31,7 +32,7 @@ const cases = [
       : 'Kokin wakashū × Tale of Genji × Digital Literary Map × Wikidata',
     primary: {
       label: isJa ? '地図とグラフで見る →' : 'View map & chart →',
-      href: `${useCasesBase}#cross-work`,
+      href: `${useCasesBase}/cross-work`,
     },
     secondary: {
       label: isJa ? 'SPARQL で再現' : 'Run SPARQL',
@@ -52,7 +53,7 @@ const cases = [
       : 'Ogura Hyakunin Isshu × Kokin wakashū × Literary Map × Wikidata',
     primary: {
       label: isJa ? '地図と写真で見る →' : 'View map & photos →',
-      href: `${useCasesBase}#hyakunin-map`,
+      href: `${useCasesBase}/hyakunin-places`,
     },
     secondary: {
       label: isJa ? 'SPARQL で再現' : 'Run SPARQL',
@@ -73,7 +74,7 @@ const cases = [
       : 'Kōi Genji × Digital Genji × Textbooks LOD × Literary Map × Wikidata',
     primary: {
       label: isJa ? '特設ビューで見る →' : 'View hub summary →',
-      href: `${useCasesBase}#genji-suma`,
+      href: `${useCasesBase}/genji-suma`,
     },
     secondary: {
       label: isJa ? '須磨のページ' : 'Suma page',
@@ -83,16 +84,20 @@ const cases = [
 ];
 ---
 
-<section class="ds-band jt-bleed jt-section" aria-labelledby="use-cases-heading">
+<section class:list={['jt-bleed', 'jt-section', standalone ? 'jt-section--white' : 'ds-band']} aria-labelledby="use-cases-heading">
   <div class="ds-container">
-    <h2 id="use-cases-heading" class="ds-section-title">
-      {isJa ? '繋いだからできること（活用例）' : 'What linking enables (Use cases)'}
-    </h2>
-    <p class="jt-use-cases-lead">
-      {isJa
-        ? '単なるリンク集ではなく、別々に構築された複数作品・複数機関の資源を「箇所 URI」で結ぶことで初めて解ける問いを、ブラウザから 1 クリックで試せます。'
-        : 'More than a list of links: connecting independently built datasets via passage URIs unlocks cross-work and multi-hop queries you can run in one click.'}
-    </p>
+    {!standalone && (
+      <>
+        <h2 id="use-cases-heading" class="ds-section-title">
+          {isJa ? '繋いだからできること（活用例）' : 'What linking enables (Use cases)'}
+        </h2>
+        <p class="jt-use-cases-lead">
+          {isJa
+            ? '単なるリンク集ではなく、別々に構築された複数作品・複数機関の資源を「箇所 URI」で結ぶことで初めて解ける問いを、専用の地図や図で試せます。'
+            : 'More than a list of links: connecting independently built datasets via passage URIs unlocks cross-work and multi-hop visualizations you can explore directly.'}
+        </p>
+      </>
+    )}
     <div class="jt-use-case-grid">
       {cases.map((c) => (
         <article class="ds-card jt-use-case-card" data-use-case={c.id}>

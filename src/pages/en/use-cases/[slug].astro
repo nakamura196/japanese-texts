@@ -1,0 +1,11 @@
+---
+import UseCaseDetailPage, { type UseCaseSlug } from '../../../components/UseCaseDetailPage.astro';
+
+export function getStaticPaths() {
+  const slugs: UseCaseSlug[] = ['cross-work', 'hyakunin-places', 'genji-suma'];
+  return slugs.map((slug) => ({ params: { slug }, props: { slug } }));
+}
+
+const { slug } = Astro.props as { slug: UseCaseSlug };
+---
+<UseCaseDetailPage lang="en" slug={slug} />

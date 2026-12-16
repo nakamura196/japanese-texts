@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PlacesMap from '../../components/PlacesMap.astro';
 import { loadPlacesDataset, renderPlacesMapSvg } from '../../lib/places-map';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -20,8 +21,9 @@ function formatCoords(lat: number, lon: number): string {
   <h1 class="ds-page-title">Places</h1>
   <p class="ds-lead places-intro">
     {dataset.places.length} literary places from the Digital Literary Map of Japan linked to{' '}
-    {dataset.uniquePassages} passages ({dataset.totalLinks} place links). Select any dot on the map
-    to jump to its passages below.
+    {dataset.uniquePassages} passages ({dataset.totalLinks} place links). Zoom, pan, or switch base
+    layers (Rekichizu, GSI Japan, Standard, or Static SVG), and click any dot to open its linked
+    passages.
   </p>
 
   <section class="ds-block" id="places-map" aria-labelledby="map-heading">
@@ -30,11 +32,7 @@ function formatCoords(lat: number, lon: number): string {
       <span class="ds-count">{dataset.places.length} places</span>
     </div>
     <figure class="places-map__figure">
-      <Fragment set:html={mapSvg} />
-      <figcaption class="places-map__caption">
-        Dot size reflects the number of linked passages. Built statically from Natural Earth 1:50m
-        coastlines and Digital Literary Map of Japan coordinates.
-      </figcaption>
+      <PlacesMap lang="en" base={base} places={dataset.places} svgHtml={mapSvg} />
     </figure>
   </section>
 
@@ -69,8 +67,8 @@ function formatCoords(lat: number, lon: number): string {
             <a class="place-card__external" href={place.iri}>
               Digital Literary Map of Japan spot
             </a>
-            <a class="place-card__top" href="#places-map">
-              Back to map
+            <a class="place-card__top" href="#places-map" data-fly-to-place={place.anchorId}>
+              Show on map
             </a>
           </footer>
         </article>
@@ -84,7 +82,13 @@ function formatCoords(lat: number, lon: number): string {
     </div>
     <ul class="places-attribution">
       <li>
-        Map coastline:{' '}
+        Base maps:{' '}
+        <a href="https://rekichizu.jp/" target="_blank" rel="noopener noreferrer">Rekichizu</a> (CC BY-NC-ND 4.0),{' '}
+        <a href="https://maps.gsi.go.jp/" target="_blank" rel="noopener noreferrer">GSI Japan</a>,{' '}
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>.
+      </li>
+      <li>
+        Static SVG coastline:{' '}
         <a href={dataset.outlineSource.url}>{dataset.outlineSource.name}</a>{' '}
         ({dataset.outlineSource.licence}).
       </li>

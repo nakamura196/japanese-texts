@@ -121,6 +121,24 @@ const others = ALL_SLUGS.filter((s) => s !== slug);
       {slug === 'cross-work' && (
         <section id="cross-work" class="jt-bleed jt-section jt-section--white" aria-label={isJa ? '共通歌枕マップ' : 'Cross-work map'}>
           <div class="ds-container">
+            <aside class="jt-how-box" aria-label={isJa ? 'この可視化ができる仕組み' : 'How this visualization works'}>
+              <h2 class="jt-how-box__title">{isJa ? 'なぜこの比較ができるのか（仕組み）' : 'How this works'}</h2>
+              <p class="jt-how-box__text">
+                {isJa
+                  ? '古今和歌集と源氏物語は別々の作品データですが、両方の箇所 URI を「日本のデジタル文学地図」の同じ場所 URI（dlm-spot）と結んだことで、複数作品にまたがる共通の歌枕を 1 クエリで集計できるようになりました。さらに各地点から Wikidata へ繋ぐことで外部の地理典拠とも連動しています。'
+                  : 'Kokin wakashū and The Tale of Genji are separate works, but linking both sets of passage URIs to the same Digital Literary Map place URIs makes cross-work geographic aggregation possible in a single query, with Wikidata linked from each place.'}
+              </p>
+              <div class="jt-how-flow" role="img" aria-label={isJa ? '古今和歌集と源氏物語が文学地図の場所 URI で合流し Wikidata へ繋がる図' : 'Kokinshū and Genji join at Literary Map place URIs and link to Wikidata'}>
+                <span class="jt-how-node jt-how-node--primary">{isJa ? '古今和歌集（歌）' : 'Kokinshū (poems)'}</span>
+                <span class="jt-how-arrow">→</span>
+                <span class="jt-how-node jt-how-node--teal">{isJa ? '共通の歌枕（文学地図）' : 'Shared place (Literary Map)'}</span>
+                <span class="jt-how-arrow">←</span>
+                <span class="jt-how-node jt-how-node--amber">{isJa ? '源氏物語（帖・歌）' : 'Tale of Genji (ch./poems)'}</span>
+                <span class="jt-how-arrow">→</span>
+                <span class="jt-how-node jt-how-node--purple">Wikidata</span>
+              </div>
+            </aside>
+
             <div class="jt-uc-split">
               <figure class="jt-uc-map-card">
                 <svg
@@ -221,6 +239,36 @@ const others = ALL_SLUGS.filter((s) => s !== slug);
       {slug === 'hyakunin-places' && (
         <section id="hyakunin-map" class="jt-bleed jt-section jt-section--white" aria-label={isJa ? '百人一首からの自動地名連携' : 'Auto-discovered places from Hyakunin Isshu'}>
           <div class="ds-container">
+            <aside class="jt-how-box" aria-label={isJa ? 'この可視化ができる仕組み' : 'How this visualization works'}>
+              <h2 class="jt-how-box__title">{isJa ? 'なぜ百人一首から地図と写真が出てくるのか（仕組み）' : 'Why places and photos appear automatically'}</h2>
+              <p class="jt-how-box__text">
+                {isJa
+                  ? '小倉百人一首のデータ自体には場所の情報が無く、日本のデジタル文学地図にも百人一首の番号はありません。しかし japanese-texts で「百人一首 7 番 ＝ 古今和歌集 406 番」という 1 本の対応を置いただけで、古今集の先にある文学地図（緯度経度）と Wikidata（風景写真・多言語情報）が 1 本の鎖として自動連携します。百人一首側へ地図や写真を二重入力・複製する必要はありません。'
+                  : 'Ogura Hyakunin Isshu has no place annotations, and the Digital Literary Map does not index Hyakunin Isshu numbers. Adding a single "same poem" link (e.g., Hyakunin Isshu 7 -> Kokinshū 406) automatically chains into Literary Map coordinates and Wikimedia Commons photos via Wikidata without copying data.'}
+              </p>
+              <div class="jt-how-flow" role="img" aria-label={isJa ? '小倉百人一首 7 番から古今 406 番・文学地図の三笠と春日・Wikidata の若草山と春日山へ繋がる鎖' : 'Chain from Hyakunin Isshu 7 to Kokin 406 to Mikasa/Kasuga to Wikidata photos'}>
+                <span class="jt-how-node jt-how-node--primary">
+                  {isJa ? '小倉百人一首 7 番' : 'Hyakunin Isshu 7'}
+                  <small>{isJa ? '場所データなし' : 'no place data'}</small>
+                </span>
+                <span class="jt-how-arrow"><small>{isJa ? '同じ歌' : 'same poem'}</small>→</span>
+                <span class="jt-how-node">
+                  {isJa ? '古今和歌集 406 番' : 'Kokinshū 406'}
+                  <small>{isJa ? '橋渡しノード' : 'bridge URI'}</small>
+                </span>
+                <span class="jt-how-arrow"><small>{isJa ? '場所' : 'place'}</small>→</span>
+                <span class="jt-how-node jt-how-node--teal">
+                  {isJa ? '三笠・春日' : 'Mikasa & Kasuga'}
+                  <small>{isJa ? '文学地図（座標）' : 'Literary Map'}</small>
+                </span>
+                <span class="jt-how-arrow"><small>{isJa ? '参考' : 'seeAlso'}</small>→</span>
+                <span class="jt-how-node jt-how-node--purple">
+                  {isJa ? '若草山・春日山' : 'Mt. Wakakusa / Kasuga'}
+                  <small>{isJa ? 'Wikidata（写真）' : 'Wikidata (photos)'}</small>
+                </span>
+              </div>
+            </aside>
+
             <figure class="jt-uc-map-card jt-uc-map-card--wide">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -344,6 +392,15 @@ const others = ALL_SLUGS.filter((s) => s !== slug);
       {slug === 'genji-suma' && (
         <section id="genji-suma" class="jt-bleed jt-section jt-section--white" aria-label={isJa ? '源氏物語 須磨 5 機関ハブ' : 'Genji Suma 5-institution hub'}>
           <div class="ds-container">
+            <aside class="jt-how-box" aria-label={isJa ? 'この統合ができる仕組み' : 'How this hub works'}>
+              <h2 class="jt-how-box__title">{isJa ? 'なぜ 5 機関の資料が 1 画面に集まるのか（仕組み）' : 'How 5 institutions meet at one URI'}</h2>
+              <p class="jt-how-box__text">
+                {isJa
+                  ? '本文（TEI）・画像（IIIF）・教材（教科書 LOD）・地理（文学地図）・百科事典（Wikidata）はそれぞれ別の機関・形式で公開されています。写本や個別サイトに依存しない巻単位の永続 URI（w3id.org/japanese-texts/genji/chapter/12）を共通のハブに置くことで、各機関のデータを複製せずに横断参照できます。'
+                  : 'Text (TEI), images (IIIF), textbook metadata (LOD), geography (Literary Map), and encyclopedia entries (Wikidata) live across five separate providers. A work-level persistent chapter URI (w3id.org/japanese-texts/genji/chapter/12) joins them without duplicating any source data.'}
+              </p>
+            </aside>
+
             <div class="jt-uc-split">
               <div class="jt-org-list">
                 {data.sumaGroups.map((g) => (
@@ -454,6 +511,90 @@ const others = ALL_SLUGS.filter((s) => s !== slug);
     font-weight: 700;
     letter-spacing: 0.04em;
     color: #fde047;
+  }
+  .jt-how-box {
+    margin: 0 0 1.6rem;
+    padding: 1.15rem 1.35rem;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    border-left: 4px solid var(--ds-brand, #0b4f8a);
+    border-radius: 6px;
+  }
+  .jt-how-box__title {
+    margin: 0 0 0.45rem;
+    font-size: 1.02rem;
+    color: var(--ds-ink);
+  }
+  .jt-how-box__text {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--ds-ink);
+  }
+  .jt-how-flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.95rem;
+  }
+  .jt-how-node {
+    display: inline-flex;
+    flex-direction: column;
+    padding: 0.45rem 0.75rem;
+    border-radius: 6px;
+    border: 1.5px solid var(--ds-border);
+    background: var(--ds-bg);
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--ds-ink);
+    line-height: 1.3;
+  }
+  .jt-how-node small {
+    font-size: 0.72rem;
+    font-weight: 400;
+    color: var(--ds-muted);
+  }
+  .jt-how-node--primary {
+    background: #0b3d6b;
+    border-color: #0b3d6b;
+    color: #fff;
+  }
+  .jt-how-node--primary small {
+    color: #fde047;
+  }
+  .jt-how-node--teal {
+    border-color: #0f766e;
+    color: #0f766e;
+  }
+  .jt-how-node--amber {
+    border-color: #b45309;
+    color: #b45309;
+  }
+  .jt-how-node--purple {
+    border-color: #6d28d9;
+    color: #6d28d9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) .jt-how-node--teal { color: #5eead4; border-color: #14b8a6; }
+    :root:not(.light) .jt-how-node--amber { color: #fcd34d; border-color: #f59e0b; }
+    :root:not(.light) .jt-how-node--purple { color: #d8b4fe; border-color: #a855f7; }
+  }
+  :global(:root.dark) .jt-how-node--teal { color: #5eead4; border-color: #14b8a6; }
+  :global(:root.dark) .jt-how-node--amber { color: #fcd34d; border-color: #f59e0b; }
+  :global(:root.dark) .jt-how-node--purple { color: #d8b4fe; border-color: #a855f7; }
+  .jt-how-arrow {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ds-muted);
+    line-height: 1.1;
+  }
+  .jt-how-arrow small {
+    font-size: 0.7rem;
+    font-weight: 600;
   }
   .jt-uc-split {
     display: grid;

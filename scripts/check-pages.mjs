@@ -373,11 +373,19 @@ function main() {
     ['places.html', 'ja'],
     ['vocab.html', 'ja'],
     ['sparql.html', 'ja'],
+    [join('use-cases', 'index.html'), 'ja'],
+    [join('use-cases', 'cross-work.html'), 'ja'],
+    [join('use-cases', 'hyakunin-places.html'), 'ja'],
+    [join('use-cases', 'genji-suma.html'), 'ja'],
     [join('en', 'works.html'), 'en'],
     [join('en', 'graph.html'), 'en'],
     [join('en', 'places.html'), 'en'],
     [join('en', 'vocab.html'), 'en'],
     [join('en', 'sparql.html'), 'en'],
+    [join('en', 'use-cases', 'index.html'), 'en'],
+    [join('en', 'use-cases', 'cross-work.html'), 'en'],
+    [join('en', 'use-cases', 'hyakunin-places.html'), 'en'],
+    [join('en', 'use-cases', 'genji-suma.html'), 'en'],
   ]) {
     const p = join(DIST_DIR, rel);
     assert.ok(existsSync(p), `Missing core page: ${p}`);
@@ -422,6 +430,8 @@ function main() {
       html.includes('data-sparql-share'),
       `dist/${rel} must include the Copy query URL button`
     );
+    const presetCount = (html.match(/data-sparql-preset/g) ?? []).length;
+    assert.ok(presetCount >= 5, `dist/${rel} must have >= 5 SPARQL presets, found ${presetCount}`);
     const sScripts = html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? [];
     assert.equal(sScripts.length, 2, `dist/${rel} must contain only theme.js and sparql.js`);
     assert.ok(
@@ -460,9 +470,13 @@ function main() {
     assert.ok(html.includes('/search.js'), `dist/${rel} must load search.js`);
   }
 
-  // Top pages (ja + en) must embed valid schema:Dataset JSON-LD
+  // Top pages (ja + en) must embed valid schema:Dataset JSON-LD and 3 Use Cases cards
   for (const rel of ['index.html', join('en', 'index.html')]) {
     const html = readFileSync(join(DIST_DIR, rel), 'utf8');
+    assert.ok(html.includes('id="use-cases-heading"'), `dist/${rel} must include use-cases-heading`);
+    const ucCount = (html.match(/data-use-case="/g) ?? []).length;
+    assert.equal(ucCount, 3, `dist/${rel} must include 3 use case cards, found ${ucCount}`);
+    assert.ok(html.includes('/sparql?query='), `dist/${rel} use cases must deep-link to /sparql?query=`);
     const ldMatch = html.match(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/i);
     assert.ok(ldMatch, `dist/${rel} must embed schema:Dataset JSON-LD`);
     const ld = JSON.parse(ldMatch[1]);
@@ -528,6 +542,19 @@ function main() {
     assert.ok(/<meta\s+name="description"\s+content="[^"]{10,}"/.test(html), `dist/${rel} missing meta description`);
     assert.ok(html.includes(`<meta property="og:image" content="${expectedOgImg}"`), `dist/${rel} missing og:image ${expectedOgImg}`);
     assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image"'), `dist/${rel} missing twitter:card`);
+  }
+
+  // Dedicated Use Cases pages (ja + en): index + 3 standalone pages + bundled Wikidata thumbnails
+  for (const prefix of ['', 'en']) {
+    const pCross = readFileSync(join(DIST_DIR, prefix, 'use-cases', 'cross-work.html'), 'utf8');
+    assert.ok(pCross.includes('id="cross-work"') && pCross.includes('/sparql?query='), `Missing cross-work content in ${prefix}/use-cases/cross-work.html`);
+    const pHyak = readFileSync(join(DIST_DIR, prefix, 'use-cases', 'hyakunin-places.html'), 'utf8');
+    assert.ok(pHyak.includes('id="hyakunin-map"') && pHyak.includes('/img/wikidata/Q2428328.jpg'), `Missing hyakunin-places content in ${prefix}/use-cases/hyakunin-places.html`);
+    const pSuma = readFileSync(join(DIST_DIR, prefix, 'use-cases', 'genji-suma.html'), 'utf8');
+    assert.ok(pSuma.includes('id="genji-suma"') && pSuma.includes('Q6577774'), `Missing genji-suma content in ${prefix}/use-cases/genji-suma.html`);
+  }
+  for (const qid of ['Q2428328', 'Q11513602', 'Q326956', 'Q6923612', 'Q11598373', 'Q1036938', 'Q869037']) {
+    assert.ok(existsSync(join(DIST_DIR, 'img', 'wikidata', `${qid}.jpg`)), `Missing dist/img/wikidata/${qid}.jpg`);
   }
 
   // w3id/.htaccess work rules must cover every work slug in the dataset

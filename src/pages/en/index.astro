@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import UseCasesSection from '../../components/UseCasesSection.astro';
 import '../../styles/top.css';
 import sourcesRaw from '../../../data/build/sources.json';
 import placesRaw from '../../../data/places.json';
@@ -249,7 +250,9 @@ const newsEntries = (await getCollection('news'))
     </div>
   </section>
 
-  <section class="ds-band jt-bleed jt-section" aria-labelledby="sources-heading">
+  <UseCasesSection lang="en" />
+
+  <section class="jt-bleed jt-section jt-section--white" aria-labelledby="sources-heading">
     <div class="ds-container">
       <h2 id="sources-heading" class="ds-section-title">Sources and Data</h2>
 

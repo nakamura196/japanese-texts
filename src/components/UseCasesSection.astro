@@ -1,0 +1,190 @@
+---
+import { SPARQL_EXAMPLES } from '../lib/vocab';
+
+export interface Props {
+  lang: 'ja' | 'en';
+  standalone?: boolean;
+}
+
+const { lang, standalone = false } = Astro.props;
+const isJa = lang === 'ja';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const sparqlBase = isJa ? `${base}/sparql` : `${base}/en/sparql`;
+const useCasesBase = isJa ? `${base}/use-cases` : `${base}/en/use-cases`;
+
+const queryById = (id: string) => {
+  const found = SPARQL_EXAMPLES.find((e) => e.id === id);
+  return found ? `${sparqlBase}?query=${encodeURIComponent(found.query)}` : sparqlBase;
+};
+
+const cases = [
+  {
+    id: 'cross-work',
+    eyebrow: isJa ? '活用例 1 · 作品横断マップ' : 'Use Case 1 · Cross-work map',
+    title: isJa
+      ? '古今和歌集と源氏物語に共通する「歌枕」を地図で比べる'
+      : 'Compare shared literary places across Kokinshū and Tale of Genji',
+    question: isJa
+      ? '単独のデータベースでは分からない「複数作品にまたがる歌枕」を、日本地図と件数バー・Wikidata で比較できます（吉野：古今 21×源氏 3、難波：9×5、逢坂：9×4 など）。'
+      : 'Compare literary places shared across classical works on a Japan map with side-by-side counts and Wikidata links (e.g., Yoshino 21×3, Naniwa 9×5, Ōsaka 9×4).',
+    sources: isJa
+      ? '古今和歌集 × 源氏物語 × 日本のデジタル文学地図 × Wikidata'
+      : 'Kokin wakashū × Tale of Genji × Digital Literary Map × Wikidata',
+    primary: {
+      label: isJa ? '地図とグラフで見る →' : 'View map & chart →',
+      href: `${useCasesBase}/cross-work`,
+    },
+    secondary: {
+      label: isJa ? 'SPARQL で再現' : 'Run SPARQL',
+      href: queryById('cross-work-places'),
+    },
+  },
+  {
+    id: 'multi-hop',
+    eyebrow: isJa ? '活用例 2 · データの自動連携' : 'Use Case 2 · Auto-discovered places',
+    title: isJa
+      ? '百人一首の歌から「歌枕・地図・写真」を自動で見つける'
+      : 'Discover places & Wikidata photos from Ogura Hyakunin Isshu',
+    question: isJa
+      ? '百人一首のデータ自体には場所の情報がありませんが、「古今集の同じ歌」と 1 本の線で結ぶだけで、古今集の先にある文学地図と Wikidata の風景写真まで自動でたどれます（例：7 番「天の原」→ 三笠・春日）。'
+      : 'Hyakunin Isshu has no place annotations of its own, yet linking it to the matching Kokinshū poem automatically surfaces Literary Map coordinates and Wikidata photos (e.g., poem 7 -> Mikasa & Kasuga).',
+    sources: isJa
+      ? '小倉百人一首 × 古今和歌集 × 文学地図 × Wikidata（写真付き）'
+      : 'Ogura Hyakunin Isshu × Kokin wakashū × Literary Map × Wikidata',
+    primary: {
+      label: isJa ? '地図と写真で見る →' : 'View map & photos →',
+      href: `${useCasesBase}/hyakunin-places`,
+    },
+    secondary: {
+      label: isJa ? 'SPARQL で再現' : 'Run SPARQL',
+      href: queryById('ogura-to-wikidata-places'),
+    },
+  },
+  {
+    id: 'multi-org',
+    eyebrow: isJa ? '活用例 3 · 多機関の統合' : 'Use Case 3 · Multi-institution hub',
+    title: isJa
+      ? '源氏物語「須磨」1 帖に 5 機関の本文・画像・教材を束ねる'
+      : 'Unite 5 institutions around a single Genji chapter (Suma)',
+    question: isJa
+      ? '1 つの箇所 URI（genji/chapter/12）を軸に、校異 TEI・与謝野訳 TEI・IIIF Curation・東京学芸大「教科書の中の源氏物語 LOD」・文学地図・Wikidata を横断して参照できます。'
+      : 'Around one passage URI (genji/chapter/12), access Kōi Genji TEI, Yosano TEI, Digital Genji IIIF Curation, Genji in Textbooks LOD, Literary Map spots, and Wikidata.',
+    sources: isJa
+      ? '校異源氏 × デジタル源氏 × 教科書 LOD × 文学地図 × Wikidata'
+      : 'Kōi Genji × Digital Genji × Textbooks LOD × Literary Map × Wikidata',
+    primary: {
+      label: isJa ? '特設ビューで見る →' : 'View hub summary →',
+      href: `${useCasesBase}/genji-suma`,
+    },
+    secondary: {
+      label: isJa ? '須磨のページ' : 'Suma page',
+      href: `${base}/genji/chapter/12`,
+    },
+  },
+];
+---
+
+<section class:list={['jt-bleed', 'jt-section', standalone ? 'jt-section--white' : 'ds-band']} aria-labelledby="use-cases-heading">
+  <div class="ds-container">
+    {!standalone && (
+      <>
+        <h2 id="use-cases-heading" class="ds-section-title">
+          {isJa ? '繋いだからできること（活用例）' : 'What linking enables (Use cases)'}
+        </h2>
+        <p class="jt-use-cases-lead">
+          {isJa
+            ? '単なるリンク集ではなく、別々に構築された複数作品・複数機関の資源を「箇所 URI」で結ぶことで初めて解ける問いを、専用の地図や図で試せます。'
+            : 'More than a list of links: connecting independently built datasets via passage URIs unlocks cross-work and multi-hop visualizations you can explore directly.'}
+        </p>
+      </>
+    )}
+    <div class="jt-use-case-grid">
+      {cases.map((c) => (
+        <article class="ds-card jt-use-case-card" data-use-case={c.id}>
+          <p class="jt-use-case-card__eyebrow">{c.eyebrow}</p>
+          <h3 class="jt-use-case-card__title">{c.title}</h3>
+          <p class="jt-use-case-card__desc">{c.question}</p>
+          <p class="jt-use-case-card__sources">{c.sources}</p>
+          <div class="jt-use-case-card__actions">
+            <a class="ds-btn ds-btn--primary jt-use-case-btn" href={c.primary.href}>
+              {c.primary.label}
+            </a>
+            <a class="ds-btn ds-btn--secondary jt-use-case-btn" href={c.secondary.href}>
+              {c.secondary.label}
+            </a>
+            {c.tertiary && (
+              <a class="ds-btn ds-btn--secondary jt-use-case-btn" href={c.tertiary.href}>
+                {c.tertiary.label}
+              </a>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .jt-use-cases-lead {
+    margin: 0 0 1.25rem;
+    color: var(--ds-muted);
+    max-width: 52rem;
+    line-height: 1.65;
+  }
+  .jt-use-case-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+    gap: 1.25rem;
+  }
+  .jt-use-case-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem 1.35rem;
+    gap: 0.65rem;
+  }
+  .jt-use-case-card__eyebrow {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ds-brand, #0b4f8a);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) .jt-use-case-card__eyebrow {
+      color: var(--ds-accent, #eab308);
+    }
+  }
+  :global(:root.dark) .jt-use-case-card__eyebrow {
+    color: var(--ds-accent, #eab308);
+  }
+  .jt-use-case-card__title {
+    margin: 0;
+    font-size: 1.08rem;
+    line-height: 1.4;
+    color: var(--ds-ink);
+  }
+  .jt-use-case-card__desc {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--ds-ink);
+    flex: 1 1 auto;
+  }
+  .jt-use-case-card__sources {
+    margin: 0.2rem 0 0;
+    padding-top: 0.55rem;
+    border-top: 1px solid var(--ds-border);
+    font-size: 0.8rem;
+    color: var(--ds-muted);
+  }
+  .jt-use-case-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.35rem;
+  }
+  .jt-use-case-btn {
+    font-size: 0.84rem;
+    padding: 0.42rem 0.78rem;
+  }
+</style>

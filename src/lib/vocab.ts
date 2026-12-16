@@ -179,4 +179,64 @@ dlm:poems/5bfc17e1a737...  | jtv:identifies | verified | dlm-numbering+text-matc
 dlm:poems/6150528eb518...  | jtv:identifies | verified | dlm-numbering+text-match
 wakatext:...xml#n406       | jtv:textOf     | verified | tei-l-n`,
   },
+  {
+    id: 'cross-work-places',
+    title: {
+      ja: '4. 古今和歌集と源氏物語に共通する歌枕（＋Wikidata）を横断集計する',
+      en: '4. Find shared literary places (utamakura) across Kokinshū and Tale of Genji with Wikidata',
+    },
+    summary: {
+      ja: '単体の作品データベースでは出せない「複数作品に共通して現れる歌枕」の出現数と Wikidata 項目を 1 クエリで集計します。',
+      en: 'Aggregate literary places appearing in both Kokin wakashū and The Tale of Genji together with their Wikidata URIs in a single query.',
+    },
+    query: `PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX schema: <http://schema.org/>
+PREFIX jtv: <https://w3id.org/japanese-texts/vocab#>
+
+SELECT ?place ?wikidata (COUNT(DISTINCT ?kokin) AS ?kokinCount) (COUNT(DISTINCT ?genji) AS ?genjiCount) WHERE {
+  ?dlmPoem jtv:identifies ?kokin ;
+           jtv:mentionsPlace ?place .
+  ?kokin schema:isPartOf <https://w3id.org/japanese-texts/kokin> .
+  ?genji jtv:mentionsPlace ?place ;
+         schema:isPartOf/schema:isPartOf* <https://w3id.org/japanese-texts/genji> .
+  OPTIONAL { ?place rdfs:seeAlso ?wikidata . }
+}
+GROUP BY ?place ?wikidata
+ORDER BY DESC(?kokinCount) DESC(?genjiCount)
+LIMIT 15`,
+    sampleOutput: `dlm:spots/...ef20 (吉野) | wd:Q1036938  | 21 | 3
+dlm:spots/...ef34 (竜田) | wd:Q11598373 | 12 | 1
+dlm:spots/...ef36 (難波) | wd:Q1075406  |  9 | 5
+dlm:spots/...ef02 (逢坂) | wd:Q10551417 |  9 | 4`,
+  },
+  {
+    id: 'ogura-to-wikidata-places',
+    title: {
+      ja: '5. 百人一首 → 古今集 → 文学地図 → Wikidata を 3 段階で連鎖検索する',
+      en: '5. Traverse 3 datasets: Ogura Hyakunin Isshu -> Kokinshū -> Literary Map -> Wikidata',
+    },
+    summary: {
+      ja: '文学地図と直接リンクを持たない小倉百人一首から、samePoem 経由で古今集・歌枕・Wikidata 項目までデータを複製せずに連鎖取得します。',
+      en: 'Reach Digital Literary Map places and Wikidata entities from Ogura Hyakunin Isshu via samePoem links to Kokinshū without copying data.',
+    },
+    query: `PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX jtv: <https://w3id.org/japanese-texts/vocab#>
+
+SELECT ?ogura ?oguraLabel ?kokin ?place ?wikidata WHERE {
+  ?a a jtv:Assertion ;
+     rdf:subject ?ogura ;
+     rdf:predicate jtv:samePoem ;
+     rdf:object ?kokin .
+  ?ogura rdfs:label ?oguraLabel . FILTER(lang(?oguraLabel) = "ja")
+  ?dlmPoem jtv:identifies ?kokin ;
+           jtv:mentionsPlace ?place .
+  OPTIONAL { ?place rdfs:seeAlso ?wikidata . }
+}
+ORDER BY ?oguraLabel
+LIMIT 15`,
+    sampleOutput: `jt:ogura-hyakunin/poem/7  | 小倉百人一首 7  | jt:kokin/poem/406 | dlm:spots/...ef16 (三笠) | wd:Q2428328
+jt:ogura-hyakunin/poem/17 | 小倉百人一首 17 | jt:kokin/poem/294 | dlm:spots/...ef34 (竜田) | wd:Q11598373
+jt:ogura-hyakunin/poem/31 | 小倉百人一首 31 | jt:kokin/poem/332 | dlm:spots/...ef20 (吉野) | wd:Q1036938`,
+  },
 ];

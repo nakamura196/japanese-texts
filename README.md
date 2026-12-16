@@ -23,9 +23,9 @@ not the site that first published them.
 
 | File | Content |
 |---|---|
-| `japanese-texts.ttl` | 2,062 passages (Kokin wakashū 1,111 poems and 2 prefaces, Ogura hyakunin isshu 100 poems, The Tale of Genji 54 chapters and 795 poems) and 2,638 relations |
+| `japanese-texts.ttl` | 2,062 passages (Kokin wakashū 1,111 poems and 2 prefaces, Ogura hyakunin isshu 100 poems, The Tale of Genji 54 chapters and 795 poems), 2,638 relations, and VoID / DCAT dataset & linkset metadata (38,725 triples, 8 `void:Linkset`s) |
 | `vocab.ttl` | The vocabulary (`jtv:`): `Passage`, `samePoem`, `textOf`, `identifies`, `commentaryOn`, `mentionsPlace`, `Assertion` |
-| `shapes.ttl` | W3C SHACL application profile (`DatasetShape`, `PassageShape`, `AssertionShape`), validated against `japanese-texts.ttl` with `pyshacl` |
+| `shapes.ttl` | W3C SHACL application profile (`DatasetShape`, `LinksetShape`, `WorkShape`, `PassageShape`, `AssertionShape` + SHACL-SPARQL invariants), validated against `japanese-texts.ttl` with `pyshacl` (`meta_shacl=True`, 15 negative tests) |
 | SPARQL endpoint | `https://dydra.com/ut-digital-archives/japanese-texts/sparql` (browser UI at `/sparql`, synced via `scripts/sync-dydra.zsh`) |
 
 - A passage is not described again where others already describe it. Kokinshū poems point to Japan Search's
@@ -45,9 +45,9 @@ not the site that first published them.
 - Japan Search (https://jpsearch.go.jp/), 国文学研究資料館 二十一代集 — linked by URI only
 - LinkData 小倉百人一首かるたデータ (https://linkdata.org/work/rdf1s6834i) — linked by URI only
 - 校異源氏物語テキストデータベース TEI (https://kouigenjimonogatari.github.io/), CC BY 4.0 — `textOf` anchors for Tale of Genji chapters and poems
-- デジタル源氏物語 / Digital Genji (https://genji.dl.itc.u-tokyo.ac.jp/) — `seeAlso` chapter viewer links
+- デジタル源氏物語 / Digital Genji (https://genji.lib.u-tokyo.ac.jp/) — `seeAlso` links for all 54 chapters (parallel text viewer, IIIF Curation, and Yosano Akiko translation TEI)
 - 教科書の中の源氏物語 LOD (Tokyo Gakugei University Library, https://linkdata.org/work/rdf1s10294i), CC BY 3.0 — `sameAs` chapter links
-- Wikidata (https://www.wikidata.org/), CC0 1.0 — `sameAs` links for the 3 works and 52 Genji chapters (`seeAlso` to Q11616716 for chapters 34–35 Wakana)
+- Wikidata (https://www.wikidata.org/), CC0 1.0 — `sameAs` links for the 3 works and 52 Genji chapters (`seeAlso` to Q11616716 for chapters 34–35 Wakana), plus `seeAlso` links for 49 verified utamakura places (`dlm-spot`)
 - The same-poem and commentary relations: くらべて読む古典籍 (https://ab.ldas.jp/na-kamura-1263/shohon)
 
 ## Text sources

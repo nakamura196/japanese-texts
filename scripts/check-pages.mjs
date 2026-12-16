@@ -557,6 +557,29 @@ function main() {
     assert.ok(existsSync(join(DIST_DIR, 'img', 'wikidata', `${qid}.jpg`)), `Missing dist/img/wikidata/${qid}.jpg`);
   }
 
+  // Interactive MapLibre places pages (ja + en) with rekichizu default + static SVG fallback
+  for (const rel of ['places.html', join('en', 'places.html')]) {
+    const html = readFileSync(join(DIST_DIR, rel), 'utf8');
+    assert.ok(html.includes('data-places-map'), `dist/${rel} missing data-places-map`);
+    assert.ok(html.includes('data-maplibre-canvas'), `dist/${rel} missing data-maplibre-canvas`);
+    assert.ok(html.includes('data-static-svg-wrap') && html.includes('class="places-map__svg"'), `dist/${rel} missing static SVG fallback`);
+    for (const layerId of ['rekichizu', 'gsi-pale', 'gsi-photo', 'osm', 'svg']) {
+      assert.ok(html.includes(`data-map-layer="${layerId}"`), `dist/${rel} missing layer button ${layerId}`);
+    }
+    for (const viewId of ['japan', 'kinki']) {
+      assert.ok(html.includes(`data-map-view="${viewId}"`), `dist/${rel} missing view button ${viewId}`);
+    }
+    assert.ok(html.includes('https://rekichizu.jp/'), `dist/${rel} missing Rekichizu attribution link`);
+    const jsonMatch = html.match(/<script[^>]+id="places-map-data"[^>]*>([\s\S]*?)<\/script>/);
+    assert.ok(jsonMatch, `dist/${rel} missing places-map-data JSON payload`);
+    const payload = JSON.parse(jsonMatch[1]);
+    assert.ok(Array.isArray(payload.places) && payload.places.length >= 50, `dist/${rel} expected >=50 places in payload`);
+    for (const p of payload.places) {
+      assert.ok(typeof p.lat === 'number' && typeof p.lon === 'number', `dist/${rel} invalid coords for ${p.id}`);
+      assert.ok(p.count > 0 && Array.isArray(p.passages) && p.passages.length > 0, `dist/${rel} missing passages for ${p.id}`);
+    }
+  }
+
   // w3id/.htaccess work rules must cover every work slug in the dataset
   assertW3idRulesCoverWorks(workSlugs);
 

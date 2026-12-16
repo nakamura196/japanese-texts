@@ -1,0 +1,619 @@
+---
+import type { Lang, PlaceEntry } from '../lib/places-map';
+
+interface Props {
+  lang: Lang;
+  base: string;
+  places: PlaceEntry[];
+  svgHtml: string;
+}
+
+const { lang, base, places, svgHtml } = Astro.props;
+const isJa = lang === 'ja';
+
+const mapPayload = {
+  lang,
+  base,
+  places: places.map((p) => ({
+    id: p.anchorId,
+    label: p.label[lang],
+    altLabel: p.label[isJa ? 'en' : 'ja'],
+    lat: p.lat,
+    lon: p.lon,
+    iri: p.iri,
+    count: p.passages.length,
+    passages: p.passages.slice(0, 6).map((item) => ({
+      path: `${base}/${item.path}`,
+      label: item.label[lang],
+    })),
+  })),
+};
+
+const safeJson = JSON.stringify(mapPayload).replace(/</g, '\\u003c');
+
+const layers = [
+  { id: 'rekichizu', label: isJa ? 'れきちず' : 'Rekichizu' },
+  { id: 'gsi-pale', label: isJa ? '地理院淡色' : 'GSI Pale' },
+  { id: 'gsi-photo', label: isJa ? '地理院写真' : 'GSI Aerial' },
+  { id: 'osm', label: isJa ? '標準地図' : 'Standard' },
+  { id: 'svg', label: isJa ? '簡略図 (SVG)' : 'Static SVG' },
+] as const;
+---
+
+<div class="places-map-shell" data-places-map data-lang={lang}>
+  <div class="places-map-toolbar" role="toolbar" aria-label={isJa ? '地図の操作' : 'Map controls'}>
+    <div class="places-map-toolbar__group" role="group" aria-label={isJa ? 'ベースマップ切替' : 'Base map layer'}>
+      <span class="places-map-toolbar__label">{isJa ? '背景:' : 'Layer:'}</span>
+      {layers.map((layer, idx) => (
+        <button
+          type="button"
+          class:list={['places-map-btn', idx === 0 && 'is-active']}
+          data-map-layer={layer.id}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+        >
+          {layer.label}
+        </button>
+      ))}
+    </div>
+    <div class="places-map-toolbar__group" role="group" aria-label={isJa ? '表示範囲の移動' : 'Quick zoom'}>
+      <span class="places-map-toolbar__label">{isJa ? '範囲:' : 'View:'}</span>
+      <button type="button" class="places-map-btn" data-map-view="japan">
+        {isJa ? '全国' : 'All Japan'}
+      </button>
+      <button type="button" class="places-map-btn" data-map-view="kinki">
+        {isJa ? '畿内（京都・奈良・大阪）' : 'Kinki (Kyoto · Nara · Osaka)'}
+      </button>
+    </div>
+  </div>
+
+  <div class="places-map-stage">
+    <div
+      class="places-map-canvas"
+      data-maplibre-canvas
+      role="region"
+      aria-label={isJa ? '拡大・縮小できる日本地図' : 'Interactive map of Japan'}
+    ></div>
+
+    <div class="places-map__svg-wrap" data-static-svg-wrap>
+      <Fragment set:html={svgHtml} />
+    </div>
+  </div>
+
+  <div class="places-map-meta">
+    <p class="places-map__caption">
+      {isJa
+        ? '点の大きさは結び付いた箇所の件数を表します。ドラッグで移動、ホイールや右上の ＋／－ で拡大・縮小、点をクリックすると関連する歌・帖を開けます。'
+        : 'Dot size reflects the number of linked passages. Drag to pan, zoom with the wheel or +/− controls, and click any dot to inspect linked passages.'}
+    </p>
+    <p class="places-map__layer-credit" data-rekichizu-credit>
+      {isJa ? 'ベースマップ: ' : 'Base map: '}
+      <a href="https://rekichizu.jp/" target="_blank" rel="noopener noreferrer">れきちず</a>
+      {' '}(CC BY-NC-ND 4.0)
+    </p>
+  </div>
+
+  <script is:inline type="application/json" id="places-map-data" set:html={safeJson} />
+</div>
+
+<script>
+  import * as maplibregl from 'maplibre-gl';
+  import 'maplibre-gl/dist/maplibre-gl.css';
+  import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+
+  maplibregl.setWorkerUrl(workerUrl);
+
+  interface PayloadPassage {
+    path: string;
+    label: string;
+  }
+
+  interface PayloadPlace {
+    id: string;
+    label: string;
+    altLabel: string;
+    lat: number;
+    lon: number;
+    iri: string;
+    count: number;
+    passages: PayloadPassage[];
+  }
+
+  interface MapPayload {
+    lang: 'ja' | 'en';
+    base: string;
+    places: PayloadPlace[];
+  }
+
+  type LayerId = 'rekichizu' | 'gsi-pale' | 'gsi-photo' | 'osm' | 'svg';
+
+  function rasterStyle(id: string, tiles: string[], attribution: string, maxzoom = 18): maplibregl.StyleSpecification {
+    return {
+      version: 8,
+      sources: {
+        [id]: {
+          type: 'raster',
+          tiles,
+          tileSize: 256,
+          attribution,
+          maxzoom,
+        },
+      },
+      layers: [{ id, type: 'raster', source: id }],
+    };
+  }
+
+  function esc(s: string): string {
+    return s
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function buildStyles(lang: 'ja' | 'en'): Record<Exclude<LayerId, 'svg'>, string | maplibregl.StyleSpecification> {
+    const gsiCredit =
+      lang === 'ja'
+        ? '<a href="https://maps.gsi.go.jp/" target="_blank" rel="noopener noreferrer">国土地理院</a>'
+        : '<a href="https://maps.gsi.go.jp/" target="_blank" rel="noopener noreferrer">GSI Japan</a>';
+    return {
+      rekichizu: 'https://mierune.github.io/rekichizu-style/styles/street/style.json',
+      'gsi-pale': rasterStyle('gsi-pale', ['https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png'], gsiCredit),
+      'gsi-photo': rasterStyle(
+        'gsi-photo',
+        ['https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg'],
+        gsiCredit
+      ),
+      osm:
+        lang === 'ja'
+          ? 'https://tile.openstreetmap.jp/styles/osm-bright-ja/style.json'
+          : 'https://tiles.openfreemap.org/styles/liberty',
+    };
+  }
+
+  function buildGeoJson(places: PayloadPlace[]) {
+    return {
+      type: 'FeatureCollection' as const,
+      features: places.map((p) => ({
+        type: 'Feature' as const,
+        geometry: {
+          type: 'Point' as const,
+          coordinates: [p.lon, p.lat],
+        },
+        properties: {
+          id: p.id,
+          label: p.label,
+          altLabel: p.altLabel,
+          count: p.count,
+        },
+      })),
+    };
+  }
+
+  function computeBounds(places: PayloadPlace[]): [[number, number], [number, number]] {
+    let w = places[0].lon;
+    let e = places[0].lon;
+    let s = places[0].lat;
+    let n = places[0].lat;
+    for (const p of places) {
+      if (p.lon < w) w = p.lon;
+      if (p.lon > e) e = p.lon;
+      if (p.lat < s) s = p.lat;
+      if (p.lat > n) n = p.lat;
+    }
+    return [
+      [w, s],
+      [e, n],
+    ];
+  }
+
+  function buildPopupHtml(place: PayloadPlace, lang: 'ja' | 'en'): string {
+    const isJa = lang === 'ja';
+    const countText = isJa ? `${place.count} 件` : `${place.count} ${place.count === 1 ? 'passage' : 'passages'}`;
+    const items = place.passages
+      .map((item) => `<li><a href="${esc(item.path)}">${esc(item.label)}</a></li>`)
+      .join('');
+    const remaining = place.count - place.passages.length;
+    const moreLine =
+      remaining > 0
+        ? `<li class="places-popup__more"><a href="#${esc(place.id)}">${
+            isJa ? `ほか ${remaining} 件（下のカードで一覧）` : `+ ${remaining} more (view card below)`
+          }</a></li>`
+        : '';
+
+    return `
+      <div class="places-popup">
+        <div class="places-popup__head">
+          <strong class="places-popup__title">${esc(place.label)}</strong>
+          <span class="places-popup__count">${esc(countText)}</span>
+        </div>
+        <div class="places-popup__alt">${esc(place.altLabel)}</div>
+        <ul class="places-popup__list">${items}${moreLine}</ul>
+        <div class="places-popup__links">
+          <a href="#${esc(place.id)}">${isJa ? '下のカードを見る' : 'Jump to card'}</a>
+          <a href="${esc(place.iri)}" target="_blank" rel="noopener noreferrer">${
+            isJa ? '文学地図 ↗' : 'Literary Map ↗'
+          }</a>
+        </div>
+      </div>
+    `;
+  }
+
+  function initPlacesMap() {
+    const shell = document.querySelector<HTMLElement>('[data-places-map]');
+    const dataEl = document.getElementById('places-map-data');
+    if (!shell || !dataEl?.textContent) return;
+
+    const payload = JSON.parse(dataEl.textContent) as MapPayload;
+    if (!payload.places.length) return;
+
+    const canvas = shell.querySelector<HTMLElement>('[data-maplibre-canvas]');
+    const svgWrap = shell.querySelector<HTMLElement>('[data-static-svg-wrap]');
+    const rekichizuCredit = shell.querySelector<HTMLElement>('[data-rekichizu-credit]');
+    const layerBtns = Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-map-layer]'));
+    const viewBtns = Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-map-view]'));
+    if (!canvas || !svgWrap) return;
+
+    const placeById = new Map(payload.places.map((p) => [p.id, p]));
+    const styles = buildStyles(payload.lang);
+    const geojson = buildGeoJson(payload.places);
+    const allBounds = computeBounds(payload.places);
+
+    let activeLayer: LayerId = 'rekichizu';
+    let map: maplibregl.Map | null = null;
+    let activePopup: maplibregl.Popup | null = null;
+    let hoverPopup: maplibregl.Popup | null = null;
+
+    function syncToolbar() {
+      for (const btn of layerBtns) {
+        const isOn = btn.dataset.mapLayer === activeLayer;
+        btn.classList.toggle('is-active', isOn);
+        btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+      }
+      const isSvg = activeLayer === 'svg';
+      canvas!.hidden = isSvg;
+      svgWrap!.hidden = !isSvg;
+      for (const btn of viewBtns) {
+        btn.disabled = isSvg;
+      }
+      if (rekichizuCredit) {
+        rekichizuCredit.hidden = activeLayer !== 'rekichizu';
+      }
+    }
+
+    function addPlacesLayers(m: maplibregl.Map) {
+      if (m.getSource('places')) return;
+      m.addSource('places', {
+        type: 'geojson',
+        data: geojson,
+      });
+
+      m.addLayer({
+        id: 'places-circles',
+        type: 'circle',
+        source: 'places',
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['get', 'count'], 1, 6, 5, 9.5, 12, 13.5, 25, 18],
+          'circle-color': '#b91c1c',
+          'circle-opacity': 0.84,
+          'circle-stroke-color': '#ffffff',
+          'circle-stroke-width': 1.75,
+        },
+      });
+    }
+
+    function openPlacePopup(place: PayloadPlace) {
+      if (!map) return;
+      hoverPopup?.remove();
+      activePopup?.remove();
+      activePopup = new maplibregl.Popup({ maxWidth: '300px', offset: 12 })
+        .setLngLat([place.lon, place.lat])
+        .setHTML(buildPopupHtml(place, payload.lang))
+        .addTo(map);
+    }
+
+    try {
+      canvas.hidden = false;
+      svgWrap.hidden = true;
+      shell.classList.add('is-enhanced');
+
+      map = new maplibregl.Map({
+        container: canvas,
+        style: styles.rekichizu,
+        center: [136.5, 35.8],
+        zoom: 5.3,
+        maxBounds: [
+          [120, 22],
+          [154, 48],
+        ],
+      });
+
+      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: 'metric' }), 'bottom-left');
+
+      map.on('style.load', () => {
+        if (map) addPlacesLayers(map);
+      });
+
+      map.once('load', () => {
+        map?.fitBounds(allBounds, { padding: 48, maxZoom: 8, duration: 0 });
+      });
+
+      map.on('mouseenter', 'places-circles', (e) => {
+        if (!map) return;
+        map.getCanvas().style.cursor = 'pointer';
+        const feat = e.features?.[0];
+        const id = feat?.properties?.id as string | undefined;
+        const place = id ? placeById.get(id) : undefined;
+        if (!place) return;
+        const countLabel =
+          payload.lang === 'ja' ? `${place.count} 件` : `${place.count}`;
+        hoverPopup?.remove();
+        hoverPopup = new maplibregl.Popup({
+          closeButton: false,
+          closeOnClick: false,
+          offset: 10,
+          className: 'places-hover-popup',
+        })
+          .setLngLat([place.lon, place.lat])
+          .setHTML(`<strong>${esc(place.label)}</strong> <span>(${esc(countLabel)})</span>`)
+          .addTo(map);
+      });
+
+      map.on('mouseleave', 'places-circles', () => {
+        if (!map) return;
+        map.getCanvas().style.cursor = '';
+        hoverPopup?.remove();
+        hoverPopup = null;
+      });
+
+      map.on('click', 'places-circles', (e) => {
+        const feat = e.features?.[0];
+        const id = feat?.properties?.id as string | undefined;
+        const place = id ? placeById.get(id) : undefined;
+        if (!place) return;
+        openPlacePopup(place);
+      });
+
+      syncToolbar();
+    } catch {
+      activeLayer = 'svg';
+      syncToolbar();
+      return;
+    }
+
+    for (const btn of layerBtns) {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.mapLayer as LayerId | undefined;
+        if (!next || next === activeLayer) return;
+        const wasSvg = activeLayer === 'svg';
+        activeLayer = next;
+        syncToolbar();
+        if (next !== 'svg' && map) {
+          if (wasSvg) map.resize();
+          map.setStyle(styles[next]);
+        }
+      });
+    }
+
+    for (const btn of viewBtns) {
+      btn.addEventListener('click', () => {
+        if (!map || activeLayer === 'svg') return;
+        if (btn.dataset.mapView === 'japan') {
+          map.fitBounds(allBounds, { padding: 48, maxZoom: 8, duration: 600 });
+        } else if (btn.dataset.mapView === 'kinki') {
+          map.flyTo({ center: [135.72, 34.68], zoom: 9.1, duration: 700 });
+        }
+      });
+    }
+
+    // Card "Show on map" links smoothly fly to that place and open its popup
+    document.querySelectorAll<HTMLAnchorElement>('[data-fly-to-place]').forEach((link) => {
+      link.addEventListener('click', (ev) => {
+        const id = link.dataset.flyToPlace;
+        const place = id ? placeById.get(id) : undefined;
+        if (!place || !map) return;
+        ev.preventDefault();
+        if (activeLayer === 'svg') {
+          activeLayer = 'rekichizu';
+          syncToolbar();
+          map.resize();
+        }
+        document.getElementById('places-map')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        map.flyTo({ center: [place.lon, place.lat], zoom: 10.5, duration: 700 });
+        openPlacePopup(place);
+      });
+    });
+  }
+
+  initPlacesMap();
+</script>
+
+<style>
+  .places-map-shell {
+    margin: 0;
+  }
+
+  .places-map-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .places-map-toolbar__group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .places-map-toolbar__label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ds-fg-muted);
+    margin-right: 0.125rem;
+  }
+
+  .places-map-btn {
+    appearance: none;
+    font-family: var(--ds-font-sans);
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    padding: 0.32rem 0.65rem;
+    border-radius: calc(var(--ds-radius) * 0.6);
+    border: 1px solid var(--ds-border);
+    background: var(--ds-surface);
+    color: var(--ds-fg);
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .places-map-btn:hover:not(:disabled) {
+    border-color: var(--ds-primary);
+    background: var(--ds-surface-2);
+  }
+
+  .places-map-btn.is-active {
+    background: var(--ds-primary);
+    border-color: var(--ds-primary);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .places-map-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .places-map-stage {
+    position: relative;
+  }
+
+  .places-map-canvas {
+    width: 100%;
+    height: min(68vh, 560px);
+    min-height: 380px;
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius);
+    overflow: hidden;
+    background: var(--ds-surface-2);
+  }
+
+  /* Without JS, hide empty canvas and toolbar, show static SVG */
+  .places-map-shell:not(.is-enhanced) .places-map-canvas,
+  .places-map-shell:not(.is-enhanced) .places-map-toolbar,
+  .places-map-shell:not(.is-enhanced) .places-map__layer-credit {
+    display: none;
+  }
+
+  .places-map-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    margin-top: 0.625rem;
+  }
+
+  .places-map__caption,
+  .places-map__layer-credit {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--ds-fg-muted);
+  }
+
+  .places-map__layer-credit {
+    font-size: 0.8125rem;
+  }
+
+  /* MapLibre popup styling (always light card for readability on maps) */
+  :global(.maplibregl-popup-content) {
+    padding: 0.75rem 0.875rem;
+    border-radius: 8px;
+    color: #1c1917;
+    font-family: var(--ds-font-sans);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  }
+
+  :global(.places-hover-popup .maplibregl-popup-content) {
+    padding: 0.3rem 0.55rem;
+    font-size: 0.8125rem;
+  }
+
+  :global(.places-popup__head) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-right: 1rem;
+  }
+
+  :global(.places-popup__title) {
+    font-size: 0.9375rem;
+    color: #111827;
+  }
+
+  :global(.places-popup__count) {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #991b1b;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 999px;
+    padding: 0.05rem 0.45rem;
+    white-space: nowrap;
+  }
+
+  :global(.places-popup__alt) {
+    font-size: 0.75rem;
+    color: #57534e;
+    margin-top: 0.1rem;
+  }
+
+  :global(.places-popup__list) {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    max-height: 195px;
+    overflow-y: auto;
+    font-size: 0.8125rem;
+  }
+
+  :global(.places-popup__list a) {
+    color: #0b4f8a;
+    text-decoration: none;
+  }
+
+  :global(.places-popup__list a:hover) {
+    text-decoration: underline;
+  }
+
+  :global(.places-popup__more a) {
+    color: #57534e;
+    font-size: 0.75rem;
+  }
+
+  :global(.places-popup__links) {
+    margin-top: 0.55rem;
+    padding-top: 0.45rem;
+    border-top: 1px solid #e7e5e4;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  :global(.places-popup__links a) {
+    color: #0b4f8a;
+    text-decoration: none;
+  }
+
+  :global(.places-popup__links a:hover) {
+    text-decoration: underline;
+  }
+</style>

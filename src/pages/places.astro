@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import PlacesMap from '../components/PlacesMap.astro';
 import { loadPlacesDataset, renderPlacesMapSvg } from '../lib/places-map';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -20,7 +21,7 @@ function formatCoords(lat: number, lon: number): string {
   <h1 class="ds-page-title">場所</h1>
   <p class="ds-lead places-intro">
     日本のデジタル文学地図の {dataset.places.length} か所を、関連する {dataset.uniquePassages}{' '}
-    箇所（場所へのリンク計 {dataset.totalLinks} 件）とともに地図と一覧で示しています。地図上の点を選ぶと、下の該当する場所カードへ移動します。
+    箇所（場所へのリンク計 {dataset.totalLinks} 件）とともに地図と一覧で示しています。地図は拡大・縮小や背景（れきちず・地理院地図・標準地図・簡略図）の切替ができ、点を選ぶと関連する歌・帖を開けます。
   </p>
 
   <section class="ds-block" id="places-map" aria-labelledby="map-heading">
@@ -29,10 +30,7 @@ function formatCoords(lat: number, lon: number): string {
       <span class="ds-count">{dataset.places.length} 件</span>
     </div>
     <figure class="places-map__figure">
-      <Fragment set:html={mapSvg} />
-      <figcaption class="places-map__caption">
-        点の大きさは結び付いた箇所の件数を表します。Natural Earth 1:50m の海岸線と日本のデジタル文学地図の座標からビルド時に静的に生成しています。
-      </figcaption>
+      <PlacesMap lang="ja" base={base} places={dataset.places} svgHtml={mapSvg} />
     </figure>
   </section>
 
@@ -65,8 +63,8 @@ function formatCoords(lat: number, lon: number): string {
             <a class="place-card__external" href={place.iri}>
               日本のデジタル文学地図のページ
             </a>
-            <a class="place-card__top" href="#places-map">
-              地図へ戻る
+            <a class="place-card__top" href="#places-map" data-fly-to-place={place.anchorId}>
+              地図で見る
             </a>
           </footer>
         </article>
@@ -80,7 +78,13 @@ function formatCoords(lat: number, lon: number): string {
     </div>
     <ul class="places-attribution">
       <li>
-        地図の輪郭:{' '}
+        ベースマップ:{' '}
+        <a href="https://rekichizu.jp/" target="_blank" rel="noopener noreferrer">れきちず</a>（CC BY-NC-ND 4.0）、
+        <a href="https://maps.gsi.go.jp/" target="_blank" rel="noopener noreferrer">国土地理院</a>、
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>
+      </li>
+      <li>
+        簡略図（SVG）の輪郭:{' '}
         <a href={dataset.outlineSource.url}>{dataset.outlineSource.name}</a>（{dataset.outlineSource.licence}）
       </li>
       <li>

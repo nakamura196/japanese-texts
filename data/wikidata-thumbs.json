@@ -88,5 +88,35 @@
     "licence": "CC BY-SA 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Matsushima_miyagi_z.JPG"
+  },
+  "Q1155010": {
+    "qid": "Q1155010",
+    "ja": "須磨",
+    "en": "Suma",
+    "file": "img/wikidata/Q1155010.jpg",
+    "artist": "663highland",
+    "licence": "CC BY 2.5",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.5",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Sumaura_sanjo_amusement_park05_1920.jpg"
+  },
+  "Q11664332": {
+    "qid": "Q11664332",
+    "ja": "音羽山",
+    "en": "Mount Otowa",
+    "file": "img/wikidata/Q11664332.jpg",
+    "artist": "Haruno Akiha",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Otowayama_Shiga_Side.jpg"
+  },
+  "Q39231": {
+    "qid": "Q39231",
+    "ja": "富士山",
+    "en": "Mount Fuji",
+    "file": "img/wikidata/Q39231.jpg",
+    "artist": "名古屋太郎, (edited by Hannes_24)",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Kodaki_fuji_frm_shojinko_refurb.jpg"
   }
 }

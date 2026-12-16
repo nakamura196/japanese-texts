@@ -422,6 +422,8 @@ function main() {
       html.includes('data-sparql-share'),
       `dist/${rel} must include the Copy query URL button`
     );
+    const presetCount = (html.match(/data-sparql-preset/g) ?? []).length;
+    assert.ok(presetCount >= 5, `dist/${rel} must have >= 5 SPARQL presets, found ${presetCount}`);
     const sScripts = html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? [];
     assert.equal(sScripts.length, 2, `dist/${rel} must contain only theme.js and sparql.js`);
     assert.ok(
@@ -460,9 +462,13 @@ function main() {
     assert.ok(html.includes('/search.js'), `dist/${rel} must load search.js`);
   }
 
-  // Top pages (ja + en) must embed valid schema:Dataset JSON-LD
+  // Top pages (ja + en) must embed valid schema:Dataset JSON-LD and 3 Use Cases cards
   for (const rel of ['index.html', join('en', 'index.html')]) {
     const html = readFileSync(join(DIST_DIR, rel), 'utf8');
+    assert.ok(html.includes('id="use-cases-heading"'), `dist/${rel} must include use-cases-heading`);
+    const ucCount = (html.match(/data-use-case="/g) ?? []).length;
+    assert.equal(ucCount, 3, `dist/${rel} must include 3 use case cards, found ${ucCount}`);
+    assert.ok(html.includes('/sparql?query='), `dist/${rel} use cases must deep-link to /sparql?query=`);
     const ldMatch = html.match(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/i);
     assert.ok(ldMatch, `dist/${rel} must embed schema:Dataset JSON-LD`);
     const ld = JSON.parse(ldMatch[1]);

@@ -580,6 +580,12 @@ function main() {
     }
   }
 
+  // Walkthrough YouTube video embeds on top pages (ja + en)
+  const jaTopHtml = readFileSync(join(DIST_DIR, 'index.html'), 'utf8');
+  assert.ok(jaTopHtml.includes('https://www.youtube-nocookie.com/embed/xHPKP1c785M'), 'dist/index.html missing ja walkthrough YouTube embed');
+  const enTopHtml = readFileSync(join(DIST_DIR, 'en', 'index.html'), 'utf8');
+  assert.ok(enTopHtml.includes('https://www.youtube-nocookie.com/embed/0VEvXzJFu8I'), 'dist/en/index.html missing en walkthrough YouTube embed');
+
   // w3id/.htaccess work rules must cover every work slug in the dataset
   assertW3idRulesCoverWorks(workSlugs);
 

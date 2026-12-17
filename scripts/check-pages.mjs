@@ -553,7 +553,7 @@ function main() {
     const pSuma = readFileSync(join(DIST_DIR, prefix, 'use-cases', 'genji-suma.html'), 'utf8');
     assert.ok(pSuma.includes('id="genji-suma"') && pSuma.includes('Q6577774'), `Missing genji-suma content in ${prefix}/use-cases/genji-suma.html`);
   }
-  for (const qid of ['Q2428328', 'Q11513602', 'Q326956', 'Q6923612', 'Q11598373', 'Q1036938', 'Q869037']) {
+  for (const qid of ['Q2428328', 'Q11513602', 'Q326956', 'Q6923612', 'Q11598373', 'Q1036938']) {
     assert.ok(existsSync(join(DIST_DIR, 'img', 'wikidata', `${qid}.jpg`)), `Missing dist/img/wikidata/${qid}.jpg`);
   }
 

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import UseCasesSection from '../components/UseCasesSection.astro';
+import WalkthroughVideo from '../components/WalkthroughVideo.astro';
 import '../styles/top.css';
 import sourcesRaw from '../../data/build/sources.json';
 import placesRaw from '../../data/places.json';
@@ -233,6 +234,8 @@ const newsEntries = (await getCollection('news'))
   </section>
 
   <UseCasesSection lang="ja" />
+
+  <WalkthroughVideo lang="ja" videoId="xHPKP1c785M" />
 
   <section class="jt-bleed jt-section jt-section--white" aria-labelledby="sources-heading">
     <div class="ds-container">

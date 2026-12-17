@@ -135,8 +135,8 @@ LIMIT 5`,
       en: '2. Retrieve external links and Literary Map places for Genji chapter 12 (Suma)',
     },
     summary: {
-      ja: '1 つの巻 URI（genji/chapter/12）から、デジタル源氏物語・教科書の中の源氏物語 LOD・日本のデジタル文学地図の 7 地点（計 9 件）を一度に辿れます。',
-      en: 'From one chapter URI (genji/chapter/12), traverse Digital Genji, The Tale of Genji in Textbooks LOD, and 7 spots in the Digital Literary Map of Japan (9 rows total).',
+      ja: '1 つの巻 URI（genji/chapter/12）から、デジタル源氏物語（並列ビューア・IIIF Curation・与謝野晶子訳 TEI）・教科書の中の源氏物語 LOD・Wikidata・日本のデジタル文学地図の 7 地点（計 12 件）を一度に辿れます。',
+      en: 'From one chapter URI (genji/chapter/12), traverse Digital Genji (parallel viewer, IIIF Curation, Yosano TEI), The Tale of Genji in Textbooks LOD, Wikidata, and 7 spots in the Digital Literary Map of Japan (12 rows total).',
     },
     query: `PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX schema: <http://schema.org/>
@@ -148,9 +148,10 @@ SELECT ?predicate ?target WHERE {
 }
 ORDER BY ?predicate ?target`,
     sampleOutput: `schema:sameAs     | http://linkdata.org/resource/rdf1s10294i#genji_12
-rdfs:seeAlso      | https://tei-eaj.github.io/parallel_text_viewer/app/#/v2?u=.../vol/12/config.json
+schema:sameAs     | http://www.wikidata.org/entity/Q6577774
+rdfs:seeAlso      | https://genji.lib.u-tokyo.ac.jp/data/tei/yosano/12.xml
 jtv:mentionsPlace | https://digital-literary-map-of-japan.github.io/spots/567554d2f61afaaed2aaef01
-... (9 rows total)`,
+... (12 rows total)`,
   },
   {
     id: 'kokin-406',

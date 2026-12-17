@@ -72,17 +72,17 @@ const META: Record<
     },
   },
   'genji-suma': {
-    eyebrow: { ja: '活用例 3 · 多機関の統合ハブ', en: 'Use Case 3 · Multi-institution hub' },
+    eyebrow: { ja: '活用例 3 · 多資源の統合ハブ', en: 'Use Case 3 · Multi-resource hub' },
     title: {
-      ja: '源氏物語「須磨」1 帖に集まる 5 機関の本文・画像・教材・地図',
-      en: 'Five institutions united around a single chapter: Tale of Genji 12 (Suma)',
+      ja: '源氏物語「須磨」1 帖に集まる 5 つの外部資源（本文・画像・教材・地図）',
+      en: 'Five external resources united around a single chapter: Tale of Genji 12 (Suma)',
     },
     pageTitle: {
-      ja: '源氏物語「須磨」5 機関統合ハブ — japanese-texts',
-      en: 'Genji Chapter 12 (Suma) 5-Institution Hub — japanese-texts',
+      ja: '源氏物語「須磨」5 資源統合ハブ — japanese-texts',
+      en: 'Genji Chapter 12 (Suma) 5-Resource Hub — japanese-texts',
     },
     description: {
-      ja: '永続 URI w3id.org/japanese-texts/genji/chapter/12 を軸に、校異源氏 TEI・デジタル源氏（並列ビューア／IIIF Curation／与謝野訳 TEI）・教科書 LOD・文学地図・Wikidata の 5 機関を統合した実例です。',
+      ja: '永続 URI w3id.org/japanese-texts/genji/chapter/12 を軸に、校異源氏 TEI・デジタル源氏（並列ビューア／IIIF Curation／与謝野訳 TEI）・教科書 LOD・文学地図・Wikidata の 5 つの外部資源を統合した実例です。',
       en: 'One persistent URI (w3id.org/japanese-texts/genji/chapter/12) unites Kōi Genji TEI, Digital Genji (viewer, IIIF Curation, Yosano TEI), Textbooks LOD, Literary Map, and Wikidata.',
     },
   },
@@ -268,8 +268,8 @@ const others = ALL_SLUGS.filter((s) => s !== slug);
               <h2 class="jt-how-box__title">{isJa ? 'なぜ百人一首から地図と写真が出てくるのか（仕組み）' : 'Why places and photos appear automatically'}</h2>
               <p class="jt-how-box__text">
                 {isJa
-                  ? '小倉百人一首のデータ自体には場所の情報が無く、日本のデジタル文学地図にも百人一首の番号はありません。しかし japanese-texts で「百人一首 7 番 ＝ 古今和歌集 406 番」という 1 本の対応を置いただけで、古今集の先にある文学地図（緯度経度）と Wikidata（風景写真・多言語情報）が 1 本の鎖として自動連携します。百人一首側へ地図や写真を二重入力・複製する必要はありません。'
-                  : 'Ogura Hyakunin Isshu has no place annotations, and the Digital Literary Map does not index Hyakunin Isshu numbers. Adding a single "same poem" link (e.g., Hyakunin Isshu 7 -> Kokinshū 406) automatically chains into Literary Map coordinates and Wikimedia Commons photos via Wikidata without copying data.'}
+                  ? '小倉百人一首のデータ自体には場所の情報が無く、日本のデジタル文学地図にも百人一首の番号はありません。しかし japanese-texts で「百人一首 7 番 ＝ 古今和歌集 406 番」という 1 本の対応（現状は自動照合候補 proposed の jtv:Assertion として収録）を置いただけで、古今集の先にある文学地図（緯度経度）と Wikidata（風景写真・多言語情報）が 1 本の鎖として自動連携します。百人一首側へ地図や写真を二重入力・複製する必要はありません。'
+                  : 'Ogura Hyakunin Isshu has no place annotations, and the Digital Literary Map does not index Hyakunin Isshu numbers. Adding a single "same poem" link (currently recorded as proposed jtv:Assertion candidates, e.g., Hyakunin Isshu 7 -> Kokinshū 406) automatically chains into Literary Map coordinates and Wikimedia Commons photos via Wikidata without copying data.'}
               </p>
               <div class="jt-how-flow" role="img" aria-label={isJa ? '小倉百人一首 7 番から古今 406 番・文学地図の三笠と春日・Wikidata の若草山と春日山へ繋がる鎖' : 'Chain from Hyakunin Isshu 7 to Kokin 406 to Mikasa/Kasuga to Wikidata photos'}>
                 <span class="jt-how-node jt-how-node--primary">
@@ -415,14 +415,14 @@ const others = ALL_SLUGS.filter((s) => s !== slug);
       )}
 
       {slug === 'genji-suma' && (
-        <section id="genji-suma" class="jt-bleed jt-section jt-section--white" aria-label={isJa ? '源氏物語 須磨 5 機関ハブ' : 'Genji Suma 5-institution hub'}>
+        <section id="genji-suma" class="jt-bleed jt-section jt-section--white" aria-label={isJa ? '源氏物語 須磨 5 資源ハブ' : 'Genji Suma 5-resource hub'}>
           <div class="ds-container">
             <aside class="jt-how-box" aria-label={isJa ? 'この統合ができる仕組み' : 'How this hub works'}>
-              <h2 class="jt-how-box__title">{isJa ? 'なぜ 5 機関の資料が 1 画面に集まるのか（仕組み）' : 'How 5 institutions meet at one URI'}</h2>
+              <h2 class="jt-how-box__title">{isJa ? 'なぜ 5 つの外部資源が 1 画面に集まるのか（仕組み）' : 'How 5 external resources meet at one URI'}</h2>
               <p class="jt-how-box__text">
                 {isJa
-                  ? '本文（TEI）・画像（IIIF）・教材（教科書 LOD）・地理（文学地図）・百科事典（Wikidata）はそれぞれ別の機関・形式で公開されています。写本や個別サイトに依存しない巻単位の永続 URI（w3id.org/japanese-texts/genji/chapter/12）を共通のハブに置くことで、各機関のデータを複製せずに横断参照できます。'
-                  : 'Text (TEI), images (IIIF), textbook metadata (LOD), geography (Literary Map), and encyclopedia entries (Wikidata) live across five separate providers. A work-level persistent chapter URI (w3id.org/japanese-texts/genji/chapter/12) joins them without duplicating any source data.'}
+                  ? '本文（TEI）・画像（IIIF）・教材（教科書 LOD）・地理（文学地図）・知識グラフ（Wikidata）はそれぞれ別のプロジェクトや形式で公開されています。写本や個別サイトに依存しない巻単位の永続 URI（w3id.org/japanese-texts/genji/chapter/12）を共通のハブに置くことで、各資源のデータを複製せずに横断参照できます。'
+                  : 'Text (TEI), images (IIIF), textbook metadata (LOD), geography (Literary Map), and knowledge graph entries (Wikidata) live across five separate resources. A work-level persistent chapter URI (w3id.org/japanese-texts/genji/chapter/12) joins them without duplicating any source data.'}
               </p>
             </aside>
 

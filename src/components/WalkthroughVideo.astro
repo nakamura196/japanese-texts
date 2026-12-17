@@ -1,0 +1,151 @@
+---
+interface Props {
+  lang: 'ja' | 'en';
+  videoId: string;
+}
+
+const { lang, videoId } = Astro.props;
+const isJa = lang === 'ja';
+const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`;
+const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+
+const chapters = isJa
+  ? [
+      { time: '00:00', title: '永続 URI ハブの全体像' },
+      { time: '00:46', title: '作品検索と箇所ページ（Turtle・Musubi 連携）' },
+      { time: '01:43', title: '繋いだからできること（3 つの活用例）' },
+      { time: '03:13', title: 'れきちずと場所の探索（MapLibre・レイヤー切替）' },
+      { time: '04:09', title: 'ネットワーク・公開 SPARQL・語彙と SHACL' },
+    ]
+  : [
+      { time: '00:00', title: 'Overview of the persistent URI hub' },
+      { time: '00:42', title: 'Passage search and detail pages (Turtle & Musubi)' },
+      { time: '01:33', title: 'What linking enables (3 use cases)' },
+      { time: '02:47', title: 'Interactive map with Rekichizu & layer switcher' },
+      { time: '03:34', title: 'Network graph, live SPARQL, and vocabulary / SHACL' },
+    ];
+---
+
+<section id="walkthrough" class="jt-bleed jt-section jt-section--white" aria-labelledby="walkthrough-heading">
+  <div class="ds-container">
+    <h2 id="walkthrough-heading" class="ds-section-title">
+      {isJa ? '使い方動画' : 'Walkthrough Video'}
+    </h2>
+    <p class="ds-muted jt-video-lead">
+      {isJa
+        ? 'サイトの構成、作品横断の活用例、れきちずによる場所探索、公開 SPARQL の実行手順を約 5 分で紹介しています（4K・字幕付き）。'
+        : 'A 4-minute 4K walkthrough covering the URI hub, cross-work use cases, interactive Rekichizu map, network graph, and live SPARQL endpoint.'}
+    </p>
+
+    <div class="jt-video-layout">
+      <div class="jt-video-frame">
+        <iframe
+          src={embedUrl}
+          title={isJa ? 'japanese-texts 使い方動画' : 'japanese-texts Walkthrough Video'}
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        ></iframe>
+      </div>
+
+      <aside class="ds-card jt-video-chapters" aria-label={isJa ? '動画の目次' : 'Video chapters'}>
+        <h3 class="jt-video-chapters__title">{isJa ? '目次' : 'Chapters'}</h3>
+        <ol class="jt-video-chapters__list">
+          {chapters.map((ch) => (
+            <li>
+              <span class="jt-video-chapters__time">{ch.time}</span>
+              <span>{ch.title}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="jt-video-chapters__link">
+          <a href={watchUrl} target="_blank" rel="noopener noreferrer">
+            {isJa ? 'YouTube で開く ↗' : 'Watch on YouTube ↗'}
+          </a>
+        </p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .jt-video-lead {
+    margin: 0.5rem 0 1.25rem;
+  }
+
+  .jt-video-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .jt-video-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--ds-radius);
+    overflow: hidden;
+    border: 1px solid var(--ds-border);
+    background: #0f172a;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+
+  .jt-video-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .jt-video-chapters {
+    padding: 1.125rem 1.25rem;
+  }
+
+  .jt-video-chapters__title {
+    margin: 0 0 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--ds-fg);
+  }
+
+  .jt-video-chapters__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .jt-video-chapters__list li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 0.5rem;
+    align-items: baseline;
+  }
+
+  .jt-video-chapters__time {
+    font-family: var(--ds-font-mono);
+    font-size: 0.8125rem;
+    color: var(--ds-primary);
+    font-weight: 600;
+  }
+
+  .jt-video-chapters__link {
+    margin: 1rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--ds-border);
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 860px) {
+    .jt-video-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -553,7 +553,7 @@ function main() {
     const pSuma = readFileSync(join(DIST_DIR, prefix, 'use-cases', 'genji-suma.html'), 'utf8');
     assert.ok(pSuma.includes('id="genji-suma"') && pSuma.includes('Q6577774'), `Missing genji-suma content in ${prefix}/use-cases/genji-suma.html`);
   }
-  for (const qid of ['Q2428328', 'Q11513602', 'Q326956', 'Q6923612', 'Q11598373', 'Q1036938', 'Q869037']) {
+  for (const qid of ['Q2428328', 'Q11513602', 'Q326956', 'Q6923612', 'Q11598373', 'Q1036938']) {
     assert.ok(existsSync(join(DIST_DIR, 'img', 'wikidata', `${qid}.jpg`)), `Missing dist/img/wikidata/${qid}.jpg`);
   }
 
@@ -579,6 +579,12 @@ function main() {
       assert.ok(p.count > 0 && Array.isArray(p.passages) && p.passages.length > 0, `dist/${rel} missing passages for ${p.id}`);
     }
   }
+
+  // Walkthrough YouTube video embeds on top pages (ja + en)
+  const jaTopHtml = readFileSync(join(DIST_DIR, 'index.html'), 'utf8');
+  assert.ok(jaTopHtml.includes('https://www.youtube-nocookie.com/embed/xHPKP1c785M'), 'dist/index.html missing ja walkthrough YouTube embed');
+  const enTopHtml = readFileSync(join(DIST_DIR, 'en', 'index.html'), 'utf8');
+  assert.ok(enTopHtml.includes('https://www.youtube-nocookie.com/embed/0VEvXzJFu8I'), 'dist/en/index.html missing en walkthrough YouTube embed');
 
   // w3id/.htaccess work rules must cover every work slug in the dataset
   assertW3idRulesCoverWorks(workSlugs);

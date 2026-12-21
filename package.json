@@ -11,7 +11,7 @@
     "check:pages": "node scripts/check-pages.mjs"
   },
   "dependencies": {
-    "astro": "7.5.1",
+    "astro": "7.5.2",
     "maplibre-gl": "6.22.0",
     "n3": "2.13.12"
   },
